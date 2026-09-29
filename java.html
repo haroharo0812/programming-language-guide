@@ -1,0 +1,2995 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java 完全ガイド | プログラミング言語学習ガイド</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="container">
+
+<nav class="site-nav" id="top">
+  <a href="index.html">🏠 総合インデックス</a>
+  <a href="fundamentals.html">共通基礎</a>
+  <a href="csharp.html">C#</a>
+  <a href="python.html">Python</a>
+  <a href="javascript.html">JavaScript</a>
+  <a href="typescript.html">TypeScript</a>
+  <a href="java.html" class="current">Java</a>
+  <a href="go.html">Go</a>
+  <a href="rust.html">Rust</a>
+</nav>
+
+<header class="lang-header">
+  <h1>Java</h1>
+  <p class="subtitle">「一度書けばどこでも動く」— 30年にわたり企業システムを支え続ける、世界で最も採用されている言語のひとつ。C#の"兄"にあたる言語を、C#・T-SQLの知識を足がかりに徹底的に学ぶ。</p>
+  <div class="meta">
+    <span class="version-badge">最新: Java 26 (2026年3月)</span>
+    <span class="version-badge">LTS: Java 25 (2025年9月〜2030年+)</span>
+    <span class="version-badge">推奨JDK: Eclipse Temurin</span>
+    <span class="version-badge">静的型付け / JVM / GC</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#intro">Javaとは — 歴史と立ち位置</a>
+      <ol>
+        <li><a href="#intro-birth">誕生 — Sun MicrosystemsとJames Gosling</a></li>
+        <li><a href="#intro-csharp">C#誕生との因縁 — Microsoft訴訟の歴史</a></li>
+        <li><a href="#intro-enterprise">エンタープライズでの地位</a></li>
+        <li><a href="#intro-versions">バージョン史 — Java 8の革命とLTS制度</a></li>
+        <li><a href="#intro-javascript">JavaとJavaScriptは無関係</a></li>
+      </ol>
+    </li>
+    <li><a href="#jvm">実行モデル — JVMを理解する</a>
+      <ol>
+        <li><a href="#jvm-bytecode">バイトコードとクラスファイル</a></li>
+        <li><a href="#jvm-jit">JITコンパイラとクラスローダ</a></li>
+        <li><a href="#jvm-gc">ガベージコレクション(G1/ZGC)</a></li>
+        <li><a href="#jvm-jrejdk">JREとJDKの違い</a></li>
+        <li><a href="#jvm-graal">GraalVMとネイティブイメージ</a></li>
+      </ol>
+    </li>
+    <li><a href="#setup">環境構築(Windows)</a>
+      <ol>
+        <li><a href="#setup-dist">JDKディストリビューションの選び方</a></li>
+        <li><a href="#setup-install">インストールとJAVA_HOME/PATH</a></li>
+        <li><a href="#setup-compile">javac/javaでコンパイル・実行体験</a></li>
+        <li><a href="#setup-ide">IDE — IntelliJ IDEAとVS Code</a></li>
+        <li><a href="#setup-single">単一ファイル実行とJShell</a></li>
+      </ol>
+    </li>
+    <li><a href="#syntax">基本文法</a>
+      <ol>
+        <li><a href="#syntax-structure">プログラムの構造 — mainメソッド</a></li>
+        <li><a href="#syntax-package">パッケージとimport</a></li>
+        <li><a href="#syntax-comment">コメントとJavadoc</a></li>
+        <li><a href="#syntax-literal">識別子とリテラル</a></li>
+        <li><a href="#syntax-compact">簡略main(Java 25の新形式)</a></li>
+      </ol>
+    </li>
+    <li><a href="#types">型システム</a>
+      <ol>
+        <li><a href="#types-primitive">プリミティブ型8種</a></li>
+        <li><a href="#types-wrapper">ラッパークラスとオートボクシング</a></li>
+        <li><a href="#types-reference">参照型とnull</a></li>
+        <li><a href="#types-var">var — ローカル変数型推論</a></li>
+        <li><a href="#types-cast">キャストと型変換</a></li>
+        <li><a href="#types-valhalla">structが無いJava — Valhallaの展望</a></li>
+        <li><a href="#types-tsql">T-SQLデータ型対応表</a></li>
+      </ol>
+    </li>
+    <li><a href="#operators">演算子</a>
+      <ol>
+        <li><a href="#op-arith">算術・比較・論理・ビット演算子</a></li>
+        <li><a href="#op-instanceof">instanceofとパターンマッチ</a></li>
+        <li><a href="#op-string">文字列連結とStringBuilder</a></li>
+        <li><a href="#op-precedence">優先順位表</a></li>
+      </ol>
+    </li>
+    <li><a href="#control">制御構文</a>
+      <ol>
+        <li><a href="#ctrl-if">if文</a></li>
+        <li><a href="#ctrl-switch">switch文とswitch式(パターンマッチング)</a></li>
+        <li><a href="#ctrl-loop">for / 拡張for / while / do-while</a></li>
+        <li><a href="#ctrl-break">break / continue / ラベル</a></li>
+      </ol>
+    </li>
+    <li><a href="#oop">クラスとオブジェクト指向</a>
+      <ol>
+        <li><a href="#oop-class">クラス定義とコンストラクタ</a></li>
+        <li><a href="#oop-access">アクセス修飾子 — 4段階の可視性</a></li>
+        <li><a href="#oop-static">staticとfinal</a></li>
+        <li><a href="#oop-inherit">継承(extends)とオーバーライド</a></li>
+        <li><a href="#oop-abstract">抽象クラスと多態性</a></li>
+        <li><a href="#oop-object">Objectクラス — equals/hashCode契約</a></li>
+        <li><a href="#oop-nested">ネストクラス・内部クラス・匿名クラス</a></li>
+      </ol>
+    </li>
+    <li><a href="#interface">インターフェース</a>
+      <ol>
+        <li><a href="#if-basic">定義と実装</a></li>
+        <li><a href="#if-default">defaultメソッドとstaticメソッド</a></li>
+        <li><a href="#if-functional">関数型インターフェース</a></li>
+        <li><a href="#if-sealed">sealed — 継承の封印</a></li>
+      </ol>
+    </li>
+    <li><a href="#record-enum">レコードとenum</a>
+      <ol>
+        <li><a href="#record">record — 不変データキャリア</a></li>
+        <li><a href="#enum">enum — 「クラスである」列挙型</a></li>
+      </ol>
+    </li>
+    <li><a href="#generics">ジェネリクス</a>
+      <ol>
+        <li><a href="#gen-basic">型パラメータの基本</a></li>
+        <li><a href="#gen-bounds">境界とワイルドカード</a></li>
+        <li><a href="#gen-erasure">型消去 — C#との本質的な違い</a></li>
+        <li><a href="#gen-method">ジェネリックメソッド</a></li>
+      </ol>
+    </li>
+    <li><a href="#collections">コレクションフレームワーク</a>
+      <ol>
+        <li><a href="#col-hierarchy">全体像 — List/Set/Map/Queue</a></li>
+        <li><a href="#col-impl">実装クラスの使い分け</a></li>
+        <li><a href="#col-iterate">イテレータと走査</a></li>
+        <li><a href="#col-sort">Comparable / Comparator</a></li>
+        <li><a href="#col-immutable">不変コレクション</a></li>
+      </ol>
+    </li>
+    <li><a href="#lambda-stream">ラムダ式とStream API</a>
+      <ol>
+        <li><a href="#lambda">ラムダ式とメソッド参照</a></li>
+        <li><a href="#func-if">標準関数型インターフェース</a></li>
+        <li><a href="#stream">Stream API詳説 — LINQとの対応</a></li>
+        <li><a href="#optional">Optional詳説</a></li>
+      </ol>
+    </li>
+    <li><a href="#exceptions">例外処理</a>
+      <ol>
+        <li><a href="#ex-checked">チェック例外 — C#に無い概念</a></li>
+        <li><a href="#ex-trycatch">try / catch / finally</a></li>
+        <li><a href="#ex-twr">try-with-resources</a></li>
+        <li><a href="#ex-custom">例外階層とカスタム例外</a></li>
+      </ol>
+    </li>
+    <li><a href="#stdlib">文字列と主要API</a>
+      <ol>
+        <li><a href="#str-string">String — 不変性とAPI</a></li>
+        <li><a href="#str-format">フォーマット</a></li>
+        <li><a href="#str-time">java.time — 日付と時刻</a></li>
+        <li><a href="#str-file">ファイルIO — java.nio.file</a></li>
+        <li><a href="#str-regex">正規表現</a></li>
+        <li><a href="#str-http">HttpClient</a></li>
+      </ol>
+    </li>
+    <li><a href="#concurrency">並行処理</a>
+      <ol>
+        <li><a href="#con-thread">ThreadとExecutorService</a></li>
+        <li><a href="#con-future">CompletableFuture</a></li>
+        <li><a href="#con-sync">synchronizedと共有状態</a></li>
+        <li><a href="#con-virtual">仮想スレッド(Project Loom)詳説</a></li>
+      </ol>
+    </li>
+    <li><a href="#build">モジュールとビルド</a>
+      <ol>
+        <li><a href="#build-classpath">クラスパスとJAR</a></li>
+        <li><a href="#build-maven">Maven詳説</a></li>
+        <li><a href="#build-gradle">Gradle概説</a></li>
+        <li><a href="#build-jpms">JPMS(module-info.java)概説</a></li>
+      </ol>
+    </li>
+    <li><a href="#examples">実装例集</a>
+      <ol>
+        <li><a href="#ex-calc">(a) コンソール電卓</a></li>
+        <li><a href="#ex-csv">(b) ファイル/CSV処理(NIO.2)</a></li>
+        <li><a href="#ex-jdbc">(c) MSSQLServerへJDBC接続してCRUD</a></li>
+        <li><a href="#ex-api">(d) Web API呼び出しとJSON処理</a></li>
+        <li><a href="#ex-spring">(e) Spring Boot最小REST API</a></li>
+      </ol>
+    </li>
+    <li><a href="#style">コーディング規約</a></li>
+    <li><a href="#testing">テスト — JUnit 5</a></li>
+    <li><a href="#ecosystem">エコシステムと学習リソース</a></li>
+  </ol>
+</nav>
+
+<!-- ==================== 1. Javaとは ==================== -->
+<section id="intro">
+<h2>1. Javaとは — 歴史と立ち位置</h2>
+
+<h3 id="intro-birth">1.1 誕生 — Sun MicrosystemsとJames Gosling</h3>
+<p>Java(ジャバ)は、1995年に米国のコンピュータメーカー <strong>Sun Microsystems(サン・マイクロシステムズ)</strong> が発表したプログラミング言語です。設計を主導したのは <strong>James Gosling(ジェームズ・ゴスリング)</strong>。もともとは家電向け組み込みソフトウェアのための言語「Oak」として開発が始まりましたが、折しも爆発的に普及し始めたWorld Wide Webと結びつき、「Webの時代の言語」として世界を席巻しました。</p>
+<p>Javaの最大の設計思想はスローガンに集約されています。</p>
+<div class="note">
+<p><strong>"Write Once, Run Anywhere"(一度書けば、どこでも動く)</strong> — Javaのソースコードは特定のOSやCPU向けの機械語ではなく、<strong>バイトコード(bytecode)</strong>という中間形式にコンパイルされます。バイトコードは <strong>JVM(Java Virtual Machine/Java仮想マシン)</strong> という「ソフトウェアで作られた仮想的なコンピュータ」の上で実行されるため、Windows・Linux・macOSなどJVMが存在する環境ならどこでも同じプログラムが動きます。詳細は<a href="#jvm">第2章</a>で解説します。</p>
+</div>
+<p>2010年、Sun Microsystemsはデータベース大手の <strong>Oracle(オラクル)</strong> に買収され、以降JavaはOracleが開発を主導しています(ただし開発自体はオープンソースの <strong>OpenJDK</strong> プロジェクトとしてコミュニティと共同で進められています)。この買収は後述するライセンス問題(<a href="#setup-dist">3.1節</a>)の背景にもなっているため、Javaを扱う上で知っておくべき歴史です。</p>
+
+<h3 id="intro-csharp">1.2 C#誕生との因縁 — Microsoft訴訟の歴史</h3>
+<p>本シリーズでC#を学ぶ(学んだ)読者にとって、この歴史は重要です。<strong>C#はJavaへの対抗として生まれた言語</strong>だからです。</p>
+<p>1990年代後半、MicrosoftはWindows向けに独自拡張を加えたJava実装「Visual J++」を提供していました。しかしこの独自拡張は「どこでも動く」というJavaの理念に反するとしてSunがMicrosoftを提訴(1997年)。和解の結果、MicrosoftはJavaの独自実装から撤退し、代わりに<strong>ゼロから自社言語を開発</strong>しました。それが2000年に発表された<strong>C#</strong>と<strong>.NET Framework</strong>です。設計者のAnders Hejlsberg(アンダース・ヘルスバーグ)はJavaを徹底的に研究した上で、その不満点を改善する形でC#を設計しました。</p>
+<div class="compare">
+<p>JavaとC#は「兄弟」と呼ばれるほど似ています。<strong>文法の8割は共通</strong>と言ってよく、C#を知っていればJavaの学習コストは劇的に下がります。一方で決定的に違う点もあります — 本ガイドでは以下の相違点を各章で詳しく扱います。</p>
+<ul>
+<li><strong>値型(struct)が無い</strong> — Javaはプリミティブ型以外すべて参照型(<a href="#types-valhalla">5.6節</a>)</li>
+<li><strong>プロパティ構文が無い</strong> — getter/setterメソッドを手書きする文化(<a href="#oop-class">8.1節</a>)</li>
+<li><strong>ジェネリクスは型消去</strong> — C#の実行時具現化と本質的に異なる(<a href="#gen-erasure">11.3節</a>)</li>
+<li><strong>チェック例外がある</strong> — C#に無い独自概念(<a href="#ex-checked">14.1節</a>)</li>
+<li><strong>async/awaitが無い</strong> — 代わりに仮想スレッドという別解を採用(<a href="#con-virtual">16.4節</a>)</li>
+<li><strong>enumがクラス</strong> — C#のenumより遥かに強力(<a href="#enum">10.2節</a>)</li>
+<li><strong>命名規約</strong> — メソッド名がcamelCase(C#はPascalCase)(<a href="#style">19章</a>)</li>
+</ul>
+</div>
+
+<h3 id="intro-enterprise">1.3 エンタープライズでの地位 — なぜ銀行・大企業はJavaか</h3>
+<p>Javaは銀行の勘定系システム、証券取引、保険、官公庁、大手ECサイトなど、<strong>止まってはいけない大規模システム(エンタープライズシステム)</strong>で圧倒的なシェアを持ちます。理由は次の通りです。</p>
+<ul>
+<li><strong>後方互換性の徹底</strong> — 20年前にコンパイルされたプログラムが最新JVMでほぼそのまま動く。企業の長期資産として安心して投資できる。</li>
+<li><strong>JVMの成熟</strong> — 30年かけて磨かれたJIT(実行時最適化)とGC(メモリ自動管理)により、長時間稼働するサーバで安定した高性能を発揮する。</li>
+<li><strong>ベンダー中立</strong> — 特定企業のOSに縛られない。LinuxサーバでもWindows Serverでも同じ資産が動く。</li>
+<li><strong>人材と実績の豊富さ</strong> — 世界中に開発者がおり、金融グレードの実績を持つフレームワーク(Spring等)やミドルウェアが揃う。</li>
+<li><strong>静的型付けと保守性</strong> — 大人数・長期間の開発でコンパイラが誤りを検出してくれる。</li>
+</ul>
+<p>また、モバイルOSの<strong>Android</strong>のアプリ開発言語として公式採用された(現在はJVM系言語のKotlinが第一推奨だが、Java資産・APIの上に成立している)ことも、Javaエコシステムの巨大さを支えています。</p>
+<div class="compare">
+<p>「Windowsサーバ+SQL Server+.NET」というMicrosoftスタックの世界に対して、「Linuxサーバ+Oracle DB/PostgreSQL+Java」というのが伝統的なエンタープライズJavaスタックの典型です。ただし現在は相互乗り入れが進み、<strong>JavaからSQL Serverへの接続はMicrosoft自身が公式JDBCドライバを提供</strong>しており(<a href="#ex-jdbc">18章(c)</a>)、AzureはJavaワークロードを一級市民として扱い、Microsoft自身がOpenJDKディストリビューション(Microsoft Build of OpenJDK)を配布しているほどです。</p>
+</div>
+
+<h3 id="intro-versions">1.4 バージョン史 — Java 8の革命とLTS制度</h3>
+<p>Javaのバージョン史は「Java 8の革命」と「Java 9以降のリリースモデル変更」の2つを押さえれば理解できます。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>バージョン</th><th>リリース</th><th>位置づけ</th><th>主な新機能</th></tr></thead>
+<tbody>
+<tr><td>Java 1.0</td><td>1996年</td><td>—</td><td>初版。"Write Once, Run Anywhere"</td></tr>
+<tr><td>Java 5</td><td>2004年</td><td>—</td><td>ジェネリクス、enum、アノテーション、拡張for</td></tr>
+<tr><td><strong>Java 8</strong></td><td>2014年</td><td><strong>革命的LTS</strong></td><td><strong>ラムダ式、Stream API、Optional、java.time</strong>。関数型プログラミングの導入で言語の書き味が一変。あまりに定着したため2020年代まで現役で使われ続けた</td></tr>
+<tr><td>Java 9</td><td>2017年</td><td>—</td><td>モジュールシステム(JPMS)、JShell。<strong>以降6か月ごとのリリースモデルに移行</strong></td></tr>
+<tr><td>Java 10</td><td>2018年</td><td>—</td><td>var(ローカル変数型推論)</td></tr>
+<tr><td><strong>Java 11</strong></td><td>2018年</td><td>LTS</td><td>HttpClient標準化、単一ファイル実行。「Java 8の次」として企業が大移行した版</td></tr>
+<tr><td>Java 14〜16</td><td>2020-21年</td><td>—</td><td>switch式(14)、テキストブロック(15)、record・instanceofパターン(16)</td></tr>
+<tr><td><strong>Java 17</strong></td><td>2021年</td><td>LTS</td><td>sealed型。Spring Boot 3の必須基盤となり普及</td></tr>
+<tr><td><strong>Java 21</strong></td><td>2023年</td><td>LTS</td><td><strong>仮想スレッド(Project Loom)</strong>、switchパターンマッチング、レコードパターン、Sequenced Collections</td></tr>
+<tr><td><strong>Java 25</strong></td><td>2025年9月</td><td><strong>現行LTS</strong></td><td>簡略main・コンパクトソースファイル(JEP 512)、モジュールimport宣言、Scoped Values、柔軟なコンストラクタ本体、コンパクトオブジェクトヘッダ</td></tr>
+<tr><td>Java 26</td><td>2026年3月</td><td>最新(非LTS)</td><td>HTTP/3クライアント、AOTキャッシュのZGC対応、G1スループット改善、Applet API削除</td></tr>
+</tbody>
+</table>
+</div>
+<div class="note">
+<p><strong>LTS(Long-Term Support/長期サポート)制度</strong> — Java 9以降、新バージョンは半年ごと(3月・9月)に出ますが、非LTS版のサポートは次版が出るまでの半年だけです。企業はおおむね2年ごとに指定される<strong>LTS版(8→11→17→21→25→次は29)</strong>だけを採用し、数年間セキュリティ更新を受けながら使い続けるのが一般的です。2026年7月現在、<strong>新規開発ならJava 25(LTS)一択</strong>、既存システムでは21・17がボリュームゾーン、レガシーでは8も残存しています。次期LTSはJava 29(2027年9月予定)です。</p>
+</div>
+<div class="compare">
+<p>C#/.NETにも同じ考え方があります。.NETは毎年11月リリースで、偶数バージョン(.NET 8、.NET 10)がLTS(3年サポート)、奇数バージョンがSTS(18か月)です。「業務では基本LTSを使う」という運用感覚はJavaも.NETも共通です。</p>
+</div>
+
+<h3 id="intro-javascript">1.5 JavaとJavaScriptは無関係</h3>
+<div class="warning">
+<p><strong>JavaとJavaScriptはまったく別の言語です。</strong>「メロン」と「メロンパン」ほど違う、と言われます。1995年、Netscape社がブラウザ用スクリプト言語「LiveScript」を発表する際、当時ブームだったJavaにあやかって「JavaScript」と改名した — というマーケティング上の経緯で名前が似ているだけです。文法の見た目(C系の波括弧)は似ていますが、型システム・実行環境・用途・エコシステムはすべて別物です。求人や会話で混同すると信用を失うので注意してください。</p>
+</div>
+</section>
+
+<!-- ==================== 2. 実行モデル ==================== -->
+<section id="jvm">
+<h2>2. 実行モデル — JVMを理解する</h2>
+<p>Javaを「言語」としてだけでなく「プラットフォーム」として理解することが、エンタープライズでJavaを扱う第一歩です。この章はコードを書く前の理論編ですが、トラブルシューティングや性能問題で必ず効いてきます。</p>
+
+<h3 id="jvm-bytecode">2.1 バイトコードとクラスファイル</h3>
+<p>Javaのソースコード(<code>.java</code>ファイル)は、コンパイラ <code>javac</code> によって<strong>バイトコード(bytecode)</strong>に変換され、<strong>クラスファイル(<code>.class</code>)</strong>として保存されます。バイトコードは特定のCPU向けの機械語ではなく、JVMという仮想マシンの命令セットです。</p>
+<p class="code-caption">Javaプログラムが動くまでの流れ</p>
+<pre><code>Main.java (ソースコード・人間が書く)
+   │  javac でコンパイル
+   ▼
+Main.class (バイトコード・JVMの共通命令)
+   │  java コマンドで起動
+   ▼
+JVM (Windows用/Linux用/macOS用がそれぞれ存在)
+   │  インタープリタ実行 + JITコンパイル
+   ▼
+CPUの機械語として実行</code></pre>
+<p>複数のクラスファイルは <strong>JAR(Java ARchive)</strong> というZIP形式のアーカイブにまとめて配布します(<a href="#build-classpath">17.1節</a>)。</p>
+<div class="compare">
+<p>.NETとまったく同じ構造です。C#のソースは<strong>IL(中間言語)</strong>にコンパイルされてアセンブリ(.dll/.exe)に格納され、<strong>CLR(共通言語ランタイム)</strong>が実行します。対応関係は「バイトコード⇔IL」「クラスファイル/JAR⇔アセンブリ」「JVM⇔CLR」「javac⇔csc(Roslyn)」。実はCLRはJVMの設計を研究して作られたので、似ているのは当然です。大きな違いは、JVMはJava以外の言語(Kotlin、Scala、Groovy等)のホストとしても広く使われる点と、.NET ILがジェネリクス情報を保持するのに対しJavaバイトコードは型消去する点(<a href="#gen-erasure">11.3節</a>)です。</p>
+</div>
+
+<h3 id="jvm-jit">2.2 JITコンパイラとクラスローダ</h3>
+<p><strong>JIT(Just-In-Time)コンパイラ</strong>は、実行中に「よく呼ばれるメソッド(ホットスポット)」を検出し、その場で高度に最適化された機械語へコンパイルする仕組みです。標準JVM実装の名前が「HotSpot VM」なのはこれに由来します。</p>
+<ul>
+<li><strong>インタープリタ</strong> — 起動直後はバイトコードを1命令ずつ解釈実行(起動が速い)</li>
+<li><strong>C1(クライアントコンパイラ)</strong> — 呼び出し回数が増えたメソッドを素早く軽く最適化</li>
+<li><strong>C2(サーバコンパイラ)</strong> — さらにホットなメソッドを、実行プロファイルに基づき徹底最適化(インライン展開、脱仮想化、エスケープ解析など)。この多段構成を<strong>階層型コンパイル(Tiered Compilation)</strong>と呼ぶ</li>
+<li><strong>Graal JIT</strong> — C2の後継を狙うJavaで書かれた新世代JITコンパイラ。GraalVM(<a href="#jvm-graal">2.5節</a>)に搭載</li>
+</ul>
+<p>この仕組みにより、Javaは「起動直後は遅いが、長時間動くサーバでは静的コンパイル言語に匹敵する速度」という特性を持ちます。銀行のサーバのように何か月も動き続ける用途に向く理由のひとつです。</p>
+<p><strong>クラスローダ(ClassLoader)</strong>は、クラスファイルを必要になった時点で動的に読み込む仕組みです。「ブートストラップ→プラットフォーム→アプリケーション」という親子構造(親委譲モデル)を持ち、アプリケーションサーバ上で複数アプリを分離して動かす基盤にもなっています。<code>ClassNotFoundException</code> / <code>NoClassDefFoundError</code> という頻出エラーはこの層で起きます(原因はほぼクラスパス設定ミス)。</p>
+
+<h3 id="jvm-gc">2.3 ガベージコレクション — G1/ZGCなどの選択肢</h3>
+<p><strong>ガベージコレクション(GC/Garbage Collection)</strong>は、不要になったオブジェクトのメモリを自動回収する仕組みです。C#と同様、Javaでは <code>free</code> や <code>delete</code> を書きません。JVMのGCは選択式で、用途に応じて切り替えられるのが特徴です。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>GC</th><th>指定オプション</th><th>特徴</th><th>向く用途</th></tr></thead>
+<tbody>
+<tr><td><strong>G1 GC</strong></td><td>デフォルト</td><td>ヒープを小領域に分割し、停止時間目標(既定200ms)内で回収。スループットと停止時間のバランス型</td><td>ほとんどの業務アプリ(まず既定のまま使う)</td></tr>
+<tr><td><strong>ZGC</strong></td><td><code>-XX:+UseZGC</code></td><td>停止時間1ms未満を目標とする低遅延GC。世代別対応(Java 21+)で実用性が大幅向上</td><td>大ヒープ・低遅延要求(取引システム、大規模API)</td></tr>
+<tr><td>Shenandoah</td><td><code>-XX:+UseShenandoahGC</code></td><td>ZGC同様の低停止GC(Red Hat開発)</td><td>低遅延要求</td></tr>
+<tr><td>Serial / Parallel</td><td><code>-XX:+UseSerialGC</code>等</td><td>単純・高スループットな旧世代GC</td><td>小規模ツール、バッチ</td></tr>
+<tr><td>Epsilon</td><td><code>-XX:+UseEpsilonGC</code></td><td>「何も回収しない」実験用GC</td><td>ベンチマーク</td></tr>
+</tbody>
+</table>
+</div>
+<div class="compare">
+<p>.NETのGCは「ワークステーション/サーバ」の2モード+設定ノブという構成で、アルゴリズム自体を丸ごと選ぶことはできません。JVMは「GCそのものを差し替え可能」で、チューニングの自由度と引き換えに選択知識が求められます。とはいえ現代のJavaでは<strong>「迷ったらG1(既定)、低遅延が必要ならZGC」</strong>で十分です。ヒープサイズは <code>-Xmx4g</code>(最大)、<code>-Xms4g</code>(初期)のように指定します。</p>
+</div>
+
+<h3 id="jvm-jrejdk">2.4 JREとJDKの違い</h3>
+<ul>
+<li><strong>JRE(Java Runtime Environment)</strong> — JVM+標準ライブラリ。プログラムを<strong>実行する</strong>ための最小セット。</li>
+<li><strong>JDK(Java Development Kit)</strong> — JRE+コンパイラ(javac)+開発ツール群(jshell、jar、javadoc、jlink等)。<strong>開発する</strong>ためのフルセット。</li>
+</ul>
+<p>かつては「利用者はJRE、開発者はJDK」と使い分けましたが、Java 11以降、単体のJRE配布は縮小され、<strong>開発者は常にJDKをインストール</strong>し、配布時は <code>jlink</code> で必要最小限のランタイムを同梱するスタイルが主流です。本ガイドでも「JDKを入れる」ことだけ考えれば大丈夫です。</p>
+
+<h3 id="jvm-graal">2.5 GraalVMとネイティブイメージ</h3>
+<p><strong>GraalVM</strong>はOracleが開発する高性能JVMディストリビューションで、目玉機能が<strong>ネイティブイメージ(Native Image)</strong>です。これはJavaプログラムを<strong>事前コンパイル(AOT: Ahead-Of-Time)</strong>して単一の実行ファイル(.exe)に変換する技術で、JVM起動を待たずミリ秒単位で起動し、メモリ消費も激減します。クラウドのサーバレス関数やコンテナと相性がよく、Spring Boot 3やQuarkusといった主要フレームワークが公式対応しています。</p>
+<div class="note">
+<p>制約として、実行時の動的クラス生成やリフレクションに事前設定が必要になるなど「Javaの動的な自由さ」の一部を手放します。また通常のJVMにもJava 24以降 <strong>AOTキャッシュ(Project Leyden)</strong> という起動高速化機構が入り(Java 26でZGC対応)、「起動の遅さ」というJava伝統の弱点は急速に解消されつつあります。C#の<a href="csharp.html">Native AOT</a>と同じ方向性の技術です。</p>
+</div>
+</section>
+
+<!-- ==================== 3. 環境構築 ==================== -->
+<section id="setup">
+<h2>3. 環境構築(Windows)</h2>
+
+<h3 id="setup-dist">3.1 JDKディストリビューションの選び方</h3>
+<p>Javaの開発は<strong>OpenJDK</strong>というオープンソースプロジェクトで行われ、各社がそのソースからビルド・検証したものを「ディストリビューション」として配布しています。<strong>中身はどれもほぼ同一のOpenJDK</strong>で、違いはサポート・ライセンス・追加機能です。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>ディストリビューション</th><th>提供元</th><th>ライセンス/費用</th><th>特徴</th></tr></thead>
+<tbody>
+<tr><td><strong>Eclipse Temurin(テムリン)</strong></td><td>Eclipse Adoptium(中立団体)</td><td>GPLv2+CE・完全無料</td><td><strong>本ガイド推奨。</strong>旧AdoptOpenJDK。ベンダー中立で最も広く使われる事実上の標準。TCK(互換性テスト)合格</td></tr>
+<tr><td>Amazon Corretto</td><td>Amazon</td><td>無料</td><td>AWSで標準的。Amazon本番環境で使用される安心感。LTSを長期無償パッチ</td></tr>
+<tr><td>Microsoft Build of OpenJDK</td><td>Microsoft</td><td>無料</td><td>Azure向け最適化。MicrosoftがJavaを一級市民として扱う象徴。Azure利用なら有力</td></tr>
+<tr><td>Oracle JDK</td><td>Oracle</td><td><strong>条件付き無料(NFTC)</strong></td><td>本家ビルド。ライセンスに重大な注意点(下記)</td></tr>
+<tr><td>Azul Zulu / BellSoft Liberica</td><td>Azul / BellSoft</td><td>無料(有償サポートあり)</td><td>商用サポートが充実。LibericaはJavaFX同梱版あり</td></tr>
+<tr><td>GraalVM</td><td>Oracle</td><td>GFTC(無料条件あり)</td><td>ネイティブイメージ用途(<a href="#jvm-graal">2.5節</a>)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="warning">
+<p><strong>Oracle JDKのライセンスに注意。</strong>Oracle JDKはJava 17以降「NFTC(No-Fee Terms and Conditions)」で本番利用も無料になりましたが、<strong>無料期間は「次のLTSリリースの1年後まで」</strong>という時限付きです(例: Oracle JDK 17は2024年9月に有償サブスクリプション必須へ切替済み。25も次期LTS29の1年後には同様になる見込み)。更新を怠って使い続けると監査でライセンス費用を請求されるリスクがあり、実際にOracleのJava監査は企業で問題になっています。<strong>業務では期限のないGPLライセンスのTemurin等を標準にするのが安全</strong>です。これが「JavaはOracleに買われてから面倒になった」と言われる正体ですが、OpenJDKディストリビューションを選べば完全無料で何の問題もありません。</p>
+</div>
+
+<h3 id="setup-install">3.2 インストールとJAVA_HOME/PATH設定</h3>
+<p>Windowsでの手順です(Temurin 25の例)。</p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://adoptium.net/">https://adoptium.net/</a> から「Temurin 25 (LTS)」のWindows x64 <strong>.msi</strong> をダウンロード</li>
+<li>インストーラを実行。途中のカスタムセットアップで <strong>「Set JAVA_HOME variable」と「Add to PATH」を有効化</strong>(既定で有効)</li>
+<li>完了後、<strong>新しい</strong>ターミナル(PowerShell)を開いて確認</li>
+</ol>
+<p class="code-caption">インストール確認(PowerShell)</p>
+<pre><code>PS&gt; java -version
+openjdk version "25" 2025-09-16 LTS
+OpenJDK Runtime Environment Temurin-25+xx (build 25+xx-LTS)
+OpenJDK 64-Bit Server VM Temurin-25+xx (mixed mode)
+
+PS&gt; javac -version
+javac 25
+
+PS&gt; echo $env:JAVA_HOME
+C:\Program Files\Eclipse Adoptium\jdk-25.x.x-hotspot\</code></pre>
+<div class="note">
+<p><strong>環境変数の意味</strong> — <code>PATH</code> はコマンド検索パス(<code>java</code>とタイプしたときにexeを見つけるため)。<code>JAVA_HOME</code> はJDKのルートフォルダを指す慣習的な変数で、MavenやGradle、各種サーバ製品がJDKの場所を知るために参照します。手動設定する場合は「システムのプロパティ→環境変数」で <code>JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.x.x-hotspot</code> を作成し、<code>PATH</code> に <code>%JAVA_HOME%\bin</code> を追加します。<strong>winget派なら</strong> <code>winget install EclipseAdoptium.Temurin.25.JDK</code> の1行でもインストール可能です。複数バージョンのJDKを切り替えたい場合は環境変数を書き換えるか、SDKMAN(WSL)/Scoopなどのツールを使います。</p>
+</div>
+
+<h3 id="setup-compile">3.3 javac/javaコマンドでのコンパイル・実行体験</h3>
+<p>IDEに頼る前に、一度は手動でコンパイルの流れを体験しておくと、JVMの仕組み(<a href="#jvm-bytecode">2.1節</a>)が腹落ちします。</p>
+<p class="code-caption">Hello.java を作成(メモ帳でも可。文字コードはUTF-8で保存)</p>
+<pre><code>public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");
+    }
+}</code></pre>
+<p class="code-caption">コンパイルして実行(PowerShell)</p>
+<pre><code>PS&gt; javac Hello.java     # コンパイル → Hello.class が生成される
+PS&gt; dir                   # Hello.java と Hello.class を確認
+PS&gt; java Hello            # クラス名を指定して実行(.classは付けない)
+Hello, Java!</code></pre>
+<div class="warning">
+<p>Javaでは<strong>「publicクラス名=ファイル名」が強制</strong>です。<code>public class Hello</code> は必ず <code>Hello.java</code> に保存します(大文字小文字も一致)。C#にはこの制約はありません(慣習として合わせるだけ)。また実行時は <code>java Hello.class</code> ではなく <code>java Hello</code>(クラス名)である点も最初に間違えやすいポイントです。</p>
+</div>
+
+<h3 id="setup-ide">3.4 IDE — IntelliJ IDEAとVS Code</h3>
+<p>Javaでは<strong>IntelliJ IDEA(インテリジェイ・アイディア)</strong>が事実上の標準IDEです。C#におけるVisual Studioに相当します。</p>
+<ul>
+<li><strong>IntelliJ IDEA Community Edition(無料)</strong> — JetBrains製。<a target="_blank" rel="noopener" href="https://www.jetbrains.com/idea/">公式サイト</a>またはJetBrains Toolboxからインストール。補完・リファクタリング・デバッガ・Maven/Gradle統合が最初から揃い、Java学習には最適。新規プロジェクトは「New Project → Build system: Maven → JDK: Temurin 25」を選択。有償のUltimate版はSpring/DBツール等が強化されるが、学習・通常開発はCommunityで十分</li>
+<li><strong>VS Code + Extension Pack for Java</strong> — Microsoft公式の拡張パック(Language Support/デバッガ/テスト/Maven/プロジェクトマネージャの5点セット)。使い慣れたVS Codeで始めたい場合に。軽量だが大規模開発ではIntelliJに一日の長</li>
+<li>Eclipse — 老舗の無料IDE。既存プロジェクトで指定される場合があるが、新規学習ならIntelliJ推奨</li>
+</ul>
+
+<h3 id="setup-single">3.5 単一ファイル実行とJShell</h3>
+<p>Java 11以降、コンパイルを省略して<strong>ソースファイルを直接実行</strong>できます。ちょっとした検証に便利です。</p>
+<p class="code-caption">コンパイル不要のソースファイル直接実行</p>
+<pre><code>PS&gt; java Hello.java
+Hello, Java!</code></pre>
+<p>さらに<strong>JShell</strong>(Java 9+)は、C#のC# Interactive/dotnet-scriptやPythonのREPLに相当する対話環境です。1行ずつ式を評価でき、文末セミコロンも省略可能です。</p>
+<p class="code-caption">JShellでの対話実行</p>
+<pre><code>PS&gt; jshell
+|  JShellへようこそ -- バージョン25
+
+jshell&gt; 1 + 2
+$1 ==&gt; 3
+
+jshell&gt; var name = "Java"
+name ==&gt; "Java"
+
+jshell&gt; "Hello, " + name + "!"
+$3 ==&gt; "Hello, Java!"
+
+jshell&gt; /exit</code></pre>
+</section>
+
+<!-- ==================== 4. 基本文法 ==================== -->
+<section id="syntax">
+<h2>4. 基本文法</h2>
+
+<h3 id="syntax-structure">4.1 プログラムの構造 — すべてはクラスの中に</h3>
+<p>Javaでは<strong>すべてのコードがクラスの中に書かれます</strong>。トップレベルに関数や文を直接書くことはできません(最新の簡略形式は<a href="#syntax-compact">4.5節</a>)。プログラムの入口(エントリーポイント)は <code>main</code> メソッドです。</p>
+<p class="code-caption">最も基本的なJavaプログラムの構造</p>
+<pre><code>// パッケージ宣言(ファイル先頭・省略可だが実務では必須)
+package com.example.app;
+
+// 他パッケージのクラスを取り込む
+import java.util.List;
+
+// publicクラスはファイル名と一致させる(App.java)
+public class App {
+    // エントリーポイント。この署名(シグネチャ)は決まり文句
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");  // 標準出力+改行
+        System.out.print("改行なし出力");      // 改行なし
+        System.err.println("エラー出力");      // 標準エラー
+
+        // コマンドライン引数は args 配列に入る
+        if (args.length &gt; 0) {
+            System.out.println("第1引数: " + args[0]);
+        }
+    }
+}</code></pre>
+<p><code>public static void main(String[] args)</code> の意味を分解すると: <code>public</code>=どこからでも呼べる(JVMが呼ぶため)、<code>static</code>=インスタンス生成なしで呼べる、<code>void</code>=戻り値なし、<code>String[] args</code>=コマンドライン引数の配列、です。</p>
+<div class="compare">
+<p>C#の <code>static void Main(string[] args)</code> とほぼ同一です。相違点: (1) Javaはメソッド名が小文字始まりの <code>main</code>(C#は <code>Main</code>)。(2) C#のトップレベルステートメント(Program.csに直接文を書く)に相当する機能は、Java 25の「コンパクトソースファイル」(<a href="#syntax-compact">4.5節</a>)でようやく正式化されました。(3) <code>Console.WriteLine</code> ⇔ <code>System.out.println</code>。(4) Javaの <code>main</code> は <code>int</code> を返せません(終了コードは <code>System.exit(1)</code> で指定)。</p>
+</div>
+
+<h3 id="syntax-package">4.2 パッケージとimport</h3>
+<p><strong>パッケージ(package)</strong>はクラスを階層的に分類する名前空間で、C#の <code>namespace</code> に相当します。慣習として<strong>所有ドメインの逆順</strong>(例: <code>com.example.sales</code>)で命名し、<strong>すべて小文字</strong>で書きます。パッケージ階層はディレクトリ構造と一致させる必要があります(<code>com/example/sales/Order.java</code>)。</p>
+<p class="code-caption">importの各形式</p>
+<pre><code>package com.example.app;
+
+import java.time.LocalDate;        // 単一クラスのimport(推奨)
+import java.util.*;                // パッケージ内全クラス(オンデマンド)
+import static java.lang.Math.max;  // staticインポート: max(a,b)と直接書ける
+
+// Java 25+: モジュール単位のimport(java.baseは暗黙)
+// import module java.sql;
+
+public class App {
+    public static void main(String[] args) {
+        LocalDate today = LocalDate.now();
+        List&lt;String&gt; items = new ArrayList&lt;&gt;();
+        System.out.println(max(3, 7));           // 7
+        // java.langパッケージ(String, System等)は自動importされる
+        // importせずに完全修飾名でも書ける:
+        java.util.Random r = new java.util.Random();
+    }
+}</code></pre>
+<div class="compare">
+<p>C#の <code>using</code> ディレクティブと同じ役割です。<code>import static</code> はC#の <code>using static</code> と同等。C#のグローバルusing/暗黙的usingに近いものとして、Javaには「<code>java.lang</code> の自動import」と、Java 25の「モジュールimport宣言(<code>import module java.base;</code>)」があります。なおJavaの <code>import</code> はコンパイル時の名前解決だけの機能で、DLL参照のような意味はありません(依存関係はクラスパス/Mavenで管理)。</p>
+</div>
+
+<h3 id="syntax-comment">4.3 コメントとJavadoc</h3>
+<p class="code-caption">3種類のコメント</p>
+<pre><code>// 1行コメント
+
+/*
+ * 複数行コメント
+ */
+
+/**
+ * Javadocコメント。クラス・メソッドの直前に書くAPIドキュメント。
+ * HTMLタグと専用タグが使える。C#の /// (XMLドキュメントコメント) に相当。
+ *
+ * @param taxRate 税率(例: 0.10)
+ * @return 税込価格
+ * @throws IllegalArgumentException taxRateが負の場合
+ */
+public int withTax(int price, double taxRate) { ... }</code></pre>
+<p>Javadocは <code>javadoc</code> コマンドやIDEでHTMLドキュメントとして生成でき、Java標準ライブラリの公式APIドキュメント自体がJavadocで書かれています。書き方の詳細は<a href="#style">19章</a>で扱います。</p>
+
+<h3 id="syntax-literal">4.4 識別子とリテラル</h3>
+<p><strong>識別子(identifier)</strong>は変数・クラス等の名前です。英字・数字・<code>_</code>・<code>$</code>が使え、数字始まりは不可。予約語(<code>class</code>、<code>int</code>等)は使えません。日本語識別子も文法上は可能ですが実務では使いません。</p>
+<p class="code-caption">リテラル(literal: ソースに直接書く値)の種類</p>
+<pre><code>// 整数リテラル(既定はint型)
+int dec = 1_000_000;      // アンダースコアで桁区切り可(C# 7+と同じ)
+int hex = 0xFF;           // 16進数 → 255
+int bin = 0b1010;         // 2進数 → 10
+long big = 10_000_000_000L;  // long型はLサフィックス必須(intの範囲を超えるため)
+
+// 浮動小数点リテラル(既定はdouble型)
+double d = 3.14;
+float f = 3.14f;          // float型はfサフィックス必須
+
+// 文字と文字列 — Javaは明確に区別する
+char c = 'A';             // 文字(シングルクォート・1文字)
+String s = "ABC";         // 文字列(ダブルクォート)
+
+// エスケープシーケンス
+String esc = "改行\nタブ\t引用符\"バックスラッシュ\\";
+
+// テキストブロック(Java 15+): 複数行文字列
+String json = """
+        {
+          "name": "Taro",
+          "age": 30
+        }
+        """;
+
+// boolean と null
+boolean flag = true;
+String nothing = null;</code></pre>
+<div class="compare">
+<p>テキストブロック <code>"""..."""</code> はC# 11の生文字列リテラル(<code>"""..."""</code>)とほぼ同じ発想で、閉じ側の位置で共通インデントが除去されます。一方、<strong>C#の <code>$"合計は{total}円"</code> のような文字列補間はJavaに存在しません</strong>。<code>+</code>連結、<code>String.format</code>、<code>formatted</code> メソッドを使います(<a href="#str-format">15.2節</a>)。補間機能(String Templates)は一度プレビューされましたが設計見直しのため撤回されました(2026年7月時点で再設計中)。</p>
+</div>
+
+<h3 id="syntax-compact">4.5 簡略main — Java 25のコンパクトソースファイル</h3>
+<p>Java 25(JEP 512)で、初心者向け・小規模スクリプト向けの<strong>簡略形式が正式機能化</strong>されました。クラス宣言を省略でき(暗黙クラス)、<code>main</code> も引数なし・非staticでよく、<code>println</code> を直接呼べます(<code>java.io.IO</code> クラスの自動import)。</p>
+<p class="code-caption">Hello.java — Java 25の最小プログラム(java Hello.java で実行)</p>
+<pre><code>void main() {
+    IO.println("Hello, Java 25!");
+    String name = IO.readln("お名前は? ");
+    IO.println("こんにちは、" + name + "さん");
+}</code></pre>
+<div class="note">
+<p>これはC#のトップレベルステートメントに相当する「学習の階段を低くする」機能です。ただし2026年時点の実務コード・教材・既存資産の圧倒的多数は伝統的な <code>public static void main(String[] args)</code> 形式なので、<strong>本ガイドでは伝統形式を基本として解説</strong>します。簡略形式は「そういう新しい書き方もある」と知っておけば十分です。</p>
+</div>
+</section>
+
+<!-- ==================== 5. 型システム ==================== -->
+<section id="types">
+<h2>5. 型システム</h2>
+<p>Javaは<strong>静的型付け(コンパイル時に全変数の型が確定)</strong>の言語です。型は大きく<strong>プリミティブ型(primitive type/基本データ型)</strong>と<strong>参照型(reference type)</strong>の2つに分かれます。この二分法がJavaの型システム理解の核心です。</p>
+
+<h3 id="types-primitive">5.1 プリミティブ型8種</h3>
+<p>プリミティブ型は値そのものを直接保持する型で、Javaには<strong>ちょうど8種類</strong>あります。オブジェクトではないのでメソッドを持たず、nullにもなりません。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>型</th><th>サイズ</th><th>範囲</th><th>既定値</th><th>C#対応</th></tr></thead>
+<tbody>
+<tr><td><code>byte</code></td><td>8bit</td><td>-128 〜 127(<strong>符号付き</strong>)</td><td>0</td><td><code>sbyte</code>(C#のbyteは符号なし)</td></tr>
+<tr><td><code>short</code></td><td>16bit</td><td>-32,768 〜 32,767</td><td>0</td><td><code>short</code></td></tr>
+<tr><td><code>int</code></td><td>32bit</td><td>約±21億</td><td>0</td><td><code>int</code></td></tr>
+<tr><td><code>long</code></td><td>64bit</td><td>約±922京</td><td>0L</td><td><code>long</code></td></tr>
+<tr><td><code>float</code></td><td>32bit</td><td>単精度浮動小数点</td><td>0.0f</td><td><code>float</code></td></tr>
+<tr><td><code>double</code></td><td>64bit</td><td>倍精度浮動小数点</td><td>0.0</td><td><code>double</code></td></tr>
+<tr><td><code>char</code></td><td>16bit</td><td>UTF-16コード単位1つ('あ'も可)</td><td>'&#92;u0000'</td><td><code>char</code></td></tr>
+<tr><td><code>boolean</code></td><td>—</td><td>true / false のみ</td><td>false</td><td><code>bool</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="warning">
+<p><strong>Javaに符号なし整数型はありません。</strong>C#の <code>uint</code>/<code>ulong</code>/<code>byte</code>(符号なし)に相当する型は存在せず、必要なら <code>Integer.toUnsignedLong</code> 等のメソッドで代用します。また<strong>C#の <code>decimal</code> に相当するプリミティブ型もありません</strong>。金額計算には参照型の <code>java.math.BigDecimal</code> クラスを使います(T-SQLの <code>DECIMAL</code>/<code>MONEY</code> に対応する値を扱うとき必須。<a href="#types-tsql">5.7節</a>)。</p>
+</div>
+<p class="code-caption">プリミティブ型の宣言と演算</p>
+<pre><code>int count = 42;
+long population = 8_000_000_000L;
+double ratio = 0.75;
+char grade = 'A';
+boolean isActive = true;
+
+// 金額はBigDecimalで(doubleの2進誤差を避ける)
+java.math.BigDecimal price = new java.math.BigDecimal("1980.50");
+java.math.BigDecimal total = price.multiply(new java.math.BigDecimal("1.10"));
+System.out.println(total);  // 2178.550</code></pre>
+
+<h3 id="types-wrapper">5.2 ラッパークラスとオートボクシング</h3>
+<p>8つのプリミティブ型には、それぞれ対応する<strong>ラッパークラス(wrapper class)</strong>があります: <code>Integer</code>、<code>Long</code>、<code>Double</code>、<code>Boolean</code>、<code>Character</code>、<code>Byte</code>、<code>Short</code>、<code>Float</code>。プリミティブ値をオブジェクトとして扱うための「箱」で、コレクション(<code>List&lt;Integer&gt;</code> は書けるが <code>List&lt;int&gt;</code> は書けない — 型消去のため。<a href="#gen-erasure">11.3節</a>)やnull許容が必要な場面で使います。</p>
+<p><strong>オートボクシング(autoboxing)</strong>は、プリミティブ⇔ラッパーの変換をコンパイラが自動で行う機能です。</p>
+<p class="code-caption">オートボクシングと便利メソッド</p>
+<pre><code>Integer boxed = 42;          // オートボクシング(int → Integer)
+int unboxed = boxed;         // アンボクシング(Integer → int)
+
+List&lt;Integer&gt; nums = new ArrayList&lt;&gt;();
+nums.add(1);                 // int が自動で Integer に変換されて格納
+
+// ラッパークラスのユーティリティ
+int parsed = Integer.parseInt("123");     // 文字列→数値(C#のint.Parse)
+String s = Integer.toString(255, 16);     // "ff"(16進文字列化)
+int max = Integer.MAX_VALUE;              // 2147483647
+Integer maybeNull = null;                 // ラッパーはnullになれる</code></pre>
+<div class="warning">
+<p><strong>ラッパー型を == で比較してはいけません。</strong><code>==</code> は参照型に対して「同じオブジェクトか(参照の同一性)」を比較します。JVMは-128〜127の <code>Integer</code> をキャッシュするため、<code>Integer a=100, b=100;</code> では <code>a==b</code> がたまたま <code>true</code> になりますが、<code>a=200, b=200</code> では <code>false</code> になります。この「小さい数だけ動くバグ」は本番障害の定番です。<strong>値の比較は必ず <code>a.equals(b)</code> か、プリミティブに揃えて比較</strong>してください。またnullの <code>Integer</code> をアンボクシングすると <code>NullPointerException</code> が発生します。C#の <code>int?</code>(Nullable&lt;int&gt;)は値型ベースなのでこうした罠は薄く、Java特有の注意点です。</p>
+</div>
+
+<h3 id="types-reference">5.3 参照型とnull</h3>
+<p>プリミティブ8種<strong>以外のすべて</strong> — <code>String</code>、配列、クラス、インターフェース、enum、record — は参照型です。変数にはオブジェクト本体ではなく<strong>参照(ヒープ上のオブジェクトの場所)</strong>が入ります。参照型変数は <code>null</code>(何も参照していない状態)を取れます。</p>
+<p class="code-caption">参照のコピーと配列</p>
+<pre><code>int[] a = {1, 2, 3};      // 配列も参照型
+int[] b = a;              // 参照のコピー(中身はコピーされない)
+b[0] = 99;
+System.out.println(a[0]); // 99 — aとbは同じ配列を指す
+
+String s = null;
+// s.length();            // 実行時に NullPointerException(NPE)
+
+// 安全なnullチェックの慣用句
+if (s != null &amp;&amp; !s.isEmpty()) { ... }
+String t = java.util.Objects.requireNonNullElse(s, "既定値");</code></pre>
+<div class="compare">
+<p>C# 8以降の<strong>null許容参照型(<code>string?</code>)のようなコンパイル時null検査はJavaの言語仕様にはありません</strong>。すべての参照型が常にnullを取り得ます。対策は (1) <code>Optional&lt;T&gt;</code>(<a href="#optional">13.4節</a>)、(2) <code>@Nullable</code>/<code>@NonNull</code> アノテーション+静的解析、(3) <code>Objects.requireNonNull</code> による早期検出、が実務の定石です。NPE(NullPointerException)はJavaで最も有名な実行時例外で、Java 14以降は「どの変数がnullだったか」を示す詳細メッセージ(Helpful NullPointerExceptions)が出ます。</p>
+</div>
+
+<h3 id="types-var">5.4 var — ローカル変数型推論</h3>
+<p>Java 10で導入された <code>var</code> は、右辺から型をコンパイラが推論する機能です。C#の <code>var</code> と同じく<strong>静的型付けのまま</strong>で、動的型付けではありません。</p>
+<p class="code-caption">varの使いどころ</p>
+<pre><code>var list = new ArrayList&lt;String&gt;();   // ArrayList&lt;String&gt; と推論
+var today = LocalDate.now();          // LocalDate
+var map = new HashMap&lt;String, List&lt;Integer&gt;&gt;();  // 長い型名で威力を発揮
+
+// 使えないケース(C#とほぼ同じ制約)
+// var x;              // NG: 初期化子が必須
+// var f = null;       // NG: 型を推論できない
+// フィールド、メソッド引数、戻り値には使えない(ローカル変数専用)</code></pre>
+<p>読みやすさ優先で「右辺を見れば型が明らかなときに使う」のがJavaコミュニティの主流スタイルです。</p>
+
+<h3 id="types-cast">5.5 キャストと型変換</h3>
+<p class="code-caption">数値の拡大変換と縮小変換</p>
+<pre><code>// 拡大変換(情報が失われない方向)は自動
+int i = 100;
+long l = i;        // OK: int → long
+double d = l;      // OK: long → double
+
+// 縮小変換(情報が失われうる方向)は明示キャストが必須
+double pi = 3.99;
+int truncated = (int) pi;        // 3 — 切り捨て(四捨五入ではない)
+long big = 4_000_000_000L;
+int overflow = (int) big;        // -294967296 — 溢れても例外は出ない!
+
+// 整数どうしの除算は整数(T-SQLと同じ)
+System.out.println(7 / 2);       // 3
+System.out.println(7 / 2.0);     // 3.5
+
+// 参照型のキャスト(ダウンキャスト)は実行時検査される
+Object obj = "hello";
+String str = (String) obj;       // OK
+// Integer n = (Integer) obj;    // 実行時に ClassCastException</code></pre>
+<div class="compare">
+<p>C#とほぼ同じ規則ですが、C#の <code>checked</code> ブロック(オーバーフロー検出)に相当する構文はありません。検出したい場合は <code>Math.addExact(a, b)</code> / <code>toIntExact</code> 等のメソッドを使うと溢れ時に <code>ArithmeticException</code> が投げられます。また、C#の <code>as</code> 演算子(失敗時null)に相当するものはなく、<code>instanceof</code> パターン(<a href="#op-instanceof">6.2節</a>)で書くのがJava流です。</p>
+</div>
+
+<h3 id="types-valhalla">5.6 C#の値型structが無いことの意味 — Valhallaの展望</h3>
+<p>C#では <code>struct</code> で独自の値型を定義でき、小さなデータをヒープ割り当てなしで扱えます。<strong>Javaにはユーザー定義値型が存在せず</strong>、プリミティブ8種以外はすべてヒープに割り当てられる参照型オブジェクトです。座標点を100万個持つ配列を作ると、C#の <code>struct Point[]</code> はメモリ上に値がぎっしり並ぶのに対し、Javaの <code>Point[]</code> は「100万個のポインタ+バラバラに散った100万個のオブジェクト」になり、メモリ効率とキャッシュ効率で不利です。</p>
+<div class="note">
+<p><strong>Project Valhalla(ヴァルハラ)</strong>はこの積年の課題を解決するOpenJDKの大型プロジェクトです。<strong>値クラス(value class)</strong>を導入するJEP 401が、10年越しの開発を経て<strong>JDK 28(2027年3月予定)でプレビュー搭載</strong>される見込みです(2026年6月に約19.7万行の変更がマージ)。<code>value class Point</code> と宣言すると同一性(identity)を放棄する代わりにJVMがフラット化・スカラー化して値型並みの性能を実現し、既存の <code>Integer</code> 等のラッパーも値クラス化されます。正式化(非プレビュー)はさらに先ですが、「JavaにもうすぐC#のstructに相当するものが来る」と押さえておけばOKです。</p>
+</div>
+
+<h3 id="types-tsql">5.7 T-SQLデータ型対応表</h3>
+<div class="compare">
+<p>SQL Serverの列をJavaで受け取るときの標準的な対応です(JDBCでの取得は<a href="#ex-jdbc">18章(c)</a>)。C#での対応型も併記します。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>T-SQL型</th><th>Java型</th><th>C#型</th><th>備考</th></tr></thead>
+<tbody>
+<tr><td><code>INT</code></td><td><code>int</code> / <code>Integer</code></td><td><code>int</code></td><td>NULL許容列は <code>Integer</code>(またはgetIntとwasNullの併用)</td></tr>
+<tr><td><code>BIGINT</code></td><td><code>long</code> / <code>Long</code></td><td><code>long</code></td><td></td></tr>
+<tr><td><code>SMALLINT</code> / <code>TINYINT</code></td><td><code>short</code> / <code>int</code></td><td><code>short</code> / <code>byte</code></td><td>TINYINT(0-255)は符号付きbyteに収まらないためshort/intで受ける</td></tr>
+<tr><td><code>DECIMAL</code> / <code>NUMERIC</code> / <code>MONEY</code></td><td><code>java.math.BigDecimal</code></td><td><code>decimal</code></td><td><strong>金額をdoubleで受けるのは厳禁</strong>(2進誤差)</td></tr>
+<tr><td><code>FLOAT</code></td><td><code>double</code></td><td><code>double</code></td><td></td></tr>
+<tr><td><code>BIT</code></td><td><code>boolean</code></td><td><code>bool</code></td><td></td></tr>
+<tr><td><code>NVARCHAR</code> / <code>VARCHAR</code> / <code>NCHAR</code></td><td><code>String</code></td><td><code>string</code></td><td>Javaの文字列は常にUTF-16なのでNVARCHARと自然に対応</td></tr>
+<tr><td><code>DATE</code></td><td><code>java.time.LocalDate</code></td><td><code>DateOnly</code></td><td></td></tr>
+<tr><td><code>TIME</code></td><td><code>java.time.LocalTime</code></td><td><code>TimeOnly</code></td><td></td></tr>
+<tr><td><code>DATETIME2</code> / <code>DATETIME</code></td><td><code>java.time.LocalDateTime</code></td><td><code>DateTime</code></td><td>旧 <code>java.sql.Timestamp</code> は避ける(<a href="#str-time">15.3節</a>)</td></tr>
+<tr><td><code>DATETIMEOFFSET</code></td><td><code>java.time.OffsetDateTime</code></td><td><code>DateTimeOffset</code></td><td></td></tr>
+<tr><td><code>UNIQUEIDENTIFIER</code></td><td><code>java.util.UUID</code>(文字列経由)</td><td><code>Guid</code></td><td>JDBCではStringで取得して <code>UUID.fromString</code> が定石</td></tr>
+<tr><td><code>VARBINARY</code></td><td><code>byte[]</code></td><td><code>byte[]</code></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>NULLの扱いに注意: T-SQLのNULLはJavaでは参照型の <code>null</code> に対応しますが、プリミティブ型はnullを持てないため、NULL許容列をJavaで受けるときはラッパー型か <code>ResultSet.wasNull()</code> を使います。</p>
+</div>
+</section>
+
+<!-- ==================== 6. 演算子 ==================== -->
+<section id="operators">
+<h2>6. 演算子</h2>
+
+<h3 id="op-arith">6.1 算術・比較・論理・ビット演算子</h3>
+<p>C#・T-SQLの知識がほぼそのまま通用します。主要な演算子を一気に確認します。</p>
+<p class="code-caption">算術演算子</p>
+<pre><code>int a = 7, b = 2;
+System.out.println(a + b);   // 9
+System.out.println(a - b);   // 5
+System.out.println(a * b);   // 14
+System.out.println(a / b);   // 3  (整数どうしの除算は切り捨て)
+System.out.println(a % b);   // 1  (剰余。T-SQLの % と同じ)
+
+int i = 10;
+i++;              // 後置インクリメント → 11
+--i;              // 前置デクリメント → 10
+i += 5;           // 複合代入(-=, *=, /=, %= も同様) → 15
+
+// べき乗演算子は無い(T-SQLのPOWER関数同様、Math.powを使う)
+double p = Math.pow(2, 10);  // 1024.0</code></pre>
+<p class="code-caption">比較演算子と論理演算子</p>
+<pre><code>int x = 5;
+System.out.println(x == 5);   // true  (等しい ※T-SQLの = と違い == )
+System.out.println(x != 3);   // true  (等しくない ※T-SQLの &lt;&gt; )
+System.out.println(x &gt;= 5);   // true
+
+boolean p = true, q = false;
+System.out.println(p &amp;&amp; q);   // false (AND・短絡評価: 左がfalseなら右を評価しない)
+System.out.println(p || q);   // true  (OR・短絡評価)
+System.out.println(!p);       // false (NOT)
+
+// &amp; と | は短絡しない論理演算(通常は &amp;&amp; || を使う)
+// 短絡評価はnullチェックの定石を支える:
+String s = null;
+if (s != null &amp;&amp; s.length() &gt; 3) { /* sがnullなら右辺は評価されず安全 */ }</code></pre>
+<p class="code-caption">ビット演算子(フラグ処理・低レベル処理用)</p>
+<pre><code>int m = 0b1100, n = 0b1010;
+System.out.println(Integer.toBinaryString(m &amp; n));   // 1000 (AND)
+System.out.println(Integer.toBinaryString(m | n));   // 1110 (OR)
+System.out.println(Integer.toBinaryString(m ^ n));   // 110  (XOR)
+System.out.println(~m);                              // -13  (NOT)
+System.out.println(1 &lt;&lt; 4);                          // 16   (左シフト)
+System.out.println(-16 &gt;&gt; 2);                        // -4   (算術右シフト: 符号維持)
+System.out.println(-16 &gt;&gt;&gt; 28);                      // 15   (論理右シフト: Java独自。C#には無い)</code></pre>
+<p class="code-caption">三項演算子(条件演算子)</p>
+<pre><code>int score = 75;
+String result = (score &gt;= 60) ? "合格" : "不合格";
+System.out.println(result);   // 合格
+// T-SQLの IIF(score &gt;= 60, '合格', '不合格') に相当</code></pre>
+<div class="compare">
+<p>C#との差分だけ覚えれば十分です。(1) <code>&gt;&gt;&gt;</code>(符号なし右シフト)はJava独自(C#は符号なし型で代用、C# 11で <code>&gt;&gt;&gt;</code> 追加済み)。(2) C#の <code>??</code>(null合体)・<code>?.</code>(null条件)演算子は<strong>Javaに存在しません</strong>。<code>Optional</code> や三項演算子で代替します。(3) C#の演算子オーバーロード(<code>operator+</code>)もJavaにはありません。<code>BigDecimal</code> の加算が <code>a.add(b)</code> とメソッドになるのはこのためです。</p>
+</div>
+
+<h3 id="op-instanceof">6.2 instanceofとパターンマッチ</h3>
+<p><code>instanceof</code> は「オブジェクトがある型のインスタンスか」を判定します。Java 16以降は<strong>パターンマッチ形式</strong>で判定とキャストと変数束縛を一度に書けます。</p>
+<p class="code-caption">従来形式とパターンマッチ形式</p>
+<pre><code>Object obj = "hello";
+
+// 従来(Java 15以前): 判定してからキャスト
+if (obj instanceof String) {
+    String s = (String) obj;
+    System.out.println(s.toUpperCase());
+}
+
+// パターンマッチ(Java 16+): 判定成功時に変数sへ束縛
+if (obj instanceof String s) {
+    System.out.println(s.toUpperCase());   // HELLO
+}
+
+// 否定形との組み合わせ(早期リターンの定石)
+if (!(obj instanceof String s)) {
+    return;
+}
+System.out.println(s.length());   // ここでもsが使える</code></pre>
+<div class="compare">
+<p>C#の <code>if (obj is string s)</code> とまったく同じ発想・同じ使い勝手です。C#の <code>is</code> ⇔ Javaの <code>instanceof</code>、C#の型パターン ⇔ Javaの型パターン。switchでのパターンマッチング(<a href="#ctrl-switch">7.2節</a>)も両言語で並行進化しています。</p>
+</div>
+
+<h3 id="op-string">6.3 文字列の+連結とStringBuilder</h3>
+<p><code>+</code> は文字列連結にも使われ、文字列以外のオペランドは自動で文字列化されます。</p>
+<p class="code-caption">+連結の挙動と落とし穴</p>
+<pre><code>String name = "Taro";
+int age = 30;
+System.out.println("名前: " + name + ", 年齢: " + age);  // 名前: Taro, 年齢: 30
+
+// 評価は左から: 数値の加算が先に起きるケースに注意
+System.out.println(1 + 2 + "個");    // 3個
+System.out.println("個数" + 1 + 2);  // 個数12</code></pre>
+<p>Stringは不変(<a href="#str-string">15.1節</a>)なので、<strong>ループ内での <code>+=</code> 連結は毎回新しい文字列を生成して非効率</strong>です。繰り返し連結には <code>StringBuilder</code> を使います(C#の <code>StringBuilder</code> と同名・同役割)。</p>
+<p class="code-caption">StringBuilderによる効率的な連結</p>
+<pre><code>StringBuilder sb = new StringBuilder();
+for (int i = 1; i &lt;= 5; i++) {
+    sb.append(i).append(",");   // メソッドチェーンで追記
+}
+sb.setLength(sb.length() - 1);  // 末尾カンマを除去
+System.out.println(sb.toString());   // 1,2,3,4,5
+
+// なお1文中の連結("a" + b + "c")はコンパイラが自動最適化するので
+// StringBuilderが必要なのは「ループでの蓄積」の場合</code></pre>
+
+<h3 id="op-precedence">6.4 優先順位表</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>優先度</th><th>演算子</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td>1(高)</td><td><code>++ --</code>(後置) <code>. [] ()</code></td><td>メンバアクセス・添字・呼び出し</td></tr>
+<tr><td>2</td><td><code>++ --</code>(前置) <code>+ - ! ~</code> (型)キャスト</td><td>単項演算子</td></tr>
+<tr><td>3</td><td><code>* / %</code></td><td>乗除・剰余</td></tr>
+<tr><td>4</td><td><code>+ -</code></td><td>加減・文字列連結</td></tr>
+<tr><td>5</td><td><code>&lt;&lt; &gt;&gt; &gt;&gt;&gt;</code></td><td>シフト</td></tr>
+<tr><td>6</td><td><code>&lt; &lt;= &gt; &gt;= instanceof</code></td><td>関係</td></tr>
+<tr><td>7</td><td><code>== !=</code></td><td>等価</td></tr>
+<tr><td>8〜10</td><td><code>&amp;</code> → <code>^</code> → <code>|</code></td><td>ビットAND→XOR→OR</td></tr>
+<tr><td>11〜12</td><td><code>&amp;&amp;</code> → <code>||</code></td><td>論理AND→OR</td></tr>
+<tr><td>13</td><td><code>? :</code></td><td>三項</td></tr>
+<tr><td>14(低)</td><td><code>= += -=</code> 等</td><td>代入(右結合)</td></tr>
+</tbody>
+</table>
+</div>
+<p>C#とほぼ同一です。迷ったら括弧を付けるのが読み手への礼儀、という点も同じです。</p>
+</section>
+
+<!-- ==================== 7. 制御構文 ==================== -->
+<section id="control">
+<h2>7. 制御構文</h2>
+
+<h3 id="ctrl-if">7.1 if文</h3>
+<p class="code-caption">if / else if / else — C#と完全に同じ</p>
+<pre><code>int score = 85;
+if (score &gt;= 90) {
+    System.out.println("優");
+} else if (score &gt;= 70) {
+    System.out.println("良");     // これが出力される
+} else {
+    System.out.println("可以下");
+}
+
+// 条件は必ずboolean型。C#と同じく if (x = 1) や if (count) はコンパイルエラー
+// (Cのような「0以外は真」ルールは無い)</code></pre>
+
+<h3 id="ctrl-switch">7.2 switch文とswitch式 — パターンマッチング詳説</h3>
+<p>Javaのswitchには<strong>旧来のswitch文</strong>と、Java 14で正式化された<strong>switch式(switch expression)</strong>の2形態があります。新しいコードではswitch式が推奨です。</p>
+<p class="code-caption">旧switch文 — break忘れのフォールスルーに注意</p>
+<pre><code>int month = 4;
+String season;
+switch (month) {
+    case 3: case 4: case 5:
+        season = "春";
+        break;                // breakを忘れると次のcaseに落ちる(fall-through)
+    case 6: case 7: case 8:
+        season = "夏";
+        break;
+    default:
+        season = "その他";
+}
+System.out.println(season);   // 春</code></pre>
+<p class="code-caption">switch式(Java 14+) — 値を返し、breakが不要、網羅性チェックあり</p>
+<pre><code>int month = 4;
+String season = switch (month) {
+    case 3, 4, 5   -&gt; "春";       // カンマで複数値、-&gt;はフォールスルーしない
+    case 6, 7, 8   -&gt; "夏";
+    case 9, 10, 11 -&gt; "秋";
+    case 12, 1, 2  -&gt; "冬";
+    default -&gt; {
+        System.out.println("不正な月: " + month);
+        yield "不明";              // ブロックから値を返すにはyield
+    }
+};
+System.out.println(season);   // 春</code></pre>
+<p>Java 21で正式化された<strong>switchのパターンマッチング</strong>により、型による分岐・分解・ガード条件が書けます。これは現代Javaの中核機能です。</p>
+<p class="code-caption">型パターン・レコードパターン・ガード(Java 21+)</p>
+<pre><code>sealed interface Shape permits Circle, Rectangle {}
+record Circle(double radius) implements Shape {}
+record Rectangle(double w, double h) implements Shape {}
+
+static String describe(Object obj) {
+    return switch (obj) {
+        case null                      -&gt; "nullです";        // nullも扱える
+        case Integer i when i &gt; 100    -&gt; "大きい数: " + i;   // whenガード
+        case Integer i                 -&gt; "数値: " + i;
+        case String s                  -&gt; "文字列: " + s.toUpperCase();
+        case Circle(double r)          -&gt; "半径" + r + "の円";      // レコードパターンで分解
+        case Rectangle(double w, double h) -&gt; "面積" + (w * h) + "の長方形";
+        default                        -&gt; "その他";
+    };
+}
+// sealedな型をswitchすると全ケース網羅をコンパイラが検査してくれる
+// (defaultなしで書けて、ケース追加漏れをコンパイルエラーで検出)</code></pre>
+<div class="compare">
+<p>C#のswitch式(<code>=&gt;</code>)・型パターン・プロパティ/位置パターン・<code>when</code>句とほぼ一対一に対応します。Javaの <code>case Circle(double r)</code> はC#の位置パターン <code>case Circle(var r)</code> に相当。相違点: (1) C#の <code>_</code>(破棄パターン)はJavaでは <code>default</code> または <code>case _</code>(無名パターン変数はJava 22+で <code>var _</code> 形式が利用可)。(2) Javaのswitch式は<strong>sealed型との組合せで網羅性が言語仕様として保証</strong>され、関数型言語の代数的データ型(ADT)に近い設計ができます — これは<a href="#record">record</a>・<a href="#if-sealed">sealed</a>と合わせた「データ指向プログラミング」というJavaの現代的スタイルの核です。</p>
+</div>
+
+<h3 id="ctrl-loop">7.3 for / 拡張for / while / do-while</h3>
+<p class="code-caption">基本for文とwhile系 — C#と同一</p>
+<pre><code>// 基本for
+for (int i = 0; i &lt; 5; i++) {
+    System.out.print(i + " ");    // 0 1 2 3 4
+}
+System.out.println();
+
+// while(前判定)
+int n = 3;
+while (n &gt; 0) {
+    System.out.print(n + " ");    // 3 2 1
+    n--;
+}
+System.out.println();
+
+// do-while(後判定・最低1回は実行)
+int input;
+do {
+    input = readInput();          // 仮のメソッド
+} while (input &lt; 0);</code></pre>
+<p class="code-caption">拡張for文(for-each) — コレクション走査の基本</p>
+<pre><code>String[] fruits = {"りんご", "みかん", "ぶどう"};
+for (String fruit : fruits) {           // C#の foreach (var fruit in fruits)
+    System.out.println(fruit);
+}
+
+List&lt;Integer&gt; nums = List.of(10, 20, 30);
+int sum = 0;
+for (int x : nums) {
+    sum += x;
+}
+System.out.println(sum);   // 60</code></pre>
+<div class="compare">
+<p>C#の <code>foreach (var x in collection)</code> がJavaでは <code>for (var x : collection)</code> になります。<strong><code>in</code> ではなくコロン(:)</strong>である点だけ注意。対象は配列と <code>Iterable</code> 実装(コレクション全般)です。なお、インデックスが必要な走査は基本for文、単純走査は拡張for、変換・集計はStream API(<a href="#stream">13.3節</a>)、という使い分けが現代Javaの相場です。</p>
+</div>
+
+<h3 id="ctrl-break">7.4 break / continue / ラベル</h3>
+<p class="code-caption">breakとcontinue、ラベル付きbreak</p>
+<pre><code>// continue: 今回の反復をスキップ / break: ループ脱出(C#と同じ)
+for (int i = 1; i &lt;= 10; i++) {
+    if (i % 2 == 0) continue;   // 偶数をスキップ
+    if (i &gt; 7) break;           // 7を超えたら終了
+    System.out.print(i + " ");  // 1 3 5 7
+}
+System.out.println();
+
+// ラベル付きbreak: 多重ループを一気に抜ける(C#に無い機能。gotoの代替)
+outer:
+for (int i = 0; i &lt; 3; i++) {
+    for (int j = 0; j &lt; 3; j++) {
+        if (i * j == 4) {
+            break outer;        // 内側だけでなくouterループごと脱出
+        }
+        System.out.println(i + "," + j);
+    }
+}
+// 出力: 0,0 0,1 0,2 1,0 1,1 1,2 2,0 2,1 で終了(2,2の手前で脱出)</code></pre>
+<div class="note">
+<p>C#では多重ループ脱出に <code>goto</code> やフラグ変数を使いますが、Javaには <code>goto</code> がありません(予約語としては存在するが使用不可)。代わりがこの<strong>ラベル付きbreak/continue</strong>です。乱用せず、多重ループはメソッド抽出+<code>return</code> で書くほうが読みやすいことも多い、という感覚は両言語共通です。</p>
+</div>
+</section>
+
+<!-- ==================== 8. クラスとオブジェクト指向 ==================== -->
+<section id="oop">
+<h2>8. クラスとオブジェクト指向</h2>
+<p>Javaは「純度の高いオブジェクト指向言語」として設計されました。この章はJavaの心臓部です。C#とほぼ同じ概念体系なので、<strong>差分(キーワードの違い・package-private・equals契約)</strong>に注目して読んでください。</p>
+
+<h3 id="oop-class">8.1 クラス定義とコンストラクタ</h3>
+<p class="code-caption">フィールド・コンストラクタ・メソッド・getter/setterを備えた典型的なクラス</p>
+<pre><code>public class Employee {
+    // フィールド(field: インスタンス変数)。privateにするのが原則
+    private String name;
+    private int salary;
+    private final String id;        // finalフィールドはコンストラクタで1回だけ代入可
+
+    // コンストラクタ: クラス名と同名・戻り値型なし
+    public Employee(String id, String name, int salary) {
+        this.id = id;               // this = 自分自身のインスタンス(C#と同じ)
+        this.name = name;           // 引数とフィールドの同名を区別する
+        this.salary = salary;
+    }
+
+    // コンストラクタのオーバーロードとthis()による委譲
+    public Employee(String id, String name) {
+        this(id, name, 300_000);    // 別コンストラクタ呼び出しは先頭に書く
+    }
+
+    // getter/setter(アクセサメソッド)— Javaにプロパティ構文は無い
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public int getSalary() { return salary; }
+
+    // 通常のメソッド
+    public void raise(int amount) {
+        if (amount &lt; 0) throw new IllegalArgumentException("負の昇給は不可");
+        this.salary += amount;
+    }
+}
+
+// 使う側
+Employee emp = new Employee("E001", "田中");   // newでインスタンス生成
+emp.raise(50_000);
+System.out.println(emp.getName() + ": " + emp.getSalary());  // 田中: 350000</code></pre>
+<div class="compare">
+<p><strong>Javaにはプロパティ構文がありません。</strong>C#の <code>public string Name { get; set; }</code> に相当するものを、Javaでは <code>getName()</code>/<code>setName()</code> というメソッドを手書き(またはIDE生成)する慣習(JavaBeans規約)で実現します。boolean型は <code>isActive()</code> と命名します。この冗長さはJavaの有名な弱点で、(1) IDEの自動生成、(2) <a href="#record">record</a>(不変データなら一撃で解決)、(3) Lombokライブラリ(<code>@Getter</code>アノテーション)で緩和します。C#の <code>init</code>/<code>required</code> や自動プロパティのような言語サポートは無い、と覚えてください。またJavaには<strong>デストラクタ/ファイナライザを書く文化もありません</strong>(リソース解放はtry-with-resources。<a href="#ex-twr">14.3節</a>)。</p>
+</div>
+
+<h3 id="oop-access">8.2 アクセス修飾子 — 4段階の可視性</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>修飾子</th><th>同クラス</th><th>同パッケージ</th><th>サブクラス</th><th>全体</th><th>C#対応</th></tr></thead>
+<tbody>
+<tr><td><code>private</code></td><td>○</td><td>×</td><td>×</td><td>×</td><td><code>private</code></td></tr>
+<tr><td><strong>(無指定)package-private</strong></td><td>○</td><td>○</td><td>×</td><td>×</td><td>近いのは <code>internal</code>(単位がアセンブリではなくパッケージ)</td></tr>
+<tr><td><code>protected</code></td><td>○</td><td><strong>○</strong></td><td>○</td><td>×</td><td><code>protected internal</code> に近い(C#のprotectedより広い!)</td></tr>
+<tr><td><code>public</code></td><td>○</td><td>○</td><td>○</td><td>○</td><td><code>public</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="compare">
+<p>2つの罠に注意。(1) <strong>修飾子を書かないときの既定は「package-private」</strong>で、同一パッケージ内からのみアクセス可能です。C#でクラスメンバの既定がprivateなのと異なります。(2) <strong>Javaの <code>protected</code> は「サブクラス+同一パッケージ」</strong>からアクセスでき、C#の <code>protected</code>(サブクラスのみ)より広い範囲です。なおトップレベルのクラス自体に付けられるのは <code>public</code> か無指定(package-private)のみです。</p>
+</div>
+
+<h3 id="oop-static">8.3 staticとfinal</h3>
+<p class="code-caption">static — インスタンスではなくクラスに属するメンバ</p>
+<pre><code>public class Counter {
+    private static int totalCount = 0;         // クラス変数: 全インスタンスで共有
+    private int myCount = 0;                    // インスタンス変数
+
+    public static final double TAX_RATE = 0.10; // static final = 定数(C#のconst相当)
+
+    public void increment() {
+        myCount++;
+        totalCount++;       // インスタンスメソッドからstaticにはアクセス可
+    }
+
+    public static int getTotalCount() {
+        return totalCount;  // staticメソッドからインスタンス変数は参照不可
+    }
+
+    // staticイニシャライザ: クラス初回ロード時に1度だけ実行
+    static {
+        System.out.println("Counterクラスがロードされました");
+    }
+}
+
+Counter a = new Counter(); a.increment();
+Counter b = new Counter(); b.increment(); b.increment();
+System.out.println(Counter.getTotalCount());  // 3(クラス名経由で呼ぶ)</code></pre>
+<p><code>final</code> は「変更不可」を表す多目的キーワードです。</p>
+<ul>
+<li><strong>final変数</strong> — 再代入不可(C#のreadonly/constに相当)。参照先オブジェクトの中身までは凍結しない点に注意</li>
+<li><strong>finalメソッド</strong> — オーバーライド禁止(C#では仮想でないメソッドが既定なので概念が逆)</li>
+<li><strong>finalクラス</strong> — 継承禁止(C#の <code>sealed</code> クラスに相当。Stringはfinalクラス)</li>
+</ul>
+<div class="compare">
+<p>C#の <code>static class</code>(インスタンス化不可のクラス)に相当する構文はありません。ユーティリティクラスは「privateコンストラクタ+staticメソッド群」で表現します(例: <code>java.lang.Math</code>)。また<strong>C#の <code>sealed</code> はJavaでは <code>final</code></strong>、<strong>Javaの <code>sealed</code>(<a href="#if-sealed">9.4節</a>)は「継承先を列挙して限定」という別機能</strong>です。同じ単語で意味が違うので要注意。</p>
+</div>
+
+<h3 id="oop-inherit">8.4 継承(extends)とオーバーライド</h3>
+<p class="code-caption">extendsによる単一継承とsuper・@Override</p>
+<pre><code>public class Animal {
+    protected String name;
+
+    public Animal(String name) {
+        this.name = name;
+    }
+
+    public void speak() {
+        System.out.println(name + "が鳴きます");
+    }
+}
+
+public class Dog extends Animal {          // C#の class Dog : Animal
+    public Dog(String name) {
+        super(name);                        // 親コンストラクタ呼び出し(C#の base(name))
+    }
+
+    @Override                               // オーバーライド宣言(アノテーション)
+    public void speak() {
+        super.speak();                      // 親メソッドの呼び出し(C#の base.Speak())
+        System.out.println(name + ": ワン!");
+    }
+}
+
+Animal pet = new Dog("ポチ");   // 親型変数に子インスタンス(アップキャスト)
+pet.speak();
+// ポチが鳴きます
+// ポチ: ワン!</code></pre>
+<div class="compare">
+<p>最重要の違い: <strong>Javaのメソッドは既定で仮想(virtual)です。</strong>C#では <code>virtual</code> を付けたメソッドだけがオーバーライド可能ですが、Javaでは<strong>final以外のすべてのインスタンスメソッドがオーバーライド可能</strong>で、常に実行時の型のメソッドが呼ばれます。<code>@Override</code> はC#の <code>override</code> キーワードと違って必須ではない「アノテーション」ですが、タイポによる事故(オーバーライドしたつもりが新規メソッド定義)をコンパイラが検出してくれるので<strong>必ず付けるのが鉄則</strong>です。構文対応: <code>extends</code>⇔<code>:</code>、<code>super(...)</code>⇔<code>base(...)</code>、<code>final</code>メソッド⇔<code>sealed override</code>。継承が単一(クラスは1つしかextendsできない)なのは両言語共通で、多重継承の代わりにインターフェース(<a href="#interface">9章</a>)を使うのも同じです。</p>
+</div>
+
+<h3 id="oop-abstract">8.5 抽象クラスと多態性</h3>
+<p class="code-caption">abstractクラス — 実装を持つ「未完成の設計図」</p>
+<pre><code>public abstract class Payment {
+    protected final int amount;
+
+    protected Payment(int amount) {
+        this.amount = amount;
+    }
+
+    // 抽象メソッド: サブクラスで必ず実装(本体なし)
+    public abstract int fee();
+
+    // 具象メソッド: 共通実装(テンプレートメソッドパターン)
+    public final int total() {
+        return amount + fee();
+    }
+}
+
+public class CreditCardPayment extends Payment {
+    public CreditCardPayment(int amount) { super(amount); }
+
+    @Override
+    public int fee() { return (int)(amount * 0.03); }
+}
+
+public class BankTransferPayment extends Payment {
+    public BankTransferPayment(int amount) { super(amount); }
+
+    @Override
+    public int fee() { return 330; }
+}
+
+// 多態性(polymorphism): 同じ呼び出しが実行時の型で異なる動きをする
+List&lt;Payment&gt; payments = List.of(
+        new CreditCardPayment(10_000),
+        new BankTransferPayment(10_000));
+for (Payment p : payments) {
+    System.out.println(p.total());   // 10300 / 10330
+}</code></pre>
+<p>抽象クラス(共通実装+一部強制)とインターフェース(契約のみ)の使い分けはC#と同じ判断基準です: 「is-aの階層で状態・実装を共有したい」なら抽象クラス、「能力の契約を横断的に付けたい」ならインターフェース。</p>
+
+<h3 id="oop-object">8.6 Objectクラス — equals/hashCode契約詳説</h3>
+<p>すべてのクラスは暗黙に <code>java.lang.Object</code> を継承します(C#の <code>System.Object</code> と同じ)。主要メソッド:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>メソッド</th><th>役割</th><th>C#対応</th></tr></thead>
+<tbody>
+<tr><td><code>equals(Object o)</code></td><td>論理的等価性の判定(既定は参照比較)</td><td><code>Equals</code></td></tr>
+<tr><td><code>hashCode()</code></td><td>ハッシュ値(HashMap等が使用)</td><td><code>GetHashCode</code></td></tr>
+<tr><td><code>toString()</code></td><td>文字列表現(既定は「クラス名@ハッシュ」)</td><td><code>ToString</code></td></tr>
+<tr><td><code>getClass()</code></td><td>実行時型の取得(リフレクション入口)</td><td><code>GetType</code></td></tr>
+<tr><td><code>clone()</code> / <code>finalize()</code></td><td>複製 / 破棄前処理 — <strong>どちらも現代では非推奨の設計</strong></td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<div class="warning">
+<p><strong>equals/hashCode契約</strong> — <code>equals</code> をオーバーライドしたら<strong>必ず <code>hashCode</code> も一緒にオーバーライド</strong>してください。契約は「<code>a.equals(b)</code> が真なら <code>a.hashCode() == b.hashCode()</code> でなければならない」。これを破ると、<code>HashMap</code> のキーや <code>HashSet</code> の要素として使ったときに「入れたはずのものが見つからない」という発見困難なバグになります(ハッシュ値でバケットを決めてからequalsで確認する仕組みのため)。</p>
+</div>
+<p class="code-caption">equals/hashCode/toStringの正しいオーバーライド</p>
+<pre><code>public class Point {
+    private final int x, y;
+
+    public Point(int x, int y) { this.x = x; this.y = y; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;                     // 同一参照なら真
+        if (!(o instanceof Point p)) return false;      // 型チェック+束縛(nullも弾く)
+        return x == p.x &amp;&amp; y == p.y;                    // 全フィールド比較
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(x, y);            // 定石: Objects.hash
+    }
+
+    @Override
+    public String toString() {
+        return "Point(" + x + ", " + y + ")";
+    }
+}
+
+Point a = new Point(1, 2);
+Point b = new Point(1, 2);
+System.out.println(a == b);        // false(別オブジェクト・参照比較)
+System.out.println(a.equals(b));   // true (論理的に等価)
+System.out.println(a);             // Point(1, 2) — printlnは自動でtoStringを呼ぶ</code></pre>
+<div class="compare">
+<p>C#でも <code>Equals</code>/<code>GetHashCode</code> の同時オーバーライドは同じ鉄則です。ただしC#には <code>==</code> の演算子オーバーロードがあり <code>a == b</code> を値比較にできます(stringがそう)が、<strong>Javaの <code>==</code> は参照型に対して常に参照比較</strong>で、変更手段がありません。「文字列比較を <code>==</code> で書いてしまう」のはC#経験者が最初に踏むJava最頻出バグです: <code>if (s.equals("yes"))</code> と書いてください(<a href="#str-string">15.1節</a>)。なお、この定型コードの山はrecord(<a href="#record">10.1節</a>)を使えば全部自動生成されます。</p>
+</div>
+
+<h3 id="oop-nested">8.7 ネストクラス・内部クラス・匿名クラス</h3>
+<p class="code-caption">クラスの中のクラス — 4種類</p>
+<pre><code>public class Outer {
+    private int value = 10;
+
+    // (1) staticネストクラス: 外側インスタンスに依存しない(推奨)
+    public static class Builder {
+        // C#のネストクラスに最も近い
+    }
+
+    // (2) 内部クラス(inner class): 外側のインスタンスに暗黙に紐づく
+    public class Inner {
+        void show() {
+            System.out.println(value);   // 外側のprivateフィールドに直接アクセス可
+        }
+    }
+
+    void demo() {
+        // (3) ローカルクラス: メソッド内で定義(稀)
+        class Local { }
+
+        // (4) 匿名クラス: その場で無名のサブクラス/実装を生成
+        Runnable task = new Runnable() {
+            @Override
+            public void run() {
+                System.out.println("匿名クラスから実行: " + value);
+            }
+        };
+        task.run();
+        // → 関数型インターフェースならラムダ式で書き換え可能(13章):
+        Runnable task2 = () -&gt; System.out.println("ラムダで簡潔に: " + value);
+    }
+}</code></pre>
+<div class="note">
+<p>実務での指針: ネストクラスが必要なら基本は<strong>staticネストクラス</strong>(内部クラスは外側インスタンスへの隠れた参照を持ち、メモリリークの一因になり得る)。匿名クラスはラムダ式の登場(Java 8)でほぼ置き換えられましたが、「メソッドが複数あるインターフェースをその場で実装する」場面では今も使われます。C#では匿名クラスに相当する機能は無く(C#の匿名型は別物)、デリゲート/ラムダが最初からその役割を担っていました。</p>
+</div>
+</section>
+
+<!-- ==================== 9. インターフェース ==================== -->
+<section id="interface">
+<h2>9. インターフェース</h2>
+
+<h3 id="if-basic">9.1 定義と実装</h3>
+<p><strong>インターフェース(interface)</strong>は「このメソッド群を持つ」という契約を定義する型です。クラスは <code>implements</code> で複数実装できます(単一継承の補完)。</p>
+<p class="code-caption">定義とimplements</p>
+<pre><code>public interface Exportable {
+    // インターフェースのメソッドは暗黙にpublic abstract
+    String toCsv();
+
+    // フィールドは暗黙にpublic static final(=定数)しか持てない
+    String DELIMITER = ",";
+}
+
+public interface Printable {
+    void print();
+}
+
+// カンマ区切りで複数実装(継承と併用: extends Parent implements A, B)
+public class Report implements Exportable, Printable {
+    private final String title;
+    private final int amount;
+
+    public Report(String title, int amount) {
+        this.title = title;
+        this.amount = amount;
+    }
+
+    @Override
+    public String toCsv() { return title + DELIMITER + amount; }
+
+    @Override
+    public void print() { System.out.println("[" + title + "] " + amount); }
+}
+
+// インターフェース型で扱う(実装への依存を断つ — DIの基礎)
+Exportable data = new Report("売上", 1200);
+System.out.println(data.toCsv());   // 売上,1200</code></pre>
+<div class="compare">
+<p>C#との構文差: Javaは <code>class C extends P implements A, B</code> と継承と実装でキーワードを区別、C#は <code>class C : P, IA, IB</code> と一括。命名も、C#の「Iプレフィックス(IDisposable)」に対し<strong>Javaはプレフィックスなし</strong>(<code>Comparable</code>、<code>Runnable</code> のような「〜able」が典型)。C#の明示的インターフェース実装に相当する機能はありません。</p>
+</div>
+
+<h3 id="if-default">9.2 defaultメソッドとstaticメソッド</h3>
+<p>Java 8以降、インターフェースは<strong>実装を持つメソッド</strong>を定義できます。既存実装を壊さずインターフェースを進化させるための機能です(Stream API導入時に <code>List</code> へ <code>forEach</code> 等を後付けするために生まれました)。</p>
+<p class="code-caption">default / static / private メソッド</p>
+<pre><code>public interface Greeter {
+    String name();
+
+    // defaultメソッド: 実装クラスが上書きしなければこれが使われる
+    default String greet() {
+        return "こんにちは、" + name() + "さん";
+    }
+
+    // staticメソッド: インターフェース名から直接呼ぶユーティリティ
+    static Greeter of(String name) {
+        return () -&gt; name;    // 関数型インターフェースとしてラムダで実装
+    }
+
+    // privateメソッド(Java 9+): default間の共通処理を隠蔽
+}
+
+Greeter g = Greeter.of("佐藤");
+System.out.println(g.greet());   // こんにちは、佐藤さん</code></pre>
+<div class="note">
+<p>C# 8の「デフォルトインターフェース実装」はこのJava機能の輸入です。ダイヤモンド問題(2つのインターフェースが同名defaultを持つ)では、実装クラスでのオーバーライドが強制され、<code>Exportable.super.method()</code> 構文でどちらを使うか指定できます。</p>
+</div>
+
+<h3 id="if-functional">9.3 関数型インターフェース(@FunctionalInterface)</h3>
+<p><strong>関数型インターフェース(functional interface)</strong>とは、<strong>抽象メソッドをちょうど1つだけ</strong>持つインターフェースです。ラムダ式(<a href="#lambda">13.1節</a>)はすべて関数型インターフェース型の値として表現されます — これがJavaのラムダの正体であり、C#のデリゲートとの最大の違いです。</p>
+<p class="code-caption">@FunctionalInterfaceと独自定義</p>
+<pre><code>@FunctionalInterface           // 「抽象メソッド1つ」をコンパイラに検査させる
+public interface Calculator {
+    int apply(int a, int b);   // 唯一の抽象メソッド
+
+    default Calculator andThenDouble() {   // defaultは何個あってもよい
+        return (a, b) -&gt; apply(a, b) * 2;
+    }
+}
+
+Calculator add = (a, b) -&gt; a + b;          // ラムダ式で実装
+Calculator mul = (a, b) -&gt; a * b;
+System.out.println(add.apply(3, 4));               // 7
+System.out.println(mul.andThenDouble().apply(3, 4)); // 24</code></pre>
+<div class="compare">
+<p>C#では関数の型は <code>Func&lt;int,int,int&gt;</code> / <code>Action&lt;T&gt;</code> というデリゲート型で表しますが、Javaには<strong>デリゲートという言語機構自体が無く</strong>、「単一メソッドのインターフェース+ラムダ」で同じことを実現します。標準ライブラリの <code>Function&lt;T,R&gt;</code>/<code>Consumer&lt;T&gt;</code>/<code>Supplier&lt;T&gt;</code>/<code>Predicate&lt;T&gt;</code>(<a href="#func-if">13.2節</a>)がC#のFunc/Action相当の既製品です。イベント(event)構文も無いため、リスナーインターフェースの登録で代替します。</p>
+</div>
+
+<h3 id="if-sealed">9.4 sealed — 継承の封印(Java 17+)</h3>
+<p><code>sealed</code> は「この型を継承・実装できるのは指定した型だけ」と宣言する機能です。switchパターンマッチング(<a href="#ctrl-switch">7.2節</a>)と組み合わせて、<strong>取りうる形が固定されたデータ構造(代数的データ型)</strong>を表現します。</p>
+<p class="code-caption">sealed interfaceで「結果はSuccessかFailureのどちらか」を型で保証</p>
+<pre><code>public sealed interface Result permits Success, Failure {}
+
+// permitsされた型は final / sealed / non-sealed のいずれかを宣言する
+public record Success(String value) implements Result {}
+public record Failure(String errorMessage) implements Result {}
+
+static void handle(Result r) {
+    // 全ケース網羅がコンパイル時に保証される(defaultが不要)
+    String msg = switch (r) {
+        case Success s -&gt; "成功: " + s.value();
+        case Failure f -&gt; "失敗: " + f.errorMessage();
+    };
+    System.out.println(msg);
+}
+
+handle(new Success("データ取得完了"));   // 成功: データ取得完了
+handle(new Failure("接続タイムアウト")); // 失敗: 接続タイムアウト</code></pre>
+<div class="warning">
+<p>繰り返しになりますが用語に注意 — <strong>C#の <code>sealed</code>(継承全面禁止)に相当するJavaのキーワードは <code>final</code></strong> です。Javaの <code>sealed</code> は「許可リスト付きの継承制限」で、C#にはまだ直接対応する機能がありません(C#ではクローズドな階層をprivateコンストラクタ等で擬似的に作ります)。</p>
+</div>
+</section>
+
+<!-- ==================== 10. レコードとenum ==================== -->
+<section id="record-enum">
+<h2>10. レコードとenum</h2>
+
+<h3 id="record">10.1 record — 不変データキャリア(Java 16+)</h3>
+<p><strong>レコード(record)</strong>は「データを運ぶだけの不変クラス」を1行で定義できる機能です。コンストラクタ・アクセサ・<code>equals</code>/<code>hashCode</code>/<code>toString</code> がすべて自動生成されます。</p>
+<p class="code-caption">recordの基本 — 8.6節のPointクラス約30行がこの1行に</p>
+<pre><code>public record Point(int x, int y) {}
+
+Point a = new Point(1, 2);
+Point b = new Point(1, 2);
+System.out.println(a.x());          // 1 — アクセサは getX() ではなく x()
+System.out.println(a.equals(b));    // true  — 値で比較(自動生成)
+System.out.println(a);              // Point[x=1, y=2] — toStringも自動
+// a.x = 5;                          // コンパイルエラー: recordは不変(イミュータブル)</code></pre>
+<p class="code-caption">コンパクトコンストラクタ(検証)と追加メンバ</p>
+<pre><code>public record Range(int min, int max) {
+    // コンパクトコンストラクタ: 引数リストなしで検証・正規化を書く
+    public Range {
+        if (min &gt; max) {
+            throw new IllegalArgumentException("min &gt; max: " + min + ", " + max);
+        }
+    }
+
+    // 通常のメソッドやstaticメンバは追加できる
+    public int length() { return max - min; }
+    public static Range of(int min, int max) { return new Range(min, max); }
+}
+
+// recordは暗黙にfinalで、他クラスをextendsできない(インターフェース実装は可)
+// 「変更」は新しいインスタンスを作って表現する:
+Range r1 = new Range(0, 10);
+Range r2 = new Range(r1.min(), 20);   // maxだけ変えた新インスタンス
+System.out.println(r2.length());       // 20</code></pre>
+<div class="compare">
+<p>C# 9の <code>record</code> はJavaのrecordと同時期に登場した親戚ですが、性格が異なります。(1) C#のrecordは可変プロパティも持てる「参照型クラスの糖衣」なのに対し、<strong>Javaのrecordは全フィールドfinalの厳格な不変データ</strong>。(2) C#の <code>with</code> 式(<code>p with { X = 5 }</code>)に相当する構文はJavaに<strong>まだ無く</strong>、上例のように手動で新インスタンスを作ります(withers構文が将来候補として議論中)。(3) C#のプライマリコンストラクタ的な見た目は同じ。(4) 分解はJavaではレコードパターン <code>case Point(int x, int y)</code>(<a href="#ctrl-switch">7.2節</a>)で行います。DTO(データ転送オブジェクト)、複数値の返却、Mapのキーなど、「値のかたまり」にはrecordが現代Javaの第一選択です。</p>
+</div>
+
+<h3 id="enum">10.2 enum — 「クラスである」列挙型</h3>
+<p>Javaの <strong>enum(列挙型)</strong>は、C#のenumとは似て非なる強力な機能です。<strong>Javaのenumは本物のクラス</strong>であり、各列挙子はそのクラスの唯一のインスタンス(シングルトン)です。フィールド・コンストラクタ・メソッドを持てます。</p>
+<p class="code-caption">基本のenumとswitch</p>
+<pre><code>public enum Status {
+    ACTIVE, SUSPENDED, DELETED   // 列挙子は大文字スネークケースが慣習
+}
+
+Status s = Status.ACTIVE;
+System.out.println(s.name());      // "ACTIVE"(名前を文字列で)
+System.out.println(s.ordinal());   // 0(定義順序 — 永続化に使わないこと)
+Status parsed = Status.valueOf("DELETED");   // 文字列→enum(無ければ例外)
+
+String label = switch (s) {
+    case ACTIVE    -&gt; "有効";
+    case SUSPENDED -&gt; "停止中";
+    case DELETED   -&gt; "削除済み";
+};  // enumのswitchも網羅性チェックが効く(defaultなしで書ける)
+
+for (Status each : Status.values()) {     // 全列挙子の配列
+    System.out.println(each);
+}</code></pre>
+<p class="code-caption">フィールドとメソッドを持つenum — Javaならでは</p>
+<pre><code>public enum Planet {
+    MERCURY(3.303e+23, 2.4397e6),
+    EARTH  (5.976e+24, 6.37814e6);
+
+    private final double mass;     // enumはfinalフィールドを持てる
+    private final double radius;
+
+    // コンストラクタは暗黙にprivate(外部からnewできない)
+    Planet(double mass, double radius) {
+        this.mass = mass;
+        this.radius = radius;
+    }
+
+    public double surfaceGravity() {
+        return 6.67300E-11 * mass / (radius * radius);
+    }
+}
+
+System.out.printf("地球の重力: %.2f m/s²%n", Planet.EARTH.surfaceGravity());
+// 地球の重力: 9.80 m/s²
+
+// 列挙子ごとにメソッド実装を変えることすら可能(定数固有メソッド)
+enum Operation {
+    PLUS  { public int apply(int a, int b) { return a + b; } },
+    TIMES { public int apply(int a, int b) { return a * b; } };
+
+    public abstract int apply(int a, int b);
+}
+System.out.println(Operation.TIMES.apply(3, 4));   // 12</code></pre>
+<div class="compare">
+<p><strong>ここはC#と最も大きく異なる箇所のひとつです。</strong>C#のenumは「整数に名前を付けたもの」(値型・intの糖衣)で、任意の整数をキャストで突っ込めてしまいます。Javaのenumは<strong>クラスのインスタンス</strong>なので、(1) 不正な値が存在し得ない(型安全)、(2) 振る舞い(メソッド)やデータを持てる、(3) インターフェースを実装できる、(4) <code>==</code> で安全に比較できる(シングルトンなので参照比較で正しい)。C#で「enum+拡張メソッド+属性」で頑張る処理が、Javaではenum本体に自然に書けます。逆に「フラグの組合せ(C#の [Flags])」はJavaでは <code>EnumSet</code> クラスで表現します。DBに保存するときは <code>ordinal()</code> ではなく <code>name()</code> または専用コード値を使うのが定石です(列挙子の並び替えで壊れるため)。</p>
+</div>
+</section>
+
+<!-- ==================== 11. ジェネリクス ==================== -->
+<section id="generics">
+<h2>11. ジェネリクス</h2>
+
+<h3 id="gen-basic">11.1 型パラメータの基本</h3>
+<p><strong>ジェネリクス(generics/総称型)</strong>は、型をパラメータ化して「どの型に対しても型安全に動くクラス・メソッド」を書く機能です(Java 5で導入)。</p>
+<p class="code-caption">ジェネリッククラスの定義と使用</p>
+<pre><code>// Tが型パラメータ(慣習: T=Type, E=Element, K=Key, V=Value, R=Result)
+public class Box&lt;T&gt; {
+    private T content;
+
+    public void put(T content) { this.content = content; }
+    public T get() { return content; }
+}
+
+Box&lt;String&gt; box = new Box&lt;&gt;();   // 右辺は&lt;&gt;(ダイヤモンド演算子)で型推論
+box.put("hello");
+String s = box.get();             // キャスト不要・型安全
+// box.put(123);                  // コンパイルエラー: StringのBoxにintは入らない
+
+// 複数パラメータ
+public class Pair&lt;K, V&gt; {
+    private final K key;
+    private final V value;
+    public Pair(K key, V value) { this.key = key; this.value = value; }
+    public K key() { return key; }
+    public V value() { return value; }
+}
+Pair&lt;String, Integer&gt; p = new Pair&lt;&gt;("age", 30);</code></pre>
+<div class="warning">
+<p><strong>型引数にプリミティブ型は使えません。</strong><code>Box&lt;int&gt;</code> はコンパイルエラーで、<code>Box&lt;Integer&gt;</code> とラッパークラスを使います(理由は次のイレイジャ)。C#の <code>List&lt;int&gt;</code> に慣れていると必ず一度つまずくポイントです。</p>
+</div>
+
+<h3 id="gen-bounds">11.2 境界(extends/super)とワイルドカード(?)</h3>
+<p class="code-caption">境界付き型パラメータ — 型に条件を付ける</p>
+<pre><code>// T extends Comparable&lt;T&gt; : 「比較可能な型だけ受け付ける」
+public static &lt;T extends Comparable&lt;T&gt;&gt; T max(T a, T b) {
+    return a.compareTo(b) &gt;= 0 ? a : b;
+}
+System.out.println(max(3, 7));           // 7
+System.out.println(max("apple", "pen")); // pen
+
+// 複数の境界は &amp; で: &lt;T extends Number &amp; Comparable&lt;T&gt;&gt;</code></pre>
+<p><strong>ワイルドカード <code>?</code></strong> は「なんらかの型」を表すJava独特の記法で、メソッドの受け口を柔軟にします。<code>List&lt;Dog&gt;</code> は <code>List&lt;Animal&gt;</code> の派生型では<strong>ない</strong>(非変)ため、境界付きワイルドカードで変性を表現します。</p>
+<p class="code-caption">PECS原則 — Producer Extends, Consumer Super</p>
+<pre><code>// ? extends Animal : Animalのサブ型のリストなら何でも読める(Producer)
+static void feedAll(List&lt;? extends Animal&gt; animals) {
+    for (Animal a : animals) { a.speak(); }   // 読み取り: OK
+    // animals.add(new Dog("X"));             // 追加: コンパイルエラー(安全のため)
+}
+feedAll(new ArrayList&lt;Dog&gt;());   // List&lt;Dog&gt;を渡せる
+
+// ? super Dog : Dogの親型のリストなら何でも書き込める(Consumer)
+static void addDogs(List&lt;? super Dog&gt; list) {
+    list.add(new Dog("ポチ"));               // 書き込み: OK
+    // Dog d = list.get(0);                   // 読み取りはObject扱い
+}
+addDogs(new ArrayList&lt;Animal&gt;());   // List&lt;Animal&gt;を渡せる
+
+// 境界なしワイルドカード: 型を問わない読み取り専用
+static int count(List&lt;?&gt; list) { return list.size(); }</code></pre>
+<div class="compare">
+<p>C#では変性を<strong>型定義側</strong>で宣言します(<code>IEnumerable&lt;out T&gt;</code> の共変、<code>IComparer&lt;in T&gt;</code> の反変)。Javaは<strong>使用側</strong>で都度ワイルドカードを書く方式(use-site variance)です。対応関係は「<code>? extends T</code> ⇔ <code>out T</code>(取り出す側)」「<code>? super T</code> ⇔ <code>in T</code>(受け入れる側)」。Java流の覚え方が<strong>PECS</strong>(Producer Extends, Consumer Super): データを「生産」してくれるコレクションはextends、データを「消費」してくれるコレクションはsuper、です。</p>
+</div>
+
+<h3 id="gen-erasure">11.3 型消去(イレイジャ) — C#との本質的な違い</h3>
+<p>Javaのジェネリクスは<strong>型消去(type erasure/イレイジャ)</strong>で実装されています。コンパイル時に型検査を行った後、<strong>バイトコードからは型引数の情報が消され</strong>、<code>List&lt;String&gt;</code> も <code>List&lt;Integer&gt;</code> も実行時には同じ生の <code>List</code> になります。Java 5でジェネリクス導入時に旧バージョンとのバイナリ互換を守るための設計判断でした。</p>
+<p class="code-caption">型消去が引き起こす制約</p>
+<pre><code>List&lt;String&gt; a = new ArrayList&lt;&gt;();
+List&lt;Integer&gt; b = new ArrayList&lt;&gt;();
+System.out.println(a.getClass() == b.getClass());   // true! 実行時は同じクラス
+
+// できないことリスト(すべてコンパイルエラー)
+// if (obj instanceof List&lt;String&gt;)  // 実行時に型引数を判定できない
+// new T()                            // Tの実体が消えているのでnewできない
+// new T[10]                          // ジェネリック配列生成も不可
+// List&lt;int&gt;                          // プリミティブ不可(Object前提の実装のため)
+
+// 回避策: Classオブジェクトを明示的に渡す(タイプトークン)
+static &lt;T&gt; T create(Class&lt;T&gt; type) throws Exception {
+    return type.getDeclaredConstructor().newInstance();
+}
+StringBuilder sb = create(StringBuilder.class);</code></pre>
+<div class="compare">
+<p><strong>これがJavaとC#のジェネリクスの本質的な違いです。</strong>C#(.NET CLR)のジェネリクスは<strong>具現化(reification)</strong>方式で、実行時にも <code>List&lt;string&gt;</code> と <code>List&lt;int&gt;</code> は別の型として存在し、<code>typeof(T)</code>、<code>new T()</code>(制約付き)、値型特殊化(<code>List&lt;int&gt;</code> はボクシングなしで高速)が可能です。Javaでは (1) 実行時の型引数チェック不可、(2) プリミティブはボクシング必須(性能コスト)、(3) リフレクションで型引数を取るには工夫が必要(Jackson の <code>TypeReference</code> などタイプトークンパターン)。この差はライブラリ設計の随所に現れるので、「<strong>Javaのジェネリクスはコンパイル時だけの検査機構</strong>」と本質を覚えておくと、多くの不思議な制約に納得がいきます。将来のValhalla(<a href="#types-valhalla">5.6節</a>)は値型特殊化ジェネリクスへの道も視野に入れています。</p>
+</div>
+
+<h3 id="gen-method">11.4 ジェネリックメソッド</h3>
+<p class="code-caption">メソッド単位の型パラメータ — 戻り値型の前に宣言</p>
+<pre><code>public class Util {
+    // &lt;T&gt; を戻り値型の前に書く(C#はメソッド名の後: T First&lt;T&gt;(...))
+    public static &lt;T&gt; T firstOrDefault(List&lt;T&gt; list, T defaultValue) {
+        return list.isEmpty() ? defaultValue : list.get(0);
+    }
+
+    public static &lt;T, R&gt; List&lt;R&gt; mapAll(List&lt;T&gt; src, Function&lt;T, R&gt; f) {
+        List&lt;R&gt; result = new ArrayList&lt;&gt;();
+        for (T item : src) result.add(f.apply(item));
+        return result;
+    }
+}
+
+List&lt;String&gt; names = List.of("apple", "banana");
+String first = Util.firstOrDefault(names, "none");        // 型は引数から推論
+List&lt;Integer&gt; lengths = Util.mapAll(names, String::length); // [5, 6]
+// 明示指定も可能: Util.&lt;String&gt;firstOrDefault(names, "none")</code></pre>
+</section>
+
+<!-- ==================== 12. コレクションフレームワーク ==================== -->
+<section id="collections">
+<h2>12. コレクションフレームワーク</h2>
+
+<h3 id="col-hierarchy">12.1 全体像 — List/Set/Map/Queueの階層</h3>
+<p><strong>Java Collections Framework</strong>は <code>java.util</code> パッケージの中核で、C#の <code>System.Collections.Generic</code> に相当します。「インターフェースで受けて、実装クラスをnewする」のが鉄則です。</p>
+<p class="code-caption">主要インターフェースの階層(概念図)</p>
+<pre><code>Iterable&lt;E&gt;                     … 拡張for文で回せる
+ └─ Collection&lt;E&gt;               … 要素の集まりの共通操作(add/remove/size)
+     ├─ List&lt;E&gt;                 … 順序あり・重複可・添字アクセス
+     │    ├─ ArrayList&lt;E&gt;           (可変長配列)
+     │    └─ LinkedList&lt;E&gt;          (双方向連結リスト)
+     ├─ Set&lt;E&gt;                  … 重複なし
+     │    ├─ HashSet&lt;E&gt;             (ハッシュ・順序不定)
+     │    ├─ LinkedHashSet&lt;E&gt;       (挿入順を保持)
+     │    └─ TreeSet&lt;E&gt;             (常にソート済み)
+     └─ Queue&lt;E&gt; / Deque&lt;E&gt;     … 待ち行列・両端キュー
+          ├─ ArrayDeque&lt;E&gt;          (スタック/キュー兼用)
+          └─ PriorityQueue&lt;E&gt;       (優先度付き)
+
+Map&lt;K,V&gt;   ※Collectionとは別系統 … キーと値のペア
+ ├─ HashMap&lt;K,V&gt;                    (ハッシュ・順序不定)
+ ├─ LinkedHashMap&lt;K,V&gt;              (挿入順を保持)
+ └─ TreeMap&lt;K,V&gt;                    (キーでソート済み)</code></pre>
+
+<h3 id="col-impl">12.2 実装クラスの使い分け</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>用途</th><th>第一候補</th><th>C#対応</th><th>備考</th></tr></thead>
+<tbody>
+<tr><td>順序付きの列(9割はこれ)</td><td><code>ArrayList</code></td><td><code>List&lt;T&gt;</code></td><td>末尾追加・添字参照がO(1)。まず迷ったらこれ</td></tr>
+<tr><td>先頭/中間への頻繁な挿入削除</td><td><code>LinkedList</code>(実際は<code>ArrayDeque</code>推奨)</td><td><code>LinkedList&lt;T&gt;</code></td><td>添字参照がO(n)。出番は思ったより少ない</td></tr>
+<tr><td>重複排除・存在チェック</td><td><code>HashSet</code></td><td><code>HashSet&lt;T&gt;</code></td><td>contains/addがO(1)。要素はequals/hashCode必須</td></tr>
+<tr><td>ソート済み集合・範囲検索</td><td><code>TreeSet</code></td><td><code>SortedSet&lt;T&gt;</code></td><td>赤黒木。O(log n)</td></tr>
+<tr><td>キー→値の辞書</td><td><code>HashMap</code></td><td><code>Dictionary&lt;K,V&gt;</code></td><td>最頻出。キーはequals/hashCode必須</td></tr>
+<tr><td>キー順に並んだ辞書</td><td><code>TreeMap</code></td><td><code>SortedDictionary</code></td><td>firstKey/headMap等の範囲操作</td></tr>
+<tr><td>スタック/キュー</td><td><code>ArrayDeque</code></td><td><code>Stack</code>/<code>Queue</code></td><td>旧<code>Stack</code>クラスは使わない</td></tr>
+<tr><td>スレッド安全な辞書</td><td><code>ConcurrentHashMap</code></td><td><code>ConcurrentDictionary</code></td><td>並行処理(16章)で使用</td></tr>
+</tbody>
+</table>
+</div>
+<p class="code-caption">List・Map・Setの基本操作</p>
+<pre><code>// List — 変数はインターフェース型で受けるのが流儀
+List&lt;String&gt; list = new ArrayList&lt;&gt;();
+list.add("apple");
+list.add("banana");
+list.add(1, "cherry");                 // 添字1に挿入
+System.out.println(list.get(0));       // apple
+System.out.println(list.size());       // 3
+list.remove("cherry");
+System.out.println(list.contains("banana"));  // true
+
+// Map — put/get/コンパクトな既定値操作
+Map&lt;String, Integer&gt; stock = new HashMap&lt;&gt;();
+stock.put("apple", 10);
+stock.put("banana", 5);
+stock.put("apple", 99);                        // 同キーは上書き
+System.out.println(stock.get("apple"));        // 99
+System.out.println(stock.getOrDefault("melon", 0));  // 0(C#のTryGetValue的安全策)
+stock.merge("banana", 3, Integer::sum);        // 5+3=8(在庫加算のような集計に)
+stock.computeIfAbsent("grape", k -&gt; 1);        // 無ければ計算して入れる
+
+for (Map.Entry&lt;String, Integer&gt; e : stock.entrySet()) {   // C#のKeyValuePair
+    System.out.println(e.getKey() + " = " + e.getValue());
+}
+
+// Set — 重複排除
+Set&lt;String&gt; seen = new HashSet&lt;&gt;();
+System.out.println(seen.add("A"));   // true(新規)
+System.out.println(seen.add("A"));   // false(重複は追加されない)</code></pre>
+<div class="warning">
+<p><code>get</code> で存在しないキーを引くと、C#の <code>Dictionary</code> は例外を投げますが、<strong>Javaの <code>Map.get</code> は静かに <code>null</code> を返します</strong>。null由来のバグ源になるので、<code>getOrDefault</code> / <code>containsKey</code> / <code>Optional.ofNullable(map.get(k))</code> を適切に使ってください。またT-SQL感覚の補足: <code>List</code> は「順序保証つき多重集合」、<code>Set</code> は <code>SELECT DISTINCT</code>、<code>Map</code> は「主キー付き1列テーブル」のイメージです。</p>
+</div>
+
+<h3 id="col-iterate">12.3 イテレータと走査</h3>
+<p class="code-caption">Iterator — 走査しながらの安全な削除</p>
+<pre><code>List&lt;Integer&gt; nums = new ArrayList&lt;&gt;(List.of(1, 2, 3, 4, 5));
+
+// 拡張for中にlist.remove()すると ConcurrentModificationException!
+// 走査中の削除はIteratorのremoveを使う
+Iterator&lt;Integer&gt; it = nums.iterator();
+while (it.hasNext()) {
+    if (it.next() % 2 == 0) {
+        it.remove();                   // 安全な削除
+    }
+}
+System.out.println(nums);              // [1, 3, 5]
+
+// もっと簡単な現代的な書き方
+nums.removeIf(n -&gt; n &gt; 3);            // 述語で一括削除
+nums.forEach(System.out::println);     // 1 3</code></pre>
+
+<h3 id="col-sort">12.4 Comparable / Comparator</h3>
+<p class="code-caption">自然順序(Comparable)と外部比較器(Comparator)</p>
+<pre><code>// Comparable: クラス自身が持つ「自然な順序」(C#のIComparable)
+public record Product(String name, int price) implements Comparable&lt;Product&gt; {
+    @Override
+    public int compareTo(Product o) {
+        return Integer.compare(this.price, o.price);   // 価格昇順
+    }
+}
+
+List&lt;Product&gt; items = new ArrayList&lt;&gt;(List.of(
+        new Product("ペン", 150),
+        new Product("ノート", 300),
+        new Product("消しゴム", 100)));
+
+Collections.sort(items);               // Comparableに従いソート
+System.out.println(items.get(0).name());   // 消しゴム
+
+// Comparator: その場で決める比較基準(C#のIComparer/Comparison)
+items.sort(Comparator.comparing(Product::name));                    // 名前順
+items.sort(Comparator.comparingInt(Product::price).reversed());     // 価格降順
+items.sort(Comparator.comparingInt(Product::price)
+                     .thenComparing(Product::name));                 // 複合キー
+// T-SQLの ORDER BY price DESC, name ASC と同じ発想で読める</code></pre>
+
+<h3 id="col-immutable">12.5 不変コレクション(List.of等)</h3>
+<p class="code-caption">Java 9+のファクトリメソッド</p>
+<pre><code>List&lt;String&gt; fixed = List.of("a", "b", "c");     // 不変リスト
+Set&lt;Integer&gt; nums  = Set.of(1, 2, 3);
+Map&lt;String, Integer&gt; ages = Map.of("Taro", 30, "Hanako", 25);
+
+// fixed.add("d");   // 実行時に UnsupportedOperationException
+
+// 可変にしたければコピーコンストラクタで包む
+List&lt;String&gt; mutable = new ArrayList&lt;&gt;(fixed);
+
+// 防御的コピー: List.copyOf(既にimmutableならそのまま返す)
+List&lt;String&gt; snapshot = List.copyOf(mutable);</code></pre>
+<div class="note">
+<p><code>List.of</code> はnull要素を許しません(即NPE)。また「不変」はコレクション構造の話で、格納された<strong>オブジェクト自体の可変性は別</strong>です(要素も不変にしたければrecordを格納する)。戻り値やフィールドを不変コレクションにするのは、現代Javaの防御的プログラミングの基本形です。C#の <code>ImmutableList</code>/<code>IReadOnlyList</code> に相当しますが、Javaのほうが言語標準で手軽に使えます。</p>
+</div>
+</section>
+
+<!-- ==================== 13. ラムダ式とStream API ==================== -->
+<section id="lambda-stream">
+<h2>13. ラムダ式とStream API</h2>
+<p>Java 8で導入されたこの2つは、現代Javaの書き味を決定づける機能です。C#のラムダ+LINQ(メソッド構文)に相当します。</p>
+
+<h3 id="lambda">13.1 ラムダ式とメソッド参照(::)</h3>
+<p class="code-caption">ラムダ式の構文バリエーション</p>
+<pre><code>// 基本形: (引数) -&gt; 式    ※C#の =&gt; がJavaでは -&gt;
+Function&lt;Integer, Integer&gt; square = x -&gt; x * x;
+System.out.println(square.apply(5));   // 25
+
+// 引数2つ・型明示・ブロック本体
+BinaryOperator&lt;Integer&gt; add = (Integer a, Integer b) -&gt; {
+    int result = a + b;
+    return result;         // ブロック本体ではreturnが必要
+};
+
+// 引数なし
+Runnable hello = () -&gt; System.out.println("Hello");
+hello.run();
+
+// 外側の変数のキャプチャ: 「実質的final」のみ参照可能
+int base = 100;
+Function&lt;Integer, Integer&gt; addBase = x -&gt; x + base;   // OK
+// base = 200;   // これを書くとラムダ内のbase参照がコンパイルエラーになる</code></pre>
+<div class="warning">
+<p>ラムダがキャプチャできるローカル変数は<strong>「実質的final(effectively final)」= 一度も再代入されない変数だけ</strong>です。C#のラムダは可変ローカル変数を自由にキャプチャできる(クロージャが変数を共有する)のと対照的です。ループ内で集計したいときは、変数への加算ではなくStreamの <code>reduce</code>/<code>sum</code> を使うのがJava流です。</p>
+</div>
+<p class="code-caption">メソッド参照(method reference) — ラムダの短縮記法</p>
+<pre><code>List&lt;String&gt; names = List.of("apple", "Banana", "cherry");
+
+// 4つの形
+names.forEach(System.out::println);              // (1) インスタンスのメソッド参照
+List&lt;Integer&gt; lens = names.stream()
+        .map(String::length)                     // (2) 型名::インスタンスメソッド(第1引数がレシーバ)
+        .toList();                               // [5, 6, 6]
+List&lt;Integer&gt; parsed = List.of("1", "2").stream()
+        .map(Integer::parseInt)                  // (3) 型名::staticメソッド
+        .toList();
+Supplier&lt;ArrayList&lt;String&gt;&gt; maker = ArrayList::new;   // (4) コンストラクタ参照
+// C#のメソッドグループ渡し(names.Select(int.Parse))と同じ発想。記号が :: になる</code></pre>
+
+<h3 id="func-if">13.2 標準関数型インターフェース(java.util.function)</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>インターフェース</th><th>抽象メソッド</th><th>意味</th><th>C#対応</th></tr></thead>
+<tbody>
+<tr><td><code>Function&lt;T, R&gt;</code></td><td><code>R apply(T t)</code></td><td>T→Rの変換</td><td><code>Func&lt;T, R&gt;</code></td></tr>
+<tr><td><code>BiFunction&lt;T, U, R&gt;</code></td><td><code>R apply(T, U)</code></td><td>2引数の変換</td><td><code>Func&lt;T, U, R&gt;</code></td></tr>
+<tr><td><code>Predicate&lt;T&gt;</code></td><td><code>boolean test(T t)</code></td><td>判定(真偽)</td><td><code>Predicate&lt;T&gt;</code> / <code>Func&lt;T, bool&gt;</code></td></tr>
+<tr><td><code>Consumer&lt;T&gt;</code></td><td><code>void accept(T t)</code></td><td>受け取って処理</td><td><code>Action&lt;T&gt;</code></td></tr>
+<tr><td><code>Supplier&lt;T&gt;</code></td><td><code>T get()</code></td><td>生成・供給</td><td><code>Func&lt;T&gt;</code></td></tr>
+<tr><td><code>UnaryOperator&lt;T&gt;</code></td><td><code>T apply(T t)</code></td><td>同型変換</td><td><code>Func&lt;T, T&gt;</code></td></tr>
+<tr><td><code>Runnable</code></td><td><code>void run()</code></td><td>引数なし処理</td><td><code>Action</code></td></tr>
+<tr><td><code>IntFunction, ToIntFunction, IntPredicate</code> 等</td><td>—</td><td>プリミティブ特化版(ボクシング回避)</td><td>不要(C#は具現化ジェネリクスのため)</td></tr>
+</tbody>
+</table>
+</div>
+<p class="code-caption">合成 — andThen / compose / and / or</p>
+<pre><code>Function&lt;Integer, Integer&gt; twice = x -&gt; x * 2;
+Function&lt;Integer, Integer&gt; inc   = x -&gt; x + 1;
+System.out.println(twice.andThen(inc).apply(5));   // 11 (5*2 → +1)
+System.out.println(twice.compose(inc).apply(5));   // 12 (5+1 → *2)
+
+Predicate&lt;String&gt; notEmpty = s -&gt; !s.isEmpty();
+Predicate&lt;String&gt; shortStr = s -&gt; s.length() &lt; 10;
+Predicate&lt;String&gt; valid = notEmpty.and(shortStr);
+System.out.println(valid.test("abc"));   // true</code></pre>
+
+<h3 id="stream">13.3 Stream API詳説 — LINQとの対応</h3>
+<p><strong>Stream API</strong>は、コレクションや入力源からの<strong>要素の流れ(stream)</strong>に対し、変換・絞り込み・集約を宣言的に記述する機能です。「<strong>中間操作</strong>(遅延評価・ストリームを返す)を連ね、最後に<strong>終端操作</strong>(結果を生む)で締める」という構造を持ちます。</p>
+<p class="code-caption">Streamの基本構造</p>
+<pre><code>List&lt;String&gt; words = List.of("apple", "Banana", "cherry", "date", "Elderberry");
+
+List&lt;String&gt; result = words.stream()          // ① ストリーム生成
+        .filter(w -&gt; w.length() &gt;= 5)          // ② 中間操作: 絞り込み
+        .map(String::toUpperCase)               // ② 中間操作: 変換
+        .sorted()                               // ② 中間操作: 整列
+        .toList();                              // ③ 終端操作: リスト化(Java 16+)
+
+System.out.println(result);   // [APPLE, BANANA, CHERRY, ELDERBERRY]
+// 終端操作が呼ばれるまで中間操作は実行されない(遅延評価)
+// ストリームは1回しか消費できない(再利用は再生成する)</code></pre>
+<div class="table-wrap">
+<table>
+<thead><tr><th>分類</th><th>操作</th><th>役割</th></tr></thead>
+<tbody>
+<tr><td rowspan="6">中間操作</td><td><code>filter(Predicate)</code></td><td>条件で絞り込み</td></tr>
+<tr><td><code>map(Function)</code> / <code>mapToInt</code> 等</td><td>要素の変換</td></tr>
+<tr><td><code>flatMap(Function)</code></td><td>入れ子の平坦化</td></tr>
+<tr><td><code>sorted()</code> / <code>sorted(Comparator)</code></td><td>整列</td></tr>
+<tr><td><code>distinct()</code> / <code>limit(n)</code> / <code>skip(n)</code></td><td>重複排除・件数制限・読み飛ばし</td></tr>
+<tr><td><code>peek(Consumer)</code></td><td>デバッグ用の覗き見</td></tr>
+<tr><td rowspan="6">終端操作</td><td><code>toList()</code> / <code>collect(Collector)</code></td><td>コレクション化</td></tr>
+<tr><td><code>forEach(Consumer)</code></td><td>各要素に処理</td></tr>
+<tr><td><code>reduce(...)</code> / <code>count()</code> / <code>sum()</code>(数値系)</td><td>畳み込み・集計</td></tr>
+<tr><td><code>anyMatch</code> / <code>allMatch</code> / <code>noneMatch</code></td><td>条件判定</td></tr>
+<tr><td><code>findFirst()</code> / <code>findAny()</code></td><td>要素の取得(Optional)</td></tr>
+<tr><td><code>min</code> / <code>max</code></td><td>最小・最大(Optional)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="compare">
+<p><strong>LINQ(メソッド構文)との対応表。</strong>C#でLINQを知っていればStreamは「名前の読み替え」だけで使えます。ただしJavaには<strong>クエリ構文(from x in ...)はありません</strong>。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>C# LINQ</th><th>Java Stream</th><th>T-SQLの感覚</th></tr></thead>
+<tbody>
+<tr><td><code>Where(x =&gt; ...)</code></td><td><code>filter(x -&gt; ...)</code></td><td>WHERE</td></tr>
+<tr><td><code>Select(x =&gt; ...)</code></td><td><code>map(x -&gt; ...)</code></td><td>SELECT句の式</td></tr>
+<tr><td><code>SelectMany</code></td><td><code>flatMap</code></td><td>—</td></tr>
+<tr><td><code>OrderBy / ThenBy</code></td><td><code>sorted(Comparator.comparing(...).thenComparing(...))</code></td><td>ORDER BY</td></tr>
+<tr><td><code>GroupBy</code></td><td><code>collect(Collectors.groupingBy(...))</code></td><td>GROUP BY</td></tr>
+<tr><td><code>Distinct / Take / Skip</code></td><td><code>distinct / limit / skip</code></td><td>DISTINCT / TOP / OFFSET</td></tr>
+<tr><td><code>First / FirstOrDefault</code></td><td><code>findFirst()</code>(Optionalが返る)</td><td>TOP 1</td></tr>
+<tr><td><code>Any / All</code></td><td><code>anyMatch / allMatch</code></td><td>EXISTS</td></tr>
+<tr><td><code>Count / Sum / Average / Max</code></td><td><code>count / mapToInt(...).sum / average / max</code></td><td>COUNT/SUM/AVG/MAX</td></tr>
+<tr><td><code>ToList / ToDictionary</code></td><td><code>toList / collect(Collectors.toMap(...))</code></td><td>—</td></tr>
+<tr><td><code>AsParallel()</code></td><td><code>parallelStream()</code></td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<p class="code-caption">実践: グループ集計 — 「部署ごとの平均給与」(GROUP BY相当)</p>
+<pre><code>record Emp(String name, String dept, int salary) {}
+
+List&lt;Emp&gt; emps = List.of(
+        new Emp("田中", "営業", 400),
+        new Emp("鈴木", "営業", 500),
+        new Emp("佐藤", "開発", 600),
+        new Emp("高橋", "開発", 700));
+
+// SELECT dept, AVG(salary) FROM emps GROUP BY dept に相当
+Map&lt;String, Double&gt; avgByDept = emps.stream()
+        .collect(Collectors.groupingBy(
+                Emp::dept,
+                Collectors.averagingInt(Emp::salary)));
+System.out.println(avgByDept);   // {開発=650.0, 営業=450.0}
+
+// 部署ごとの名前リスト
+Map&lt;String, List&lt;String&gt;&gt; namesByDept = emps.stream()
+        .collect(Collectors.groupingBy(
+                Emp::dept,
+                Collectors.mapping(Emp::name, Collectors.toList())));
+
+// 給与合計・件数などの数値集計
+IntSummaryStatistics stats = emps.stream()
+        .mapToInt(Emp::salary)          // IntStreamに変換(ボクシング回避)
+        .summaryStatistics();
+System.out.printf("合計=%d 平均=%.1f 最大=%d%n",
+        stats.getSum(), stats.getAverage(), stats.getMax());
+// 合計=2200 平均=550.0 最大=700
+
+// reduce: 汎用の畳み込み
+int total = emps.stream().map(Emp::salary).reduce(0, Integer::sum);
+
+// 文字列結合(C#のstring.Join相当)
+String csv = emps.stream().map(Emp::name)
+        .collect(Collectors.joining(", ", "[", "]"));
+System.out.println(csv);   // [田中, 鈴木, 佐藤, 高橋]</code></pre>
+<p class="code-caption">ストリームの生成いろいろ</p>
+<pre><code>Stream&lt;String&gt; s1 = Stream.of("a", "b", "c");
+IntStream s2 = IntStream.rangeClosed(1, 10);          // 1〜10
+Stream&lt;Double&gt; s3 = Stream.generate(Math::random).limit(5);
+Stream&lt;Integer&gt; s4 = Stream.iterate(1, x -&gt; x * 2).limit(10);  // 1,2,4,8,...
+IntStream chars = "hello".chars();
+// ファイル行のストリーム(15.4節): Files.lines(path)
+
+// 並列ストリーム: CPUバウンドな重い処理をマルチコアで
+long count = IntStream.rangeClosed(2, 1_000_000)
+        .parallel()
+        .filter(App::isPrime)
+        .count();</code></pre>
+
+<h3 id="optional">13.4 Optional詳説</h3>
+<p><code>Optional&lt;T&gt;</code> は「値があるか、無いか」を型で表現するコンテナで、<strong>nullを返す代わりに使う戻り値専用の型</strong>です。Java 8でStreamの終端操作(findFirst等)と共に導入されました。</p>
+<p class="code-caption">Optionalの生成と安全な取り出し</p>
+<pre><code>// 生成
+Optional&lt;String&gt; some = Optional.of("value");         // null不可
+Optional&lt;String&gt; none = Optional.empty();
+Optional&lt;String&gt; maybe = Optional.ofNullable(mightBeNull());  // nullかもしれない値を包む
+
+// 取り出し(良い順)
+String v1 = maybe.orElse("既定値");                    // 無ければ既定値
+String v2 = maybe.orElseGet(() -&gt; expensiveDefault()); // 既定値を遅延生成
+String v3 = maybe.orElseThrow(() -&gt; new IllegalStateException("必須です"));
+maybe.ifPresent(v -&gt; System.out.println("あった: " + v));
+maybe.ifPresentOrElse(
+        v -&gt; System.out.println("あった: " + v),
+        () -&gt; System.out.println("なかった"));
+
+// map/filterでnullチェックの連鎖を平坦化
+record Company(Department dept) {}
+record Department(String managerName) {}
+Optional&lt;Company&gt; company = findCompany("ACME");
+String manager = company
+        .map(Company::dept)                  // deptがnullならemptyに
+        .map(Department::managerName)
+        .map(String::toUpperCase)
+        .orElse("(未設定)");</code></pre>
+<div class="warning">
+<p>アンチパターン: (1) <code>opt.get()</code> を存在チェックなしで呼ぶ(NPEと同じ穴)。(2) <code>if (opt.isPresent()) opt.get()</code> — <code>map</code>/<code>orElse</code> で書けるならそちらへ。(3) <strong>フィールドやメソッド引数をOptional型にする</strong>(戻り値専用が設計意図。直列化も不可)。C#に <code>Nullable&lt;T&gt;</code> はあるものの参照型用のOption型は標準に無いため、この考え方はJava側が一歩先です — C#のnull許容参照型+<code>?.</code>演算子が果たす役割を、JavaではOptionalのメソッドチェーンが担う、と対応づけて覚えてください。</p>
+</div>
+</section>
+
+<!-- ==================== 14. 例外処理 ==================== -->
+<section id="exceptions">
+<h2>14. 例外処理</h2>
+
+<h3 id="ex-checked">14.1 チェック例外と非チェック例外 — C#に無い概念</h3>
+<p>Javaの例外は2種類に大別されます。ここは<strong>C#経験者が最も戸惑うJava独自仕様</strong>なので丁寧に押さえてください。</p>
+<ul>
+<li><strong>チェック例外(checked exception)</strong> — <code>Exception</code> のサブクラス(RuntimeException系を除く)。「呼び出し側が回復を検討すべき異常」(ファイルが無い、DB接続断、など環境起因)。<strong>catchするか、throwsで宣言するかをコンパイラが強制</strong>します。例: <code>IOException</code>、<code>SQLException</code></li>
+<li><strong>非チェック例外(unchecked exception)</strong> — <code>RuntimeException</code> のサブクラス。「プログラムのバグ」(null参照、添字範囲外、不正引数)。宣言不要でどこからでも投げられる。例: <code>NullPointerException</code>、<code>IllegalArgumentException</code>。C#の例外はすべてこちらの感覚</li>
+</ul>
+<p class="code-caption">throws宣言 — チェック例外は署名の一部になる</p>
+<pre><code>import java.io.IOException;
+import java.nio.file.*;
+
+// このメソッドはIOExceptionを投げうる、と宣言(呼び出し側に処理を強制)
+static String readConfig(String name) throws IOException {
+    return Files.readString(Path.of(name));    // readStringがIOExceptionを宣言している
+}
+
+public static void main(String[] args) {
+    // 呼び出し側の選択肢は2つ:
+    // (A) catchして処理する
+    try {
+        String config = readConfig("app.conf");
+        System.out.println(config);
+    } catch (IOException e) {
+        System.err.println("設定ファイルを読めません: " + e.getMessage());
+    }
+    // (B) 自分もthrows宣言して呼び出し元に委ねる(mainならJVMに届いて終了)
+}</code></pre>
+<div class="compare">
+<p><strong>C#にチェック例外はありません</strong>(C#設計陣は「大規模開発では形骸化する」として意図的に不採用。実際Javaでも功罪が議論され続けています)。Javaで書くときの現実的な指針: (1) 回復処理を書けるなら素直にcatch。(2) 回復できないならラップして再throw — <code>throw new UncheckedIOException(e)</code> や <code>throw new RuntimeException(e)</code>。(3) <strong>絶対にやってはいけないのが空catch(例外の握りつぶし)</strong>。またチェック例外はラムダと相性が悪く(<code>Function</code> はthrowsを宣言していないため、Stream内でチェック例外を投げるコードはそのまま書けない)、try-catchで包むヘルパーを作るのが定石です。</p>
+</div>
+
+<h3 id="ex-trycatch">14.2 try / catch / finally</h3>
+<p class="code-caption">マルチキャッチと実行順序</p>
+<pre><code>try {
+    int[] arr = new int[3];
+    int idx = Integer.parseInt(args[0]);
+    System.out.println(10 / arr[idx]);
+} catch (NumberFormatException e) {                    // 具体的な例外から先に
+    System.err.println("数値を指定してください");
+} catch (ArrayIndexOutOfBoundsException | ArithmeticException e) {  // マルチキャッチ(|)
+    System.err.println("範囲/ゼロ除算エラー: " + e.getMessage());
+} catch (Exception e) {                                // 最後の砦(広い型は後)
+    e.printStackTrace();                               // スタックトレース出力
+    throw e;                                           // 再スロー
+} finally {
+    System.out.println("成功でも失敗でも必ず実行(後始末)");
+}</code></pre>
+<p>C#と実質同じです。<code>catch (A | B e)</code> のマルチキャッチ構文(C#は <code>when</code> フィルタで代用)、再スローが <code>throw e;</code> である点(C#はスタックトレース保存のため <code>throw;</code> 単独を使うが、Javaは <code>throw e</code> でもトレースが保たれる)が細かな差です。</p>
+
+<h3 id="ex-twr">14.3 try-with-resources</h3>
+<p>ファイルやDB接続など「使い終わったら閉じるべき資源」は、<strong>try-with-resources</strong>で自動クローズします。C#の <code>using</code> 文に相当し、対象は <code>AutoCloseable</code> 実装クラスです。</p>
+<p class="code-caption">資源の自動クローズ</p>
+<pre><code>// tryの括弧内で宣言した資源は、ブロックを抜けるとき逆順で自動close
+try (var reader = Files.newBufferedReader(Path.of("data.txt"));
+     var writer = Files.newBufferedWriter(Path.of("out.txt"))) {
+
+    String line;
+    while ((line = reader.readLine()) != null) {
+        writer.write(line.toUpperCase());
+        writer.newLine();
+    }
+} catch (IOException e) {
+    System.err.println("IO失敗: " + e.getMessage());
+}
+// closeで発生した例外は「抑制された例外」としてe.getSuppressed()に格納される
+// JDBCのConnection/Statement/ResultSetもAutoCloseable(18章(c)で多用)</code></pre>
+
+<h3 id="ex-custom">14.4 例外階層とカスタム例外</h3>
+<p class="code-caption">例外クラスの階層</p>
+<pre><code>Throwable
+ ├─ Error                     … JVMレベルの致命的異常(OutOfMemoryError等)。catchしない
+ └─ Exception                 … アプリケーションが扱う例外
+     ├─ IOException, SQLException など     … チェック例外
+     └─ RuntimeException                   … 非チェック例外
+         ├─ NullPointerException           (null参照)
+         ├─ IllegalArgumentException       (不正な引数)
+         ├─ IllegalStateException          (不正な状態)
+         ├─ IndexOutOfBoundsException      (添字範囲外)
+         ├─ ClassCastException             (不正キャスト)
+         └─ ArithmeticException            (ゼロ除算等)</code></pre>
+<p class="code-caption">カスタム例外 — 原因(cause)の連鎖を保つ</p>
+<pre><code>// 業務例外は非チェック(RuntimeException)派生にするのが近年の主流
+public class OrderNotFoundException extends RuntimeException {
+    private final String orderId;
+
+    public OrderNotFoundException(String orderId) {
+        super("注文が見つかりません: " + orderId);
+        this.orderId = orderId;
+    }
+
+    public OrderNotFoundException(String orderId, Throwable cause) {
+        super("注文が見つかりません: " + orderId, cause);   // 原因例外を連鎖
+        this.orderId = orderId;
+    }
+
+    public String getOrderId() { return orderId; }
+}
+
+// 低レベル例外を業務例外に翻訳して投げ直す(exception translation)
+try {
+    loadOrder(id);
+} catch (SQLException e) {
+    throw new OrderNotFoundException(id, e);   // causeを必ず渡す(トレース維持)
+}</code></pre>
+</section>
+
+<!-- ==================== 15. 文字列と主要API ==================== -->
+<section id="stdlib">
+<h2>15. 文字列と主要API</h2>
+
+<h3 id="str-string">15.1 String — 不変性とAPI</h3>
+<p>Javaの <code>String</code> は<strong>不変(immutable)</strong>オブジェクトです。すべての「変更」メソッドは新しい文字列を返します。文字列リテラルはJVM内の<strong>文字列プール</strong>で共有されます。</p>
+<p class="code-caption">主要メソッド(戻り値はすべて新しい文字列)</p>
+<pre><code>String s = "  Hello, Java!  ";
+System.out.println(s.length());              // 16(文字数)
+System.out.println(s.trim());                // "Hello, Java!"(前後空白除去)
+System.out.println(s.strip());               // 同上(Unicode対応版・Java 11+)
+System.out.println(s.toUpperCase());         // "  HELLO, JAVA!  "
+System.out.println(s.contains("Java"));      // true
+System.out.println(s.replace("Java", "World"));
+System.out.println(s.strip().split(", ")[1]); // "Java!"(分割)
+System.out.println("abc".charAt(1));          // 'b'
+System.out.println("abc".substring(1, 3));    // "bc"(開始含む・終了含まず)
+System.out.println("a".repeat(3));            // "aaa"(Java 11+)
+System.out.println(String.join("-", "A", "B", "C"));  // "A-B-C"
+System.out.println("".isEmpty());             // true
+System.out.println("  ".isBlank());           // true(空白のみ・Java 11+)</code></pre>
+<div class="warning">
+<p><strong>文字列比較は必ず <code>equals</code> で。</strong><code>==</code> は参照比較なので、リテラル同士では偶然trueでも、実行時に生成された文字列(入力値・DB取得値・<code>new String</code>)ではfalseになります。<code>"yes".equals(userInput)</code> のように<strong>リテラルを左に置く</strong>と、userInputがnullでもNPEにならない防御イディオムになります。大文字小文字無視は <code>equalsIgnoreCase</code>、順序比較は <code>compareTo</code> です。</p>
+</div>
+
+<h3 id="str-format">15.2 フォーマット</h3>
+<p class="code-caption">String.format / formatted / printf</p>
+<pre><code>String msg = String.format("%sさんの残高は%,d円です(利率%.2f%%)", "田中", 1234567, 1.5);
+System.out.println(msg);   // 田中さんの残高は1,234,567円です(利率1.50%)
+
+// Java 15+: インスタンスメソッド版
+String msg2 = "在庫: %d個".formatted(42);
+
+// printfで直接出力(%nはプラットフォーム非依存の改行)
+System.out.printf("進捗: %5.1f%%%n", 87.5);   // 進捗:  87.5%
+
+// 主な書式: %s(文字列) %d(整数) %,d(桁区切り) %f(小数) %x(16進)
+//           %05d(ゼロ埋め) %-10s(左寄せ) %n(改行)</code></pre>
+<div class="compare">
+<p>C#の <code>$"{name}さん"</code>(文字列補間)に相当する構文はJavaにありません。<code>%s</code> 形式はC#の <code>string.Format("{0}", x)</code> より古式のprintfスタイルです。桁区切り <code>%,d</code> はT-SQLの <code>FORMAT(x, 'N0')</code> に相当します。</p>
+</div>
+
+<h3 id="str-time">15.3 java.time — 日付と時刻</h3>
+<p>Java 8で導入された <code>java.time</code> パッケージ(JSR-310)が現代の標準です。<strong>すべて不変オブジェクト</strong>でスレッド安全です。</p>
+<div class="warning">
+<p><strong>旧APIの <code>java.util.Date</code>/<code>Calendar</code>/<code>SimpleDateFormat</code> は使わないでください。</strong>可変でスレッド非安全、月が0始まり(0=1月)、年が1900起点など罠だらけで、現在は事実上の非推奨です。古い記事やレガシーコードで見かけたら「java.timeへ変換して扱う」のが定石です(<code>new java.util.Date().toInstant()</code>、JDBCなら <code>ResultSet.getObject(col, LocalDateTime.class)</code>)。</p>
+</div>
+<p class="code-caption">主要クラスと操作</p>
+<pre><code>import java.time.*;
+import java.time.format.DateTimeFormatter;
+
+LocalDate date = LocalDate.now();                    // 日付のみ(T-SQLのDATE)
+LocalTime time = LocalTime.of(9, 30);                // 時刻のみ(TIME)
+LocalDateTime dt = LocalDateTime.of(2026, 7, 5, 9, 30);  // 日時(DATETIME2)
+ZonedDateTime tokyo = ZonedDateTime.now(ZoneId.of("Asia/Tokyo"));  // タイムゾーン付き
+Instant now = Instant.now();                         // UTC時刻の一点(機械時間)
+
+// 計算 — すべて新インスタンスを返す(不変)
+LocalDate nextMonth = date.plusMonths(1);
+LocalDate monthEnd = date.withDayOfMonth(date.lengthOfMonth());   // 月末
+boolean isFriday = date.getDayOfWeek() == DayOfWeek.FRIDAY;
+
+// 期間
+Period period = Period.between(LocalDate.of(2020, 4, 1), date);  // 年月日の差
+Duration dur = Duration.ofHours(36);                              // 時間量
+long days = java.time.temporal.ChronoUnit.DAYS.between(
+        LocalDate.of(2026, 1, 1), date);             // T-SQLのDATEDIFF(day,...)相当
+
+// 書式化と解析
+DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm");
+System.out.println(dt.format(fmt));                  // 2026/07/05 09:30
+LocalDate parsed = LocalDate.parse("2026-07-05");    // ISO-8601は引数なしでOK</code></pre>
+<div class="compare">
+<p>C#の新しめのAPIとの対応: <code>LocalDate</code>⇔<code>DateOnly</code>、<code>LocalTime</code>⇔<code>TimeOnly</code>、<code>LocalDateTime</code>⇔<code>DateTime</code>(Kind=Unspecified)、<code>ZonedDateTime/OffsetDateTime</code>⇔<code>DateTimeOffset</code>、<code>Instant</code>⇔<code>DateTime.UtcNow</code>/<code>DateTimeOffset</code>、<code>Duration</code>⇔<code>TimeSpan</code>。歴史的にはjava.timeの前身(Joda-Time)がC#のNodaTimeにも影響を与えており、設計思想は共通です。「壁時計の時刻はLocal系、瞬間はInstant、人に見せるときだけZone付き」という使い分けが両言語共通のベストプラクティスです。</p>
+</div>
+
+<h3 id="str-file">15.4 ファイルIO — java.nio.file.Path/Files</h3>
+<p>現代のファイル操作は <code>java.nio.file</code>(NIO.2、Java 7+)の <code>Path</code>(パス表現)と <code>Files</code>(操作ユーティリティ)を使います。旧 <code>java.io.File</code> より高機能で例外情報も明確です。</p>
+<p class="code-caption">Files/Pathの主要操作</p>
+<pre><code>import java.nio.file.*;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
+Path dir = Path.of("C:", "work", "data");            // C:\work\data
+Path file = dir.resolve("memo.txt");                 // パス結合
+
+Files.createDirectories(dir);                        // mkdir -p 相当
+Files.writeString(file, "1行目\n2行目\n");            // 一括書き込み(UTF-8既定)
+String content = Files.readString(file);             // 一括読み込み
+List&lt;String&gt; lines = Files.readAllLines(file);       // 行のリスト
+
+// 追記・文字コード指定
+Files.writeString(file, "3行目\n", StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+
+// 大きなファイルはストリームで(try-with-resources必須)
+try (var stream = Files.lines(file)) {
+    long count = stream.filter(l -&gt; !l.isBlank()).count();
+}
+
+// メタ情報・コピー・削除
+System.out.println(Files.exists(file));              // true
+System.out.println(Files.size(file));                // バイト数
+Files.copy(file, dir.resolve("backup.txt"), StandardCopyOption.REPLACE_EXISTING);
+Files.delete(dir.resolve("backup.txt"));
+
+// ディレクトリ走査
+try (var walk = Files.walk(dir)) {
+    walk.filter(p -&gt; p.toString().endsWith(".txt"))
+        .forEach(System.out::println);
+}</code></pre>
+<div class="note">
+<p>C#対応: <code>Path.of</code>⇔<code>Path.Combine</code>、<code>Files.readString</code>⇔<code>File.ReadAllText</code>、<code>Files.walk</code>⇔<code>Directory.EnumerateFiles(..., SearchOption.AllDirectories)</code>。Windowsのパス区切り <code>\</code> はJava文字列中でエスケープが要る(<code>"C:\\work"</code>)ため、<code>Path.of("C:", "work")</code> と区切って渡すか <code>/</code> を使う(Windows APIは <code>/</code> も解釈)のが安全です。文字コードは<strong>Java 18以降、既定がUTF-8に統一</strong>されました(それ以前のWindowsではMS932が既定だったため、古い環境との連携では明示指定が安全)。</p>
+</div>
+
+<h3 id="str-regex">15.5 正規表現</h3>
+<p class="code-caption">Pattern / Matcher</p>
+<pre><code>import java.util.regex.*;
+
+// String標準メソッドでの簡易利用
+System.out.println("2026-07-05".matches("\\d{4}-\\d{2}-\\d{2}"));  // true(全体一致)
+System.out.println("a1b2c3".replaceAll("\\d", "#"));               // a#b#c#
+
+// Pattern/Matcherで本格利用(繰り返し使うならコンパイルして再利用)
+Pattern p = Pattern.compile("(\\d{4})-(\\d{2})-(\\d{2})");
+Matcher m = p.matcher("開始 2026-07-05 終了 2026-12-31");
+while (m.find()) {                                   // 部分一致を順に検索
+    System.out.println("年: " + m.group(1) + " 月: " + m.group(2));
+}
+// 年: 2026 月: 07
+// 年: 2026 月: 12
+
+// 名前付きグループ
+Pattern np = Pattern.compile("(?&lt;year&gt;\\d{4})/(?&lt;month&gt;\\d{2})");
+Matcher nm = np.matcher("2026/07");
+if (nm.matches()) System.out.println(nm.group("year"));   // 2026</code></pre>
+<div class="compare">
+<p>正規表現の文法自体は.NETとほぼ共通(名前付きグループ、先読み等)。API面では、C#の <code>Regex.IsMatch(input, pattern)</code> のようなstatic簡易メソッドの代わりに、Javaは <code>String.matches</code>(<strong>全体一致</strong>である点に注意 — C#のIsMatchは部分一致)と <code>Pattern</code>/<code>Matcher</code> を使います。Java文字列にはC#の <code>@"..."</code> 逐語的文字列が無いため、<strong><code>\d</code> は <code>"\\d"</code> と二重バックスラッシュ</strong>で書きます。</p>
+</div>
+
+<h3 id="str-http">15.6 HttpClient(Java 11+)</h3>
+<p class="code-caption">標準ライブラリだけでHTTP呼び出し</p>
+<pre><code>import java.net.URI;
+import java.net.http.*;
+import java.time.Duration;
+
+HttpClient client = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(10))
+        .build();
+
+HttpRequest request = HttpRequest.newBuilder()
+        .uri(URI.create("https://httpbin.org/get"))
+        .header("Accept", "application/json")
+        .GET()                                        // POSTは .POST(BodyPublishers.ofString(json))
+        .build();
+
+// 同期送信
+HttpResponse&lt;String&gt; response =
+        client.send(request, HttpResponse.BodyHandlers.ofString());
+System.out.println(response.statusCode());            // 200
+System.out.println(response.body());                  // レスポンス本文
+
+// 非同期送信(CompletableFuture: 16.2節)
+client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+      .thenApply(HttpResponse::body)
+      .thenAccept(System.out::println);</code></pre>
+<p>C#の <code>HttpClient</code> と同名・同役割です。Java 26ではHTTP/3対応も追加されました。JSONの解析は標準ライブラリに含まれないため、Jacksonなどの外部ライブラリを使います(<a href="#ex-api">18章(d)</a>)。</p>
+</section>
+
+<!-- ==================== 16. 並行処理 ==================== -->
+<section id="concurrency">
+<h2>16. 並行処理</h2>
+
+<h3 id="con-thread">16.1 ThreadとExecutorService</h3>
+<p class="code-caption">生のスレッド — 仕組みの理解用(実務では直接使わない)</p>
+<pre><code>Thread t = new Thread(() -&gt; {
+    System.out.println("別スレッドで実行: " + Thread.currentThread().getName());
+});
+t.start();          // 開始(run()を直接呼ぶと同一スレッド実行になるので注意)
+t.join();           // 終了を待つ
+
+// Java 21+の推奨ファクトリ
+Thread.ofPlatform().start(() -&gt; System.out.println("OSスレッド"));
+Thread.ofVirtual().start(() -&gt; System.out.println("仮想スレッド(16.4節)"));</code></pre>
+<p>実務ではスレッドを直接作らず、<strong>ExecutorService(スレッドプール)</strong>にタスクを投げます。</p>
+<p class="code-caption">ExecutorServiceによるタスク実行</p>
+<pre><code>import java.util.concurrent.*;
+
+// try-with-resourcesで自動シャットダウン(Java 19+でAutoCloseable化)
+try (ExecutorService pool = Executors.newFixedThreadPool(4)) {
+
+    // Callable&lt;T&gt;: 値を返すタスク / Future&lt;T&gt;: 未来の結果(C#のTask&lt;T&gt;に相当)
+    Future&lt;Integer&gt; future = pool.submit(() -&gt; {
+        Thread.sleep(1000);              // 重い処理のつもり
+        return 42;
+    });
+
+    System.out.println("待っている間に別の仕事ができる");
+    Integer result = future.get();       // ブロックして結果を待つ(タイムアウト指定版もある)
+    System.out.println("結果: " + result);   // 結果: 42
+
+    // 複数タスクの一括実行
+    List&lt;Callable&lt;String&gt;&gt; tasks = List.of(
+            () -&gt; "task1", () -&gt; "task2", () -&gt; "task3");
+    for (Future&lt;String&gt; f : pool.invokeAll(tasks)) {
+        System.out.println(f.get());
+    }
+}</code></pre>
+
+<h3 id="con-future">16.2 CompletableFuture — 非同期パイプライン</h3>
+<p class="code-caption">非同期処理の連鎖と合成</p>
+<pre><code>CompletableFuture&lt;String&gt; cf = CompletableFuture
+        .supplyAsync(() -&gt; fetchFromApi())          // 別スレッドで実行
+        .thenApply(json -&gt; parse(json))             // 結果を変換(C#のContinueWith/await後の処理)
+        .thenApply(data -&gt; data.toUpperCase())
+        .exceptionally(ex -&gt; "エラー: " + ex.getMessage());  // 例外時の代替値
+
+System.out.println(cf.join());                       // 完了を待って取得
+
+// 2つの非同期処理を並行実行して合成
+CompletableFuture&lt;Integer&gt; price = CompletableFuture.supplyAsync(() -&gt; loadPrice());
+CompletableFuture&lt;Integer&gt; stock = CompletableFuture.supplyAsync(() -&gt; loadStock());
+CompletableFuture&lt;String&gt; combined =
+        price.thenCombine(stock, (p, s) -&gt; "価格%d円 / 在庫%d個".formatted(p, s));
+// allOf / anyOf で多数の完了待ちも可能(C#のTask.WhenAll / WhenAny)</code></pre>
+<div class="compare">
+<p><code>CompletableFuture</code> はC#の <code>Task</code> にほぼ対応します(<code>supplyAsync</code>⇔<code>Task.Run</code>、<code>thenApply</code>⇔<code>ContinueWith</code>、<code>thenCombine</code>⇔<code>WhenAll</code>+加工)。ただし<strong>Javaには <code>async</code>/<code>await</code> キーワードがありません</strong>。コールバック連鎖(thenXxx)で書くか — そして現代のJavaはこの問題を仮想スレッド(次節)という全く別のアプローチで解決しました。</p>
+</div>
+
+<h3 id="con-sync">16.3 synchronizedと共有状態</h3>
+<p class="code-caption">競合状態とその対策</p>
+<pre><code>public class BankAccount {
+    private int balance = 0;
+    private final Object lock = new Object();
+
+    // synchronizedメソッド: このインスタンスをロックして排他実行
+    public synchronized void deposit(int amount) {
+        balance += amount;    // 読み→加算→書きの3手順が不可分になる
+    }
+
+    // synchronizedブロック: ロック範囲を最小化
+    public void withdraw(int amount) {
+        synchronized (lock) {
+            if (balance &gt;= amount) balance -= amount;
+        }
+    }
+}
+
+// ロックより簡単な道具たち
+java.util.concurrent.atomic.AtomicInteger counter = new java.util.concurrent.atomic.AtomicInteger();
+counter.incrementAndGet();                    // アトミックな加算(C#のInterlocked)
+
+Map&lt;String, Integer&gt; safe = new ConcurrentHashMap&lt;&gt;();  // スレッド安全なMap
+safe.merge("key", 1, Integer::sum);           // 原子的な集計
+
+// volatile: 変数の可視性保証(キャッシュされず常に最新値を読む)
+private volatile boolean shutdownRequested = false;</code></pre>
+<div class="note">
+<p>C#の <code>lock (obj) { }</code> がJavaの <code>synchronized (obj) { }</code>、<code>Interlocked</code> が <code>AtomicInteger</code> 系、<code>ConcurrentDictionary</code> が <code>ConcurrentHashMap</code> です。設計指針も共通:「そもそも共有可変状態を作らない(不変オブジェクト+メッセージ渡し)」が最善、必要なら並行コレクション、最後の手段が明示ロック。</p>
+</div>
+
+<h3 id="con-virtual">16.4 仮想スレッド(Project Loom)詳説 — Java 21+</h3>
+<p><strong>仮想スレッド(virtual thread)</strong>はJava 21で正式化された軽量スレッドです。従来のスレッド(プラットフォームスレッド)はOSスレッド1本を占有し数千本が限界でしたが、仮想スレッドは<strong>JVMが管理する超軽量スレッドで数百万本を同時に走らせられます</strong>。ブロッキングIO(DB問い合わせ、HTTP呼び出し)で待つ間、JVMが自動的にOSスレッドを他の仮想スレッドに貸し出すためです。</p>
+<p class="code-caption">仮想スレッドの使用 — 書き方は普通の同期コードのまま</p>
+<pre><code>// 「1タスク=1仮想スレッド」をそのまま実現するExecutor
+try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    List&lt;Future&lt;String&gt;&gt; futures = new ArrayList&lt;&gt;();
+
+    // 10万タスクを一斉に投げても問題ない
+    for (int i = 0; i &lt; 100_000; i++) {
+        int id = i;
+        futures.add(executor.submit(() -&gt; {
+            Thread.sleep(1000);          // ブロックしてもOSスレッドは解放される
+            return "task-" + id;         // DB呼び出しやHTTP呼び出しをそのまま書けばよい
+        }));
+    }
+    System.out.println(futures.size() + "件を並行実行完了");
+}
+
+// 単発なら
+Thread.startVirtualThread(() -&gt; System.out.println("hello from virtual thread"));</code></pre>
+<div class="compare">
+<p><strong>C#のasync/awaitとの設計思想の違い</strong>がここに凝縮されています。C#は「非同期にしたいメソッドを <code>async</code> で書き換え、待ち点に <code>await</code> を書く」という<strong>言語構文による協調的非同期</strong>で、非同期性がシグネチャに現れます(いわゆる関数の色問題: async関数の呼び出し側もasyncになりがち)。Javaは「<strong>コードは同期スタイルのまま、スレッドを仮想化してランタイムが待ちを肩代わりする</strong>」という選択をしました。既存の同期コード・ライブラリ(JDBCなど)が書き換えなしでスケールするのが最大の利点です。欠点は、C#のawaitのような細粒度の合成表現には <code>CompletableFuture</code> が依然必要なこと。なお仲間の機能として、複数の並行タスクの寿命をひとまとめに管理する<strong>Structured Concurrency</strong>(構造化並行性)がJava 25でもプレビュー中です。サーバアプリでは「リクエスト1件=仮想スレッド1本」が新しい標準になりつつあり、Spring Boot等は設定1行で有効化できます。</p>
+</div>
+<div class="warning">
+<p>仮想スレッドの注意点: (1) CPU計算主体の処理には効果なし(IO待ちが多い処理向け)。(2) <code>synchronized</code> ブロック内でブロックすると、旧バージョンではOSスレッドが固定(ピン留め)される問題がありました — <strong>Java 24(JEP 491)で解消済み</strong>ですが、21で使う場合は <code>ReentrantLock</code> への置き換えが推奨されます。(3) スレッドプールの再利用を前提とした古い設計(ThreadLocalの乱用)とは相性が悪い。</p>
+</div>
+</section>
+
+<!-- ==================== 17. モジュールとビルド ==================== -->
+<section id="build">
+<h2>17. モジュールとビルド</h2>
+
+<h3 id="build-classpath">17.1 クラスパスとJAR</h3>
+<p><strong>クラスパス(classpath)</strong>は「JVMがクラスを探す場所のリスト」です。<strong>JAR(Java ARchive)</strong>はクラスファイル群+リソースをまとめたZIP形式のファイルで、C#のDLL/NuGetパッケージの中身に相当します。</p>
+<p class="code-caption">クラスパスの指定と実行可能JAR</p>
+<pre><code># 依存JARを含めてコンパイル・実行(Windowsの区切りは ; )
+javac -cp "lib\mssql-jdbc-13.4.0.jre11.jar;." App.java
+java  -cp "lib\mssql-jdbc-13.4.0.jre11.jar;." App
+
+# 実行可能JAR(MANIFEST.MFにMain-Classを記載したもの)の実行
+java -jar myapp.jar</code></pre>
+<p>手動のクラスパス管理は依存が2、3個で破綻します。そこで<strong>ビルドツール</strong>(Maven/Gradle)が「依存関係の宣言→自動ダウンロード→クラスパス構成→コンパイル→テスト→JAR化」までを引き受けます。<strong>実務のJavaプロジェクトはほぼ100%どちらかを使います。</strong></p>
+
+<h3 id="build-maven">17.2 Maven詳説</h3>
+<p><strong>Maven(メイヴン)</strong>は最も広く使われるビルドツールです(現行安定版3.9系、次期4.0はRC段階)。「設定より規約」を掲げ、<code>pom.xml</code> 1つでプロジェクト全体を宣言的に定義します。</p>
+<p class="code-caption">pom.xml — プロジェクト定義ファイル(C#の.csprojに相当)</p>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+
+  &lt;!-- 座標(GAV): このプロジェクト自身の識別子 --&gt;
+  &lt;groupId&gt;com.example&lt;/groupId&gt;
+  &lt;artifactId&gt;sales-app&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0-SNAPSHOT&lt;/version&gt;
+  &lt;packaging&gt;jar&lt;/packaging&gt;
+
+  &lt;properties&gt;
+    &lt;maven.compiler.release&gt;25&lt;/maven.compiler.release&gt;
+    &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+  &lt;/properties&gt;
+
+  &lt;!-- 依存関係: 中央リポジトリから自動ダウンロードされる --&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;com.microsoft.sqlserver&lt;/groupId&gt;
+      &lt;artifactId&gt;mssql-jdbc&lt;/artifactId&gt;
+      &lt;version&gt;13.4.0.jre11&lt;/version&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.junit.jupiter&lt;/groupId&gt;
+      &lt;artifactId&gt;junit-jupiter&lt;/artifactId&gt;
+      &lt;version&gt;5.13.1&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;   &lt;!-- テスト時のみ使用 --&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/project&gt;</code></pre>
+<ul>
+<li><strong>座標(GAV)</strong> — groupId:artifactId:version の3点でライブラリを一意に識別。<strong>Maven Central(中央リポジトリ)</strong>が世界共通のライブラリ置き場(NuGet.orgに相当)。検索は <a target="_blank" rel="noopener" href="https://central.sonatype.com/">central.sonatype.com</a> や <a target="_blank" rel="noopener" href="https://mvnrepository.com/">mvnrepository.com</a></li>
+<li><strong>標準ディレクトリ構成</strong> — <code>src/main/java</code>(製品コード)、<code>src/main/resources</code>(設定ファイル)、<code>src/test/java</code>(テスト)、<code>target/</code>(ビルド成果物)。この規約に従えば設定はほぼ不要</li>
+<li><strong>推移的依存解決</strong> — 依存の依存も自動取得。<code>mvn dependency:tree</code> で全体を可視化</li>
+<li><strong>スコープ</strong> — <code>compile</code>(既定)/<code>test</code>/<code>provided</code>(実行環境が提供)/<code>runtime</code></li>
+</ul>
+<p class="code-caption">ライフサイクル — よく使うコマンド</p>
+<pre><code>mvn compile     # コンパイル(target/classesへ)
+mvn test        # テスト実行(surefireプラグイン)
+mvn package     # JAR作成(target/sales-app-1.0.0-SNAPSHOT.jar)
+mvn install     # ローカルリポジトリ(~/.m2)へ登録
+mvn clean       # target削除
+mvn clean package   # 組み合わせが定番
+# ライフサイクルは validate→compile→test→package→verify→install→deploy と進み、
+# 指定フェーズまでの全フェーズが順に実行される</code></pre>
+
+<h3 id="build-gradle">17.3 Gradle概説</h3>
+<p><strong>Gradle(グレイドル)</strong>はKotlin/Groovy DSLで記述する新しめのビルドツールで、増分ビルド・キャッシュによる高速性が売りです(現行9.6系)。Androidでは標準。Spring Bootはどちらも公式サポートします。</p>
+<p class="code-caption">build.gradle.kts — 上のpom.xmlと同等の定義</p>
+<pre><code>plugins {
+    java
+    application
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation("com.microsoft.sqlserver:mssql-jdbc:13.4.0.jre11")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.13.1")
+}
+
+application { mainClass = "com.example.App" }
+
+// 実行: gradlew build / gradlew test / gradlew run</code></pre>
+<div class="note">
+<p>選び方の相場(2026年): <strong>学習と一般的な業務システムはMaven</strong>(宣言的で読みやすく、情報が多い)、<strong>大規模・ビルド速度重視・AndroidはGradle</strong>。どちらもラッパー(<code>mvnw</code>/<code>gradlew</code>)を同梱してツール自体のバージョンをプロジェクトに固定するのがベストプラクティスです。C#の <code>dotnet build</code>+csproj+NuGetの組合せに対する「Java側の答え」がこの2つだと理解してください。</p>
+</div>
+
+<h3 id="build-jpms">17.4 JPMS(module-info.java)概説</h3>
+<p>Java 9の<strong>モジュールシステム(JPMS: Java Platform Module System)</strong>は、JAR単位より強い「モジュール」境界を導入し、公開パッケージを明示制御する仕組みです。</p>
+<p class="code-caption">module-info.java(ソースルート直下に置く)</p>
+<pre><code>module com.example.salesapp {
+    requires java.sql;                 // 依存モジュールの宣言
+    requires com.fasterxml.jackson.databind;
+    exports com.example.salesapp.api;  // 公開するパッケージ(それ以外は外部から不可視)
+}</code></pre>
+<p>JDK自体の整理(<code>java.base</code>、<code>java.sql</code> 等への分割)には成功しましたが、<strong>一般のアプリケーション開発では採用は限定的</strong>で、多くのプロジェクトは従来のクラスパス運用のままです。「ライブラリ作者や大規模製品のための機能で、業務アプリでは無理に使わなくてよい」というのが2026年時点の実務感覚です(jlinkによる最小ランタイム作成では活躍します)。</p>
+</section>
+
+<!-- ==================== 18. 実装例集 ==================== -->
+<section id="examples">
+<h2>18. 実装例集</h2>
+<p>ここまでの知識を総動員した、完全に動く実例集です。特に(c)のJDBC+SQL Serverは、MSSQLの知見を持つ読者がJavaを実戦投入する最短ルートです。</p>
+
+<h3 id="ex-calc">18.1 (a) コンソール電卓</h3>
+<p>標準入力(<code>Scanner</code>)、switch式、例外処理、ループの総合演習です。</p>
+<p class="code-caption">Calculator.java — 四則演算電卓(java Calculator.java で実行)</p>
+<pre><code>import java.util.Scanner;
+
+public class Calculator {
+    public static void main(String[] args) {
+        // Scanner: 標準入力の読み取り(C#のConsole.ReadLineに相当する定番手段)
+        try (Scanner scanner = new Scanner(System.in)) {
+            System.out.println("電卓を開始します(例: 12 + 3、終了は q)");
+
+            while (true) {
+                System.out.print("&gt; ");
+                String line = scanner.nextLine().trim();
+                if (line.equalsIgnoreCase("q")) {
+                    System.out.println("終了します");
+                    break;
+                }
+
+                String[] tokens = line.split("\\s+");   // 空白で分割
+                if (tokens.length != 3) {
+                    System.out.println("形式: 数値 演算子 数値");
+                    continue;
+                }
+
+                try {
+                    double a = Double.parseDouble(tokens[0]);
+                    double b = Double.parseDouble(tokens[2]);
+                    String op = tokens[1];
+
+                    // switch式+ゼロ除算チェック
+                    double result = switch (op) {
+                        case "+" -&gt; a + b;
+                        case "-" -&gt; a - b;
+                        case "*" -&gt; a * b;
+                        case "/" -&gt; {
+                            if (b == 0) throw new ArithmeticException("ゼロ除算");
+                            yield a / b;
+                        }
+                        default -&gt; throw new IllegalArgumentException("未対応の演算子: " + op);
+                    };
+
+                    System.out.printf("= %.4f%n", result);
+                } catch (NumberFormatException e) {
+                    System.out.println("数値の形式が不正です: " + e.getMessage());
+                } catch (ArithmeticException | IllegalArgumentException e) {
+                    System.out.println("エラー: " + e.getMessage());
+                }
+            }
+        }
+    }
+}
+/* 実行例:
+&gt; 12 + 3
+= 15.0000
+&gt; 10 / 0
+エラー: ゼロ除算
+&gt; q
+終了します */</code></pre>
+
+<h3 id="ex-csv">18.2 (b) ファイル/CSV処理(NIO.2)</h3>
+<p>売上CSVを読み込み、record化し、Streamで集計して結果CSVを書き出す — 業務バッチの縮図です。</p>
+<p class="code-caption">SalesReport.java — CSV読み込み→集計→書き出し</p>
+<pre><code>import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.file.*;
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class SalesReport {
+
+    // 1行分のデータをrecordで表現(不変・toString/equals自動)
+    record Sale(String date, String product, int quantity, BigDecimal unitPrice) {
+        BigDecimal amount() {
+            return unitPrice.multiply(BigDecimal.valueOf(quantity));
+        }
+
+        // ファクトリメソッド: CSV1行 → Sale
+        static Sale parse(String line) {
+            String[] f = line.split(",");
+            return new Sale(f[0].trim(), f[1].trim(),
+                    Integer.parseInt(f[2].trim()), new BigDecimal(f[3].trim()));
+        }
+    }
+
+    public static void main(String[] args) throws IOException {
+        Path input  = Path.of("sales.csv");
+        Path output = Path.of("summary.csv");
+
+        // テスト用の入力ファイルを作成
+        Files.writeString(input, """
+                date,product,quantity,unit_price
+                2026-07-01,エアコンフィルタ,10,1500
+                2026-07-01,冷媒ガス,2,8000
+                2026-07-02,エアコンフィルタ,5,1500
+                2026-07-02,ドレンホース,20,300
+                """);
+
+        // 読み込み: ヘッダ行をskipし、各行をrecordへ変換
+        List&lt;Sale&gt; sales;
+        try (var lines = Files.lines(input)) {
+            sales = lines.skip(1)
+                         .filter(l -&gt; !l.isBlank())
+                         .map(Sale::parse)
+                         .toList();
+        }
+
+        // 集計: 商品ごとの売上合計(SELECT product, SUM(qty*price) GROUP BY product)
+        Map&lt;String, BigDecimal&gt; totalByProduct = sales.stream()
+                .collect(Collectors.groupingBy(
+                        Sale::product,
+                        TreeMap::new,                       // キー順に整列
+                        Collectors.reducing(BigDecimal.ZERO, Sale::amount, BigDecimal::add)));
+
+        // 書き出し: StringBuilderで組み立てて一括書き込み
+        StringBuilder sb = new StringBuilder("product,total\n");
+        totalByProduct.forEach((product, total) -&gt;
+                sb.append(product).append(",").append(total).append("\n"));
+        Files.writeString(output, sb.toString());
+
+        System.out.println(Files.readString(output));
+    }
+}
+/* 出力(summary.csv):
+product,total
+エアコンフィルタ,22500
+ドレンホース,6000
+冷媒ガス,16000 */</code></pre>
+<div class="note">
+<p>実務のCSVには「値の中のカンマ・引用符・改行」があるため、本格処理では<strong>Apache Commons CSV</strong>や<strong>OpenCSV</strong>ライブラリを使ってください(Mavenに1依存追加するだけ)。金額に <code>BigDecimal</code> を使っている点にも注目 — <code>double</code> だと0.1+0.2問題で経理検算が合わなくなります。</p>
+</div>
+
+<h3 id="ex-jdbc">18.3 (c) Microsoft JDBC DriverでSQL Serverに接続してCRUD</h3>
+<p><strong>JDBC(Java Database Connectivity)</strong>は、JavaからリレーショナルDBへアクセスする標準API(C#のADO.NETに相当)です。DBごとの実装が「JDBCドライバ」で、SQL Serverには<strong>Microsoft JDBC Driver for SQL Server</strong>(公式・無償、2026年7月時点の最新GAは<strong>13.4</strong>、Java 8/11/17/21/25対応)を使います。</p>
+<p class="code-caption">Maven依存の追加(pom.xml)</p>
+<pre><code>&lt;dependency&gt;
+  &lt;groupId&gt;com.microsoft.sqlserver&lt;/groupId&gt;
+  &lt;artifactId&gt;mssql-jdbc&lt;/artifactId&gt;
+  &lt;version&gt;13.4.0.jre11&lt;/version&gt;   &lt;!-- jre11版はJava 11以降すべてに対応 --&gt;
+&lt;/dependency&gt;</code></pre>
+<p class="code-caption">事前準備(T-SQL側 — 読者にはお馴染みの世界)</p>
+<pre><code>CREATE DATABASE SampleDb;
+GO
+USE SampleDb;
+GO
+CREATE TABLE dbo.Employee (
+    Id       INT IDENTITY(1,1) PRIMARY KEY,
+    Name     NVARCHAR(50) NOT NULL,
+    Dept     NVARCHAR(20) NOT NULL,
+    Salary   DECIMAL(10,0) NOT NULL,
+    HiredOn  DATE NOT NULL
+);
+-- SQL Server認証のログインを用意(例: appuser)し、SampleDbへのアクセス権を付与しておく</code></pre>
+<p>JDBCの登場人物は4つだけです: <strong>DriverManager</strong>(接続の入口)→ <strong>Connection</strong>(DB接続)→ <strong>PreparedStatement</strong>(パラメータ化SQL)→ <strong>ResultSet</strong>(結果カーソル)。</p>
+<p class="code-caption">EmployeeDao.java — 完全なCRUD例</p>
+<pre><code>import java.math.BigDecimal;
+import java.sql.*;                    // JDBCの中核パッケージ
+import java.time.LocalDate;
+import java.util.*;
+
+public class EmployeeDao {
+
+    // 接続文字列(JDBC URL)。ADO.NETの接続文字列に相当
+    // encrypt=true が既定(Driver 10以降)。開発機の自己署名証明書は trustServerCertificate=true で許容
+    private static final String URL =
+            "jdbc:sqlserver://localhost:1433;databaseName=SampleDb;"
+          + "encrypt=true;trustServerCertificate=true";
+    private static final String USER = "appuser";
+    private static final String PASSWORD = "P@ssw0rd!";
+
+    record Employee(int id, String name, String dept, BigDecimal salary, LocalDate hiredOn) {}
+
+    public static void main(String[] args) {
+        try {
+            // ドライバはクラスパスにあれば自動登録される(Class.forNameは不要)
+            int newId = insert(new Employee(0, "田中太郎", "保守", new BigDecimal("350000"),
+                    LocalDate.of(2026, 4, 1)));
+            System.out.println("INSERT完了 ID=" + newId);
+
+            update(newId, new BigDecimal("380000"));
+            System.out.println("UPDATE完了");
+
+            for (Employee e : findByDept("保守")) {
+                System.out.println(e);   // recordのtoStringが効く
+            }
+
+            delete(newId);
+            System.out.println("DELETE完了");
+        } catch (SQLException e) {
+            // SQLExceptionはチェック例外(14.1節)。エラー番号等も取れる
+            System.err.printf("DBエラー: %s (State=%s, Code=%d)%n",
+                    e.getMessage(), e.getSQLState(), e.getErrorCode());
+        }
+    }
+
+    /** CREATE: 挿入してIDENTITY値を受け取る */
+    static int insert(Employee emp) throws SQLException {
+        String sql = "INSERT INTO dbo.Employee (Name, Dept, Salary, HiredOn) VALUES (?, ?, ?, ?)";
+
+        // try-with-resourcesでConnection/Statementを確実にclose(14.3節)
+        try (Connection con = DriverManager.getConnection(URL, USER, PASSWORD);
+             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            // ?プレースホルダに1始まりで値を割り当て(SQLインジェクション対策の基本)
+            ps.setString(1, emp.name());
+            ps.setString(2, emp.dept());
+            ps.setBigDecimal(3, emp.salary());
+            ps.setObject(4, emp.hiredOn());       // java.timeはsetObjectで渡せる
+
+            ps.executeUpdate();                    // 更新系はexecuteUpdate(件数が返る)
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {   // SCOPE_IDENTITY()相当
+                keys.next();
+                return keys.getInt(1);
+            }
+        }
+    }
+
+    /** READ: 検索して結果をrecordのリストへ */
+    static List&lt;Employee&gt; findByDept(String dept) throws SQLException {
+        String sql = """
+                SELECT Id, Name, Dept, Salary, HiredOn
+                FROM dbo.Employee
+                WHERE Dept = ?
+                ORDER BY Id
+                """;                                // テキストブロックでSQLが読みやすい
+
+        List&lt;Employee&gt; result = new ArrayList&lt;&gt;();
+        try (Connection con = DriverManager.getConnection(URL, USER, PASSWORD);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, dept);
+            try (ResultSet rs = ps.executeQuery()) {          // 検索系はexecuteQuery
+                while (rs.next()) {                            // カーソルを1行ずつ進める
+                    result.add(new Employee(
+                            rs.getInt("Id"),
+                            rs.getString("Name"),
+                            rs.getString("Dept"),
+                            rs.getBigDecimal("Salary"),        // DECIMALはBigDecimalで
+                            rs.getObject("HiredOn", LocalDate.class)));  // DATE→LocalDate
+                }
+            }
+        }
+        return result;
+    }
+
+    /** UPDATE */
+    static void update(int id, BigDecimal newSalary) throws SQLException {
+        String sql = "UPDATE dbo.Employee SET Salary = ? WHERE Id = ?";
+        try (Connection con = DriverManager.getConnection(URL, USER, PASSWORD);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setBigDecimal(1, newSalary);
+            ps.setInt(2, id);
+            int rows = ps.executeUpdate();
+            if (rows == 0) throw new SQLException("対象なし: Id=" + id);
+        }
+    }
+
+    /** DELETE */
+    static void delete(int id) throws SQLException {
+        String sql = "DELETE FROM dbo.Employee WHERE Id = ?";
+        try (Connection con = DriverManager.getConnection(URL, USER, PASSWORD);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
+}</code></pre>
+<p class="code-caption">トランザクション — 振替処理のような「全部成功 or 全部取消」</p>
+<pre><code>try (Connection con = DriverManager.getConnection(URL, USER, PASSWORD)) {
+    con.setAutoCommit(false);         // 既定はautocommit=true(T-SQLの暗黙トランザクションと同様)
+    try (PreparedStatement out = con.prepareStatement(
+                 "UPDATE dbo.Account SET Balance = Balance - ? WHERE Id = ?");
+         PreparedStatement in  = con.prepareStatement(
+                 "UPDATE dbo.Account SET Balance = Balance + ? WHERE Id = ?")) {
+
+        out.setBigDecimal(1, amount); out.setInt(2, fromId); out.executeUpdate();
+        in.setBigDecimal(1, amount);  in.setInt(2, toId);    in.executeUpdate();
+
+        con.commit();                 // 両方成功したら確定
+    } catch (SQLException e) {
+        con.rollback();               // どちらかが失敗したら巻き戻し
+        throw e;
+    }
+}</code></pre>
+<div class="compare">
+<p>ADO.NETとの対応: <code>DriverManager.getConnection</code>⇔<code>new SqlConnection(...).Open()</code>、<code>PreparedStatement</code>⇔<code>SqlCommand</code>+<code>Parameters</code>、<code>ResultSet</code>⇔<code>SqlDataReader</code>、<code>executeQuery/executeUpdate</code>⇔<code>ExecuteReader/ExecuteNonQuery</code>、try-with-resources⇔<code>using</code>。パラメータがC#の名前付き(<code>@name</code>)ではなく<strong>位置ベースの <code>?</code></strong> である点が最大の見た目の違いです。ストアドプロシージャは <code>CallableStatement</code>(<code>con.prepareCall("{call dbo.MyProc(?, ?)}")</code>)で呼びます。Entity Framework に相当するORMはJPA/Hibernate、Dapper に相当する軽量ライブラリはJDBI/MyBatisです。</p>
+</div>
+<div class="warning">
+<p>本番の注意点: (1) <strong>接続プール必須</strong> — 毎回 <code>getConnection</code> で物理接続を張るのは遅い。実務では<strong>HikariCP</strong>(事実上の標準プール、Spring Boot標準搭載)を挟みます。(2) <strong>SQL文字列連結は厳禁</strong> — 必ずPreparedStatementの <code>?</code> を使う(SQLインジェクション対策+実行プラン再利用)。(3) 大量INSERTは <code>addBatch()</code>/<code>executeBatch()</code> でバッチ化。(4) 接続URLの <code>encrypt=true;trustServerCertificate=true</code> は開発用の妥協で、本番は正式なサーバ証明書を使い <code>trustServerCertificate=false</code> にします。(5) Azure SQL Databaseへは <code>authentication=ActiveDirectoryDefault</code> 等でEntra ID認証も可能です。</p>
+</div>
+
+<h3 id="ex-api">18.4 (d) HttpClientでWeb API呼び出し+JacksonでJSON処理</h3>
+<p>標準の <code>HttpClient</code> と、JavaのJSONライブラリの事実上の標準<strong>Jackson</strong>(C#のSystem.Text.Json/Newtonsoft.Jsonに相当)を組み合わせ、recordへデシリアライズします。</p>
+<p class="code-caption">Maven依存(pom.xml)</p>
+<pre><code>&lt;dependency&gt;
+  &lt;groupId&gt;com.fasterxml.jackson.core&lt;/groupId&gt;
+  &lt;artifactId&gt;jackson-databind&lt;/artifactId&gt;
+  &lt;version&gt;2.19.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+<p class="code-caption">GitHubApiClient.java — リポジトリ情報の取得とJSON⇔record変換</p>
+<pre><code>import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
+import java.net.http.*;
+import java.util.List;
+
+public class GitHubApiClient {
+
+    // JSONの形をrecordで宣言(未知プロパティは無視する設定)
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Repo(
+            String name,
+            @JsonProperty("full_name") String fullName,     // JSONのスネークケースを対応付け
+            String language,
+            @JsonProperty("stargazers_count") int stars) {}
+
+    public static void main(String[] args) throws Exception {
+        HttpClient client = HttpClient.newHttpClient();
+        ObjectMapper mapper = new ObjectMapper();     // Jacksonの中心クラス(再利用する)
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("https://api.github.com/users/microsoft/repos?per_page=5"))
+                .header("Accept", "application/vnd.github+json")
+                .GET()
+                .build();
+
+        HttpResponse&lt;String&gt; response =
+                client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new RuntimeException("API失敗: HTTP " + response.statusCode());
+        }
+
+        // JSON配列 → List&lt;Repo&gt;(型消去対策のTypeReferenceイディオム: 11.3節)
+        List&lt;Repo&gt; repos = mapper.readValue(response.body(),
+                new com.fasterxml.jackson.core.type.TypeReference&lt;List&lt;Repo&gt;&gt;() {});
+
+        repos.stream()
+             .sorted(java.util.Comparator.comparingInt(Repo::stars).reversed())
+             .forEach(r -&gt; System.out.printf("%-30s ★%d (%s)%n",
+                     r.fullName(), r.stars(), r.language()));
+
+        // 逆方向: record → JSON文字列(シリアライズ)
+        String json = mapper.writerWithDefaultPrettyPrinter()
+                            .writeValueAsString(repos.get(0));
+        System.out.println(json);
+    }
+}
+/* 出力例:
+microsoft/vscode               ★165000 (TypeScript)
+microsoft/PowerToys            ★115000 (C#)
+...
+{
+  "name" : "vscode",
+  "full_name" : "microsoft/vscode",
+  ...
+} */</code></pre>
+<div class="note">
+<p>JacksonはrecordのコンポーネントをJSONプロパティに自動対応させます。C#の <code>JsonSerializer.Deserialize&lt;List&lt;Repo&gt;&gt;(json)</code> にあたるのが <code>mapper.readValue(json, typeRef)</code>。ジェネリック型を渡すのに <code>TypeReference</code> という匿名サブクラスが要るのは型消去(<a href="#gen-erasure">11.3節</a>)の実務的帰結です。命名規約の変換は <code>@JsonProperty</code> 個別指定のほか、<code>mapper.setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)</code> で一括設定もできます。</p>
+</div>
+
+<h3 id="ex-spring">18.5 (e) Spring Bootの最小REST API</h3>
+<p><strong>Spring Boot</strong>は、JavaのWebアプリ/API開発の事実上の標準フレームワークです(C#のASP.NET Coreに相当)。DI(依存性注入)コンテナ、内蔵Webサーバ(Tomcat)、自動設定により、少ないコードでプロダクション品質のAPIが立ち上がります。プロジェクトの雛形は <a target="_blank" rel="noopener" href="https://start.spring.io/">start.spring.io</a>(Spring Initializr)で生成するのが定番です(依存に「Spring Web」を選択)。</p>
+<p class="code-caption">DemoApplication.java — 起動クラス</p>
+<pre><code>package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication    // 自動設定+コンポーネント走査を有効化する複合アノテーション
+public class DemoApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(DemoApplication.class, args);
+        // これだけで内蔵Tomcatが8080ポートで起動する
+    }
+}</code></pre>
+<p class="code-caption">TodoController.java — REST APIエンドポイント</p>
+<pre><code>package com.example.demo;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+
+@RestController                    // 戻り値が自動でJSON化される(ASP.NETの[ApiController])
+@RequestMapping("/api/todos")
+public class TodoController {
+
+    record Todo(int id, String title, boolean done) {}
+    record TodoRequest(String title) {}    // リクエストボディ用
+
+    private final Map&lt;Integer, Todo&gt; store = new ConcurrentHashMap&lt;&gt;();
+    private final AtomicInteger seq = new AtomicInteger();
+
+    @GetMapping                           // GET /api/todos
+    public Collection&lt;Todo&gt; list() {
+        return store.values();
+    }
+
+    @GetMapping("/{id}")                  // GET /api/todos/1
+    public Todo get(@PathVariable int id) {
+        Todo todo = store.get(id);
+        if (todo == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found: " + id);
+        }
+        return todo;
+    }
+
+    @PostMapping                          // POST /api/todos {"title": "牛乳を買う"}
+    @ResponseStatus(HttpStatus.CREATED)
+    public Todo create(@RequestBody TodoRequest req) {
+        int id = seq.incrementAndGet();
+        Todo todo = new Todo(id, req.title(), false);
+        store.put(id, todo);
+        return todo;
+    }
+
+    @DeleteMapping("/{id}")               // DELETE /api/todos/1
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable int id) {
+        store.remove(id);
+    }
+}
+/* 動作確認(PowerShell):
+   .\mvnw spring-boot:run
+   Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/todos `
+       -ContentType "application/json" -Body '{"title":"牛乳を買う"}'
+   Invoke-RestMethod http://localhost:8080/api/todos
+   → [{"id":1,"title":"牛乳を買う","done":false}] */</code></pre>
+<div class="compare">
+<p>ASP.NET Core経験者向けの対応表: <code>@RestController</code>⇔<code>[ApiController]</code>、<code>@GetMapping</code>⇔<code>[HttpGet]</code>、<code>@PathVariable</code>⇔ルートパラメータ、<code>@RequestBody</code>⇔<code>[FromBody]</code>、Spring DI(<code>@Autowired</code>/コンストラクタ注入)⇔<code>builder.Services.AddScoped</code>、<code>application.properties</code>⇔<code>appsettings.json</code>。設計思想(DIコンテナ中心・アノテーション/属性駆動・ミドルウェアパイプライン)は驚くほど似ており、片方を知っていればもう片方の学習は容易です。実DBと繋ぐ場合は「Spring Data JPA」(EF Core相当)か「Spring JDBC(JdbcClient)」を追加します。仮想スレッドは <code>spring.threads.virtual.enabled=true</code> の1行で有効化できます。</p>
+</div>
+</section>
+
+<!-- ==================== 19. コーディング規約 ==================== -->
+<section id="style">
+<h2>19. コーディング規約</h2>
+<p>Javaには公式のOracle規約(1997年制定・古典)と、現在広く参照される<strong>Google Java Style Guide</strong>があります。チーム開発ではどちらかをベースに、フォーマッタ(IntelliJ標準/google-java-format/Spotless)で機械的に統一するのが現代の作法です。</p>
+
+<h3>19.1 命名慣習 — C#との差異に注意</h3>
+<div class="compare">
+<p><strong>C#経験者が最初に直すべきは大文字小文字の使い分けです。</strong>JavaとC#で規約が正反対の箇所があります。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>対象</th><th>Java</th><th>C#</th><th>Java例</th></tr></thead>
+<tbody>
+<tr><td>クラス・インターフェース・enum・record</td><td>PascalCase</td><td>PascalCase(同じ)</td><td><code>OrderService</code></td></tr>
+<tr><td><strong>メソッド</strong></td><td><strong>camelCase</strong></td><td>PascalCase(<strong>違う!</strong>)</td><td><code>calculateTotal()</code></td></tr>
+<tr><td>変数・フィールド・引数</td><td>camelCase</td><td>camelCase(局所)/_camelCase(私有フィールド)</td><td><code>totalAmount</code></td></tr>
+<tr><td>定数(static final)</td><td>UPPER_SNAKE_CASE</td><td>PascalCase(違う)</td><td><code>MAX_RETRY_COUNT</code></td></tr>
+<tr><td>パッケージ/名前空間</td><td><strong>全小文字</strong>・ドメイン逆順</td><td>PascalCase(違う)</td><td><code>com.example.sales</code></td></tr>
+<tr><td>インターフェース名</td><td>プレフィックスなし</td><td>Iプレフィックス(違う)</td><td><code>Comparable</code>(IComparableではない)</td></tr>
+<tr><td>波括弧の位置</td><td><strong>行末に開く(K&amp;R)</strong></td><td>次の行に開く(Allman)(違う)</td><td><code>if (x) {</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>public void CalculateTotal()</code> と書くと一発で「C#の人が書いたな」と分かります。IDEの警告に従っていれば自然に矯正されます。</p>
+</div>
+
+<h3>19.2 スタイルの要点(Google Java Style抜粋)</h3>
+<ul>
+<li>インデントはスペース2(Google)または4(多数派)。タブは使わない</li>
+<li>1行100文字程度まで。<code>import</code> のワイルドカード(<code>import java.util.*</code>)は避け、個別importにする(IDE設定で自動化)</li>
+<li>フィールドは <code>private</code> を基本に、可視性は最小限。可能な限り <code>final</code>・不変を選ぶ</li>
+<li><code>@Override</code> は必ず付ける。1ファイル1トップレベルクラス</li>
+<li>マジックナンバーは定数化: <code>static final int MAX_RETRY_COUNT = 3;</code></li>
+<li>省略語も語として扱う: <code>HttpUrlConnection</code>(HTTPURLではなく)、<code>userId</code>(userIDではなく)</li>
+</ul>
+
+<h3>19.3 Javadocの書き方</h3>
+<p class="code-caption">公開APIに書くJavadocの標準形</p>
+<pre><code>/**
+ * 指定した部署の従業員を検索する。
+ *
+ * &lt;p&gt;結果は社員ID昇順で返される。該当がない場合は空のリストを返す
+ * (nullは返さない)。
+ *
+ * @param dept 部署名(null不可)
+ * @return 該当する従業員の不変リスト
+ * @throws IllegalArgumentException deptがnullまたは空文字の場合
+ * @throws DataAccessException データベースアクセスに失敗した場合
+ * @since 1.2
+ * @see EmployeeRepository
+ */
+public List&lt;Employee&gt; findByDept(String dept) { ... }</code></pre>
+<p>第1文は「〜する。」で完結する要約文(一覧に抜粋表示される)。<code>{@code null}</code>、<code>{@link Employee}</code> などのインラインタグでコードやリンクを埋め込めます。C#のXMLドキュメントコメント(<code>&lt;summary&gt;</code>/<code>&lt;param&gt;</code>)と役割は同じで、記法がHTML+@タグになったものと考えれば十分です。</p>
+</section>
+
+<!-- ==================== 20. テスト ==================== -->
+<section id="testing">
+<h2>20. テスト — JUnit 5</h2>
+<p><strong>JUnit 5</strong>はJavaの標準的テスティングフレームワークです(C#のxUnit/NUnitに相当。実はxUnit系ツールの元祖がJUnitです)。Maven依存は<a href="#build-maven">17.2節</a>で追加済みの <code>junit-jupiter</code> です。</p>
+<p class="code-caption">TaxCalculatorTest.java — src/test/java に置く(mvn test で実行)</p>
+<pre><code>import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import static org.junit.jupiter.api.Assertions.*;
+
+class TaxCalculatorTest {
+
+    TaxCalculator calc;
+
+    @BeforeEach                        // 各テストの前に実行(xUnitのコンストラクタ相当)
+    void setUp() {
+        calc = new TaxCalculator(0.10);
+    }
+
+    @Test                              // テストメソッド(C#の[Fact])
+    @DisplayName("税込価格が正しく計算される")
+    void withTax_addsTax() {
+        assertEquals(1100, calc.withTax(1000));   // 期待値, 実際値 の順に注意
+    }
+
+    @Test
+    void withTax_negativePrice_throws() {
+        // 例外のテスト(C#のAssert.Throws)
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class, () -&gt; calc.withTax(-1));
+        assertTrue(ex.getMessage().contains("負"));
+    }
+
+    @ParameterizedTest                 // パラメータ化テスト(C#の[Theory]/[InlineData])
+    @CsvSource({ "100, 110", "0, 0", "999, 1098" })
+    void withTax_various(int price, int expected) {
+        assertEquals(expected, calc.withTax(price));
+    }
+
+    @Test
+    void listExample() {
+        var list = java.util.List.of("a", "b");
+        assertAll(                     // 複数アサーションをまとめて検証
+                () -&gt; assertEquals(2, list.size()),
+                () -&gt; assertIterableEquals(java.util.List.of("a", "b"), list));
+    }
+}</code></pre>
+<div class="note">
+<p>実務ではアサーションを流暢に書ける<strong>AssertJ</strong>(<code>assertThat(result).isEqualTo(...)</code> — C#のFluentAssertions相当)と、モックライブラリ<strong>Mockito</strong>(Moq相当)をセットで使うのが定番構成です。テストクラス・メソッドがpackage-private(修飾子なし)で書けるのもJUnit 5の流儀です。</p>
+</div>
+</section>
+
+<!-- ==================== 21. エコシステム ==================== -->
+<section id="ecosystem">
+<h2>21. エコシステムと学習リソース</h2>
+
+<h3>21.1 主要フレームワーク・技術の地図</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>領域</th><th>技術</th><th>説明 / C#対応</th></tr></thead>
+<tbody>
+<tr><td>Web/API</td><td><strong>Spring Boot / Spring Framework</strong></td><td>事実上の標準。DI・Web・データアクセス・セキュリティの統合基盤(ASP.NET Core相当)</td></tr>
+<tr><td>Web/API(標準仕様)</td><td>Jakarta EE(旧Java EE)</td><td>企業向けAPIの標準仕様群。旧称J2EE。アプリケーションサーバ(WildFly等)で動く。SpringはこれとJDKの上に構築された民間主導の対抗馬で、現在はSpringが優勢</td></tr>
+<tr><td>Web/API(新世代)</td><td>Quarkus / Micronaut</td><td>クラウドネイティブ・GraalVMネイティブイメージ特化の軽量フレームワーク</td></tr>
+<tr><td>ORM</td><td>Hibernate / JPA(Jakarta Persistence)</td><td>Entity Framework相当。JPAが標準API、Hibernateが最有力実装</td></tr>
+<tr><td>ビルド</td><td>Maven / Gradle</td><td>17章参照(MSBuild+NuGet相当)</td></tr>
+<tr><td>モバイル</td><td>Android(Kotlin/Java)</td><td>AndroidアプリはJVM系言語で開発。現在の第一言語はKotlin</td></tr>
+<tr><td>JVM言語</td><td><strong>Kotlin</strong> / Scala / Groovy</td><td>JVM上で動きJavaと相互運用できる言語。KotlinはJetBrains製の「モダンなJava」で、null安全・簡潔な構文が特徴。Javaの知識はそのまま活きる</td></tr>
+<tr><td>ビッグデータ</td><td>Apache Spark / Kafka / Elasticsearch / Hadoop</td><td>データ基盤の主要OSSはJVM製が多数 — Javaを学ぶ隠れた配当</td></tr>
+<tr><td>テスト</td><td>JUnit 5 / AssertJ / Mockito / Testcontainers</td><td>20章参照</td></tr>
+<tr><td>ユーティリティ</td><td>Apache Commons / Guava / Lombok / SLF4J+Logback</td><td>汎用ライブラリとログの定番(ログはC#のILogger/Serilogに相当)</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>21.2 学習リソース</h3>
+<ul>
+<li><strong>公式ドキュメント</strong>
+  <ul>
+    <li>Oracle Java Documentation / API仕様(Javadoc): <a target="_blank" rel="noopener" href="https://docs.oracle.com/en/java/javase/25/">https://docs.oracle.com/en/java/javase/25/</a></li>
+    <li>Dev.java(Oracle公式の学習ポータル・チュートリアルが秀逸): <a target="_blank" rel="noopener" href="https://dev.java/">https://dev.java/</a></li>
+    <li>OpenJDK(JEP一覧 — 新機能の一次情報): <a target="_blank" rel="noopener" href="https://openjdk.org/">https://openjdk.org/</a></li>
+    <li>Inside.java(OpenJDK開発チームの発信): <a target="_blank" rel="noopener" href="https://inside.java/">https://inside.java/</a></li>
+  </ul>
+</li>
+<li><strong>ダウンロード・ツール</strong>
+  <ul>
+    <li>Eclipse Temurin(推奨JDK): <a target="_blank" rel="noopener" href="https://adoptium.net/">https://adoptium.net/</a></li>
+    <li>Spring Initializr(Spring Boot雛形生成): <a target="_blank" rel="noopener" href="https://start.spring.io/">https://start.spring.io/</a></li>
+    <li>Maven Central検索: <a target="_blank" rel="noopener" href="https://central.sonatype.com/">https://central.sonatype.com/</a></li>
+    <li>Microsoft JDBC Driver for SQL Server: <a target="_blank" rel="noopener" href="https://learn.microsoft.com/sql/connect/jdbc/">https://learn.microsoft.com/sql/connect/jdbc/</a></li>
+  </ul>
+</li>
+<li><strong>定番書籍・サイト</strong>
+  <ul>
+    <li>『Effective Java 第3版』(Joshua Bloch) — Java中級者への登竜門。設計の定石集</li>
+    <li>Baeldung(<a target="_blank" rel="noopener" href="https://www.baeldung.com/">https://www.baeldung.com/</a>) — 実践的なJava/Springチュートリアルの宝庫</li>
+    <li>JetBrains Java Annotated Monthly / JVM Weekly — 動向を追うニュースレター</li>
+  </ul>
+</li>
+<li><strong>C#経験者向けの学び方の提案</strong> — 本ガイドの.compareブロックを一巡した後は、(1) 18章の実装例をIntelliJで動かす → (2) JDBCでSQL Serverの実データを触る → (3) Spring BootでミニAPIを立てる、の順が最短です。言語差分よりも「Maven・Spring・JVM運用」というエコシステムの習得が実質的な学習コストの中心になります。</li>
+</ul>
+</section>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+
+<footer>
+<p>作成日: 2026年7月 | Java 26 / LTS: Java 25 時点の情報に基づく</p>
+<p>確認した主な情報源:
+<a target="_blank" rel="noopener" href="https://openjdk.org/projects/valhalla/">openjdk.org (Valhalla/JEP)</a> /
+<a target="_blank" rel="noopener" href="https://adoptium.net/">adoptium.net (Eclipse Temurin)</a> /
+<a target="_blank" rel="noopener" href="https://www.oracle.com/java/technologies/javase/jdk-faqs.html">oracle.com (JDKライセンスFAQ)</a> /
+<a target="_blank" rel="noopener" href="https://whichjdk.com/">whichjdk.com (JDK選定)</a> /
+<a target="_blank" rel="noopener" href="https://learn.microsoft.com/sql/connect/jdbc/download-microsoft-jdbc-driver-for-sql-server">learn.microsoft.com (Microsoft JDBC Driver 13.4)</a> /
+<a target="_blank" rel="noopener" href="https://maven.apache.org/docs/history.html">maven.apache.org (Maven 3.9.16/4.0 RC)</a> /
+<a target="_blank" rel="noopener" href="https://gradle.org/releases/">gradle.org (Gradle 9.6)</a> /
+<a target="_blank" rel="noopener" href="https://www.publickey1.jp/blog/26/java_26hotspothttp3.html">publickey1.jp (Java 26リリース)</a>
+</p>
+<p>プログラミング言語学習ガイド — <a href="index.html">総合インデックスへ戻る</a></p>
+</footer>
+
+</div>
+</body>
+</html>

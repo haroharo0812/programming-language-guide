@@ -1,0 +1,3574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C# 完全ガイド | プログラミング言語学習ガイド</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="container">
+
+<nav class="site-nav" id="top">
+  <a href="index.html">🏠 総合インデックス</a>
+  <a href="fundamentals.html">共通基礎</a>
+  <a href="csharp.html" class="current">C#</a>
+  <a href="python.html">Python</a>
+  <a href="javascript.html">JavaScript</a>
+  <a href="typescript.html">TypeScript</a>
+  <a href="java.html">Java</a>
+  <a href="go.html">Go</a>
+  <a href="rust.html">Rust</a>
+</nav>
+
+<header class="lang-header">
+  <h1>C#</h1>
+  <p class="subtitle">Microsoftエコシステムの中核言語 — 型安全・高性能・フルスタック。Windows/SQL Serverの知識がそのまま活きる、最初に深く学ぶべき一言語。</p>
+  <div class="meta">
+    <span class="version-badge">最新: C# 14 / .NET 10 (LTS)</span>
+    <span class="version-badge">.NET 10 サポート: 2028年11月まで</span>
+    <span class="version-badge">2026年7月時点</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#intro">C#とは</a>
+      <ol>
+        <li><a href="#intro-history">誕生の経緯とJavaとの関係</a></li>
+        <li><a href="#intro-philosophy">設計思想</a></li>
+        <li><a href="#intro-standard">ECMA/ISO標準</a></li>
+        <li><a href="#intro-versions">バージョン史(C# 1.0〜14)</a></li>
+        <li><a href="#intro-usage">用途と適用領域</a></li>
+      </ol>
+    </li>
+    <li><a href="#execution">実行モデル</a>
+      <ol>
+        <li><a href="#exec-clr">CLRとIL(中間言語)</a></li>
+        <li><a href="#exec-jit">JITコンパイルとAOT(Native AOT)</a></li>
+        <li><a href="#exec-assembly">アセンブリ(.dll / .exe)</a></li>
+        <li><a href="#exec-gc">ガベージコレクション(GC)の仕組み</a></li>
+        <li><a href="#exec-frameworks">.NET Framework / .NET Core / .NET の歴史と使い分け</a></li>
+      </ol>
+    </li>
+    <li><a href="#setup">環境構築(Windows)</a>
+      <ol>
+        <li><a href="#setup-vs">Visual Studio 2026</a></li>
+        <li><a href="#setup-vscode">VS Code + .NET SDK</a></li>
+        <li><a href="#setup-cli">dotnet CLI 主要コマンド</a></li>
+        <li><a href="#setup-csproj">プロジェクトファイル(.csproj)の読み方</a></li>
+      </ol>
+    </li>
+    <li><a href="#syntax">基本文法</a>
+      <ol>
+        <li><a href="#syntax-structure">プログラム構造(トップレベルステートメント / Main)</a></li>
+        <li><a href="#syntax-namespace">名前空間</a></li>
+        <li><a href="#syntax-comment">コメント</a></li>
+        <li><a href="#syntax-identifier">識別子の規則</a></li>
+        <li><a href="#syntax-literal">リテラル(数値・文字列・verbatim・補間・raw)</a></li>
+      </ol>
+    </li>
+    <li><a href="#types">型システム</a>
+      <ol>
+        <li><a href="#types-value-ref">値型と参照型</a></li>
+        <li><a href="#types-builtin">組み込み型一覧(T-SQL型との対応表)</a></li>
+        <li><a href="#types-var">var による型推論</a></li>
+        <li><a href="#types-nullable">nullable — int? と null許容参照型</a></li>
+        <li><a href="#types-object-dynamic">object と dynamic</a></li>
+        <li><a href="#types-cast">変換とキャスト</a></li>
+        <li><a href="#types-boxing">ボックス化(boxing)</a></li>
+      </ol>
+    </li>
+    <li><a href="#operators">演算子</a>
+      <ol>
+        <li><a href="#op-arith">算術・比較・論理・ビット演算子</a></li>
+        <li><a href="#op-null">null合体(??)と null条件(?.)</a></li>
+        <li><a href="#op-range">範囲(..)とインデックス(^)</a></li>
+        <li><a href="#op-is">is / as とパターンマッチ</a></li>
+        <li><a href="#op-precedence">優先順位表</a></li>
+      </ol>
+    </li>
+    <li><a href="#control">制御構文</a>
+      <ol>
+        <li><a href="#ctrl-if">if / else</a></li>
+        <li><a href="#ctrl-switch">switch文とswitch式(パターンマッチング詳説)</a></li>
+        <li><a href="#ctrl-loop">for / foreach / while / do</a></li>
+        <li><a href="#ctrl-jump">break / continue / goto</a></li>
+      </ol>
+    </li>
+    <li><a href="#methods">メソッドと関数</a>
+      <ol>
+        <li><a href="#meth-params">引数の渡し方(ref / out / in / params / 省略可能 / 名前付き)</a></li>
+        <li><a href="#meth-overload">オーバーロード</a></li>
+        <li><a href="#meth-local">ローカル関数</a></li>
+        <li><a href="#meth-lambda">ラムダ式</a></li>
+        <li><a href="#meth-delegate">デリゲートと Func / Action</a></li>
+        <li><a href="#meth-event">イベント</a></li>
+      </ol>
+    </li>
+    <li><a href="#oop">オブジェクト指向</a>
+      <ol>
+        <li><a href="#oop-kinds">class / struct / record / interface / enum</a></li>
+        <li><a href="#oop-ctor">コンストラクタ(プライマリコンストラクタ含む)</a></li>
+        <li><a href="#oop-property">プロパティ(自動実装 / init / required)</a></li>
+        <li><a href="#oop-inherit">継承・抽象クラス・sealed</a></li>
+        <li><a href="#oop-poly">ポリモーフィズム(virtual / override / new)</a></li>
+        <li><a href="#oop-access">アクセス修飾子</a></li>
+        <li><a href="#oop-static">static メンバーと static クラス</a></li>
+        <li><a href="#oop-extension">拡張メソッド(C# 14 拡張メンバー)</a></li>
+        <li><a href="#oop-opoverload">演算子オーバーロード</a></li>
+      </ol>
+    </li>
+    <li><a href="#generics">ジェネリクス</a>
+      <ol>
+        <li><a href="#gen-basics">型パラメータ</a></li>
+        <li><a href="#gen-constraints">制約(where)</a></li>
+        <li><a href="#gen-variance">共変性と反変性</a></li>
+      </ol>
+    </li>
+    <li><a href="#collections">コレクションとLINQ</a>
+      <ol>
+        <li><a href="#col-array">配列</a></li>
+        <li><a href="#col-list">List / Dictionary / HashSet / Queue / Stack</a></li>
+        <li><a href="#col-ienumerable">IEnumerable と IQueryable</a></li>
+        <li><a href="#col-linq">LINQ詳説(クエリ構文・メソッド構文・遅延評価)</a></li>
+      </ol>
+    </li>
+    <li><a href="#exceptions">例外処理</a>
+      <ol>
+        <li><a href="#exc-try">try / catch / finally / throw / when</a></li>
+        <li><a href="#exc-hierarchy">例外クラスの階層</a></li>
+        <li><a href="#exc-using">using文と IDisposable</a></li>
+        <li><a href="#exc-custom">カスタム例外</a></li>
+      </ol>
+    </li>
+    <li><a href="#async">非同期処理</a>
+      <ol>
+        <li><a href="#async-await">async / await 詳説</a></li>
+        <li><a href="#async-task">Task / Task&lt;T&gt; / ValueTask</a></li>
+        <li><a href="#async-cancel">CancellationToken</a></li>
+        <li><a href="#async-parallel">Parallel と PLINQ</a></li>
+        <li><a href="#async-thread">スレッドと lock</a></li>
+      </ol>
+    </li>
+    <li><a href="#advanced">高度な機能</a>
+      <ol>
+        <li><a href="#adv-yield">イテレータ(yield)</a></li>
+        <li><a href="#adv-tuple">タプルと分解</a></li>
+        <li><a href="#adv-pattern">パターンマッチング総覧</a></li>
+        <li><a href="#adv-span">Span&lt;T&gt; と Memory&lt;T&gt;</a></li>
+        <li><a href="#adv-unsafe">unsafe とポインタ</a></li>
+        <li><a href="#adv-attribute">属性(Attribute)</a></li>
+        <li><a href="#adv-reflection">リフレクション</a></li>
+        <li><a href="#adv-sourcegen">ソースジェネレータ概説</a></li>
+      </ol>
+    </li>
+    <li><a href="#modules">モジュールとパッケージ</a>
+      <ol>
+        <li><a href="#mod-assembly">アセンブリと参照</a></li>
+        <li><a href="#mod-nuget">NuGet(パッケージ追加と作成)</a></li>
+        <li><a href="#mod-globalusing">グローバルusing</a></li>
+        <li><a href="#mod-internal">internal と InternalsVisibleTo</a></li>
+      </ol>
+    </li>
+    <li><a href="#bcl">標準ライブラリ(BCL)主要API</a>
+      <ol>
+        <li><a href="#bcl-string">文字列操作</a></li>
+        <li><a href="#bcl-datetime">日付と時刻(DateTime / DateTimeOffset / DateOnly / TimeProvider)</a></li>
+        <li><a href="#bcl-io">ファイルIO(File / Directory / Path / Stream)</a></li>
+        <li><a href="#bcl-json">System.Text.Json</a></li>
+        <li><a href="#bcl-regex">正規表現</a></li>
+        <li><a href="#bcl-http">HttpClient</a></li>
+      </ol>
+    </li>
+    <li><a href="#examples">実装例集</a>
+      <ol>
+        <li><a href="#ex-calc">(a) コンソール電卓</a></li>
+        <li><a href="#ex-csv">(b) ファイル読み書きとCSV処理</a></li>
+        <li><a href="#ex-sqlclient">(c) Microsoft.Data.SqlClient で SQL Server CRUD</a></li>
+        <li><a href="#ex-efcore">(d) EF Core で同じCRUD(Code First・マイグレーション)</a></li>
+        <li><a href="#ex-http">(e) HttpClient で Web API 呼び出し + JSON</a></li>
+        <li><a href="#ex-minimalapi">(f) ASP.NET Core Minimal API 最小例</a></li>
+      </ol>
+    </li>
+    <li><a href="#conventions">コーディング規約とイディオム</a>
+      <ol>
+        <li><a href="#conv-naming">Microsoft公式規約(命名・レイアウト)</a></li>
+        <li><a href="#conv-editorconfig">.editorconfig</a></li>
+        <li><a href="#conv-analyzer">Roslynアナライザー</a></li>
+      </ol>
+    </li>
+    <li><a href="#testing">テスト</a>
+      <ol>
+        <li><a href="#test-xunit">xUnit 最小例</a></li>
+        <li><a href="#test-cli">dotnet test</a></li>
+      </ol>
+    </li>
+    <li><a href="#ecosystem">エコシステムと学習リソース</a>
+      <ol>
+        <li><a href="#eco-frameworks">主要フレームワーク一覧</a></li>
+        <li><a href="#eco-resources">公式ドキュメント・コミュニティ</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="intro">
+<h2>1. C#とは</h2>
+
+<p>C#(シーシャープ)は、Microsoftが開発した<strong>静的型付け・オブジェクト指向</strong>のプログラミング言語です。<strong>.NET(ドットネット)</strong>と呼ばれる実行基盤の上で動作し、デスクトップアプリ・Webアプリ・クラウド・ゲームまで、あらゆる分野のソフトウェアを1つの言語で開発できます。</p>
+
+<p>Windows環境とSQL Server(T-SQL)の経験がある読者にとって、C#は<strong>最も学習コストが低く、投資対効果が最も高い言語</strong>です。開発ツール(Visual Studio)、データベース(SQL Server)、サーバー(Windows Server / IIS)、クラウド(Azure)がすべて同じMicrosoftエコシステムで統合されており、既存の知識がそのまま活きます。</p>
+
+<h3 id="intro-history">1.1 誕生の経緯とJavaとの関係</h3>
+
+<p>C#は2000年に発表され、2002年に .NET Framework 1.0 とともに正式リリースされました。設計を主導したのは<strong>Anders Hejlsberg(アンダース・ヘルスバーグ)</strong>です。彼はBorland社でTurbo PascalとDelphiを設計した伝説的な言語設計者で、1996年にMicrosoftへ移籍しました(後にTypeScriptの設計も主導しています)。</p>
+
+<p>誕生の背景にはJavaとの深い関係があります。1990年代後半、MicrosoftはJavaの独自拡張版「Visual J++」を開発していましたが、Java の権利を持つSun Microsystems社との訴訟により継続できなくなりました。そこでMicrosoftは、Javaの優れた点(仮想マシン上で動く安全なオブジェクト指向言語)を踏まえつつ、Javaの不満点を解消した独自言語をゼロから設計しました。それがC#です。</p>
+
+<p>Javaと比較したC#の初期からの改良点には次のようなものがあります。</p>
+<ul>
+  <li><strong>プロパティ構文</strong> — getter/setterメソッドを言語機能として組み込み</li>
+  <li><strong>デリゲートとイベント</strong> — 型安全な関数ポインタでGUIイベント処理を簡潔に</li>
+  <li><strong>値型(struct)のユーザー定義</strong> — パフォーマンスが必要な場面でヒープ割り当てを回避</li>
+  <li><strong>実行時型情報を保持するジェネリクス</strong>(C# 2.0)— Javaの型消去(type erasure)方式と異なり、実行時にも型情報が残る</li>
+  <li><strong>LINQ</strong>(C# 3.0)— 言語統合クエリ。SQLライクなデータ操作を言語に統合</li>
+  <li><strong>async/await</strong>(C# 5.0)— 非同期処理の記述を劇的に簡略化。後にJavaScript、Pythonなど多くの言語が採用した構文の元祖</li>
+</ul>
+
+<div class="note">
+<p><strong>名前の由来:</strong> 「C#」は音楽の「C♯(嬰ハ音)= Cの半音上」に由来し、「C++をさらに進化させた言語」という意味が込められています。「♯」は「++」を2つ重ねた形にも見えます。</p>
+</div>
+
+<h3 id="intro-philosophy">1.2 設計思想</h3>
+
+<p>C#の設計思想は「<strong>シンプルで、モダンで、汎用的で、オブジェクト指向</strong>」(ECMA-334仕様書の冒頭)です。実務的には次の特徴に表れています。</p>
+
+<ul>
+  <li><strong>型安全性(type safety)</strong> — コンパイル時に型の誤りを検出。実行してみるまでエラーが分からない、という事態を大幅に減らす</li>
+  <li><strong>自動メモリ管理</strong> — ガベージコレクション(GC)によりメモリの解放忘れ(メモリリーク)や二重解放を原理的に防ぐ</li>
+  <li><strong>実用主義的な進化</strong> — 毎年新バージョンをリリースし、他言語の良い機能(パターンマッチング、レコード型、null安全)を積極的に取り込む。後方互換性は厳格に維持</li>
+  <li><strong>マルチパラダイム</strong> — オブジェクト指向を基本に、関数型(LINQ、ラムダ式、レコード)、コンポーネント指向(プロパティ、イベント、属性)を統合</li>
+</ul>
+
+<div class="compare">
+<p><strong>T-SQL経験者の視点:</strong> T-SQLが「データをどう取得するか」を宣言的に書く言語だとすれば、C#は「処理をどう実行するか」を手続き的+オブジェクト指向で書く言語です。ただしC#のLINQ(11章)はSQLの発想をそのまま言語に取り込んだ機能で、<code>WHERE</code>・<code>GROUP BY</code>・<code>JOIN</code>に相当する操作をC#コード内で書けます。「SELECT文の考え方が通じるプログラミング言語」がC#だと考えると、学習の見通しが良くなります。</p>
+</div>
+
+<h3 id="intro-standard">1.3 ECMA/ISO標準</h3>
+
+<p>C#は国際標準化された言語です。標準化により仕様が公開され、Microsoft以外の実装(かつてのMono、現在のUnity向けランタイムなど)が合法的に存在できます。</p>
+
+<ul>
+  <li><strong>ECMA-334</strong> — C#言語仕様。2002年に初版、以降改訂を継続(2023年にC# 7.3相当の第7版、以降も更新中)</li>
+  <li><strong>ISO/IEC 23270</strong> — ECMA-334のISO版</li>
+  <li><strong>ECMA-335 / ISO/IEC 23271</strong> — CLI(共通言語基盤:Common Language Infrastructure)仕様。実行環境(CLR)とIL(中間言語)の標準</li>
+</ul>
+
+<p>また、2014年以降はコンパイラ(Roslyn)とランタイム(.NET)自体が<strong>オープンソース</strong>(MITライセンス)としてGitHubで開発されており、言語の設計議論(csharplang リポジトリ)も公開されています。</p>
+
+<h3 id="intro-versions">1.4 バージョン史(C# 1.0〜14)</h3>
+
+<p>C#はほぼ毎年メジャーバージョンアップしており、各バージョンは特定の.NETリリースと対になっています。<strong>2026年7月時点の最新はC# 14(.NET 10と同時に2025年11月リリース)</strong>です。</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>バージョン</th><th>年</th><th>対応プラットフォーム</th><th>主要機能</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>C# 1.0</td><td>2002</td><td>.NET Framework 1.0 / VS.NET 2002</td><td>初版。クラス、構造体、インターフェイス、デリゲート、イベント、プロパティ、属性</td></tr>
+    <tr><td>C# 1.2</td><td>2003</td><td>.NET Framework 1.1</td><td>foreach での Dispose 呼び出しなど小改良</td></tr>
+    <tr><td>C# 2.0</td><td>2005</td><td>.NET Framework 2.0 / VS2005</td><td><strong>ジェネリクス</strong>、null許容値型(<code>int?</code>)、匿名メソッド、イテレータ(<code>yield</code>)、partial型、静的クラス</td></tr>
+    <tr><td>C# 3.0</td><td>2007</td><td>.NET Framework 3.5 / VS2008</td><td><strong>LINQ</strong>、ラムダ式、<code>var</code>型推論、拡張メソッド、匿名型、自動実装プロパティ、オブジェクト初期化子、式ツリー</td></tr>
+    <tr><td>C# 4.0</td><td>2010</td><td>.NET Framework 4 / VS2010</td><td><code>dynamic</code>、名前付き引数・省略可能引数、ジェネリックの共変性/反変性、COM相互運用の改善</td></tr>
+    <tr><td>C# 5.0</td><td>2012</td><td>.NET Framework 4.5 / VS2012</td><td><strong>async/await</strong>(非同期メソッド)、呼び出し元情報属性</td></tr>
+    <tr><td>C# 6.0</td><td>2015</td><td>.NET Framework 4.6 / VS2015(Roslyn化)</td><td>文字列補間(<code>$"..."</code>)、null条件演算子(<code>?.</code>)、<code>nameof</code>、式形式メンバー、自動プロパティ初期化子、<code>using static</code>、例外フィルター(<code>when</code>)</td></tr>
+    <tr><td>C# 7.0〜7.3</td><td>2017〜2018</td><td>.NET Core 2.x / VS2017</td><td>タプルと分解、パターンマッチング(<code>is</code>/<code>switch</code>)、<code>out var</code>、ローカル関数、<code>ref</code>戻り値、<code>in</code>引数、<code>Span&lt;T&gt;</code>サポート、<code>default</code>リテラル</td></tr>
+    <tr><td>C# 8.0</td><td>2019</td><td>.NET Core 3.x / VS2019</td><td><strong>null許容参照型</strong>、<strong>switch式</strong>、非同期ストリーム(<code>IAsyncEnumerable</code>)、インデックス/範囲(<code>^</code> <code>..</code>)、デフォルトインターフェイス実装、using宣言、readonly メンバー</td></tr>
+    <tr><td>C# 9.0</td><td>2020</td><td>.NET 5</td><td><strong>レコード型(record)</strong>、<code>init</code>アクセサ、トップレベルステートメント、パターン強化(<code>and</code>/<code>or</code>/<code>not</code>)、ターゲット型<code>new()</code>、ソースジェネレータ対応</td></tr>
+    <tr><td>C# 10</td><td>2021</td><td>.NET 6 (LTS)</td><td><code>global using</code>、ファイルスコープ名前空間、<code>record struct</code>、定数補間文字列、ラムダの改善(自然な型)</td></tr>
+    <tr><td>C# 11</td><td>2022</td><td>.NET 7</td><td><strong>raw文字列リテラル(<code>"""</code>)</strong>、ジェネリック数学(<code>static abstract</code>インターフェイスメンバー)、リストパターン、<code>required</code>メンバー、file限定型、UTF-8文字列リテラル</td></tr>
+    <tr><td>C# 12</td><td>2023</td><td>.NET 8 (LTS)</td><td><strong>プライマリコンストラクタ</strong>(全class/structで)、<strong>コレクション式(<code>[1, 2, 3]</code>)</strong>、<code>ref readonly</code>引数、インラインアレイ、任意の型の<code>using</code>エイリアス、ラムダの既定値引数</td></tr>
+    <tr><td>C# 13</td><td>2024</td><td>.NET 9 (STS)</td><td><code>params</code>コレクション(<code>params ReadOnlySpan&lt;T&gt;</code>等)、新<code>System.Threading.Lock</code>型、エスケープ<code>\e</code>、partialプロパティ、<code>ref struct</code>のインターフェイス実装/<code>allows ref struct</code>制約</td></tr>
+    <tr><td><strong>C# 14</strong></td><td><strong>2025</strong></td><td><strong>.NET 10 (LTS) / VS2026</strong></td><td><strong>拡張メンバー</strong>(拡張プロパティ・静的拡張メンバー)、<strong><code>field</code>キーワード</strong>(プロパティのバッキングフィールド簡略化)、null条件付き代入(<code>obj?.Prop = value</code>)、<code>nameof</code>の非バインドジェネリック対応、ラムダ引数修飾子の簡略化、Span暗黙変換の拡充、partialコンストラクタ/イベント、ユーザー定義複合代入演算子</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="intro-usage">1.5 用途と適用領域</h3>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>分野</th><th>技術</th><th>説明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Webアプリ / Web API</td><td>ASP.NET Core / Blazor</td><td>C#の最大の主戦場。高性能なWebサーバー・REST API・リアルタイム通信(SignalR)。BlazorはC#でブラウザUIまで書ける</td></tr>
+    <tr><td>業務デスクトップアプリ</td><td>WPF / Windows Forms</td><td>Windows専用の社内業務アプリ。SQL Serverと組み合わせた帳票・マスタメンテ画面など、日本の業務システムの定番</td></tr>
+    <tr><td>クラウド</td><td>Azure(Functions / App Service)</td><td>AzureのSDK・サーバーレス関数はC#が第一級サポート</td></tr>
+    <tr><td>ゲーム</td><td>Unity / Godot</td><td>世界シェア最大のゲームエンジンUnityのスクリプト言語はC#</td></tr>
+    <tr><td>モバイル / クロスプラットフォーム</td><td>.NET MAUI</td><td>1つのC#コードからWindows / macOS / iOS / Android アプリを生成</td></tr>
+    <tr><td>バッチ・ツール</td><td>コンソールアプリ / Worker Service</td><td>夜間バッチ、データ連携、Windowsサービス。タスクスケジューラとの組み合わせも容易</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note">
+<p><strong>用語定義:</strong> 本ガイドで「<strong>.NET</strong>」と言った場合、特に断らない限り現行のクロスプラットフォーム版 .NET(.NET 10 など、旧称 .NET Core)を指します。Windows専用の旧世代「.NET Framework」は明示的にその名前で呼びます(2.5節)。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="execution">
+<h2>2. 実行モデル</h2>
+
+<p>C#のコードがどのように実行されるかを理解することは、パフォーマンス問題やデプロイ方式を考える際の土台になります。C#は「コンパイル言語」ですが、C言語のように直接機械語になるのではなく、<strong>2段階のコンパイル</strong>を経ます。</p>
+
+<h3 id="exec-clr">2.1 CLRとIL(中間言語)</h3>
+
+<p>C#コンパイラ(<strong>Roslyn</strong>:ロズリン)は、C#ソースコードを<strong>IL(Intermediate Language:中間言語、CIL/MSILとも)</strong>にコンパイルします。ILはCPUに依存しない仮想的なアセンブリ言語のようなもので、これを実行するのが<strong>CLR(Common Language Runtime:共通言語ランタイム)</strong>です。</p>
+
+<pre><code>C# ソースコード (.cs)
+   │  ← C#コンパイラ (Roslyn) : dotnet build 時
+   ▼
+IL + メタデータ (アセンブリ: .dll / .exe)
+   │  ← JITコンパイラ : 実行時にメソッド単位で
+   ▼
+ネイティブ機械語 (x64 / Arm64 ...)  → CPUが実行</code></pre>
+
+<p>CLRはILの実行だけでなく、次の役割を担います。</p>
+<ul>
+  <li><strong>メモリ管理</strong> — ガベージコレクション(2.4節)</li>
+  <li><strong>型検証</strong> — 不正な型操作やバッファオーバーランを実行時に防止</li>
+  <li><strong>例外処理</strong> — 構造化例外処理の基盤</li>
+  <li><strong>スレッド管理・セキュリティ</strong></li>
+</ul>
+
+<p>ILを介する利点は、(1) VB.NETやF#など他の.NET言語とバイナリレベルで相互運用できること、(2) 同じアセンブリがWindows/Linux/macOS、x64/Arm64 で動くこと、(3) 実行時の環境に最適化した機械語を生成できること、です。</p>
+
+<div class="compare">
+<p><strong>T-SQLとの対比 — 「実行プラン」の考え方:</strong> SQL Serverでは、T-SQL文がまず<strong>実行プラン</strong>にコンパイルされ、プランキャッシュに保存されてから実行されます。C#のILとJITもこれに似た二段構えです。「ソース → 中間表現 → 実行時に最適化」という流れはSQL Serverの「SQL文 → 実行プラン → 実行」と対応しており、「初回実行はコンパイルコストがかかるが、2回目以降は速い」という性質も共通します(JITコンパイル済みメソッドはプロセス内で再利用される)。</p>
+</div>
+
+<h3 id="exec-jit">2.2 JITコンパイルとAOT(Native AOT)</h3>
+
+<h4>JIT(Just-In-Time)コンパイル</h4>
+<p>既定の実行方式です。アプリ起動後、メソッドが<strong>最初に呼ばれた瞬間</strong>にILから機械語へコンパイルされます。現行.NETのJITは<strong>階層型コンパイル(Tiered Compilation)</strong>を採用しており、まず素早く低最適化のコード(Tier 0)を生成し、頻繁に実行されるメソッドだけを高最適化コード(Tier 1)に再コンパイルします。さらに<strong>動的PGO(Profile-Guided Optimization)</strong>により、実際の実行プロファイルに基づく最適化(仮想呼び出しの脱仮想化など)も行われます。.NET 10ではJITのインライン展開・脱仮想化・スタック割り当てがさらに強化されました。</p>
+
+<h4>AOT(Ahead-Of-Time)/ Native AOT</h4>
+<p><strong>Native AOT</strong>は、発行(publish)時にILを完全にネイティブ機械語へ事前コンパイルし、ランタイム込みの単一ネイティブ実行ファイルを生成する方式です(.NET 7以降で本格化)。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>項目</th><th>JIT(既定)</th><th>Native AOT</th></tr></thead>
+  <tbody>
+    <tr><td>起動速度</td><td>普通(初回JITコスト)</td><td>非常に速い</td></tr>
+    <tr><td>メモリ使用量</td><td>普通</td><td>少ない</td></tr>
+    <tr><td>実行時最適化</td><td>動的PGOで実行状況に適応</td><td>事前最適化のみ</td></tr>
+    <tr><td>リフレクション等の動的機能</td><td>完全対応</td><td>制限あり(事前に静的解析が必要)</td></tr>
+    <tr><td>配布物</td><td>IL(+ランタイム)</td><td>単一ネイティブバイナリ</td></tr>
+    <tr><td>主な用途</td><td>一般のアプリ全般</td><td>CLIツール、コンテナ、サーバーレス関数</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="code-caption">Native AOT での発行例(.csproj に設定して publish)</p>
+<pre><code>&lt;PropertyGroup&gt;
+  &lt;PublishAot&gt;true&lt;/PublishAot&gt;
+&lt;/PropertyGroup&gt;
+
+# コマンド
+dotnet publish -c Release -r win-x64</code></pre>
+
+<h3 id="exec-assembly">2.3 アセンブリ(.dll / .exe)</h3>
+
+<p><strong>アセンブリ(assembly)</strong>は.NETにおける配布・バージョン管理の単位で、ILコードと<strong>メタデータ</strong>(型定義、参照情報、バージョン)を含むファイルです。</p>
+
+<ul>
+  <li><strong>.dll</strong> — クラスライブラリ。他のアセンブリから参照されて使われる。現行.NETではアプリ本体も実体は.dll</li>
+  <li><strong>.exe</strong> — 現行.NETでは、.dllを起動するための小さなネイティブホストが.exeとして生成される(<code>myapp.exe</code>が<code>myapp.dll</code>をロードして実行)</li>
+</ul>
+
+<p>メタデータのおかげで、アセンブリは自己記述的です。参照を追加するだけで型情報がIDEに認識され、IntelliSense(入力補完)が効くのはこの仕組みによります。発行形態には、実行環境に.NETランタイムのインストールを要求する<strong>フレームワーク依存</strong>と、ランタイムを同梱する<strong>自己完結型(self-contained)</strong>があります。</p>
+
+<h3 id="exec-gc">2.4 ガベージコレクション(GC)の仕組み</h3>
+
+<p><strong>ガベージコレクション(Garbage Collection:GC)</strong>は、使われなくなったオブジェクトのメモリを自動的に回収する仕組みです。C#プログラマは基本的に<code>new</code>したオブジェクトを「解放」するコードを書きません。</p>
+
+<p>.NETのGCは<strong>世代別(generational)GC</strong>です。「多くのオブジェクトは短命である」という経験則に基づき、ヒープを3世代に分けます。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>世代</th><th>内容</th><th>回収頻度</th></tr></thead>
+  <tbody>
+    <tr><td>Gen 0</td><td>新規作成されたオブジェクト</td><td>非常に高頻度・高速</td></tr>
+    <tr><td>Gen 1</td><td>Gen 0 の回収を生き延びたオブジェクト</td><td>中頻度</td></tr>
+    <tr><td>Gen 2</td><td>長寿命オブジェクト(キャッシュ、静的参照など)</td><td>低頻度(フルGC)</td></tr>
+    <tr><td>LOH</td><td>大きなオブジェクト(85,000バイト以上)専用ヒープ</td><td>Gen 2 と同時</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>GCの流れは「マーク(到達可能なオブジェクトに印を付ける)→ スイープ(不要領域を回収)→ コンパクション(生存オブジェクトを詰めて断片化を解消)」です。サーバーアプリ用にはスループット重視の<strong>Server GC</strong>、デスクトップ用には応答性重視の<strong>Workstation GC</strong>が選択されます(ASP.NET Coreは既定でServer GC)。</p>
+
+<div class="warning">
+<p><strong>注意 — GCが管理しないリソース:</strong> GCが自動回収するのは<strong>マネージドメモリだけ</strong>です。ファイルハンドル、データベース接続、ネットワークソケットなどのOS資源(アンマネージドリソース)は対象外で、<code>IDisposable</code>と<code>using</code>文(12.3節)で明示的に解放する必要があります。<strong>SqlConnectionを using で囲む</strong>のはこのためで、SQL Server経験者が最初に覚えるべきC#の作法です。</p>
+</div>
+
+<h3 id="exec-frameworks">2.5 .NET Framework / .NET Core / .NET の歴史と使い分け</h3>
+
+<p>「.NET」という名前は歴史的に複数の別物を指してきたため、初学者が最も混乱するポイントです。整理します。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>名称</th><th>期間</th><th>特徴</th><th>2026年7月時点の状況</th></tr></thead>
+  <tbody>
+    <tr><td><strong>.NET Framework</strong><br>(1.0〜4.8.1)</td><td>2002〜</td><td>Windows専用。Windowsに同梱。WPF/WinForms/ASP.NET(旧)/WCFなど</td><td><strong>新規開発は非推奨だが、4.8/4.8.1はWindows OSのサポート期間中は保守継続</strong>(新機能追加はなし。セキュリティ修正のみ)。既存業務アプリで現役</td></tr>
+    <tr><td><strong>.NET Core</strong><br>(1.0〜3.1)</td><td>2016〜2019</td><td>クロスプラットフォーム・オープンソースとして再出発した新実装</td><td>全バージョンサポート終了。「Core」の名は .NET 5 で廃止</td></tr>
+    <tr><td><strong>.NET</strong>(現行)<br>(5〜10、11 preview)</td><td>2020〜</td><td>.NET Core の後継・統一ブランド。毎年11月にリリース</td><td><strong>.NET 10 (LTS) が最新安定版</strong>。.NET 11 はプレビュー中(2026年11月リリース予定)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4>LTSとSTS</h4>
+<p>現行.NETのリリースには2種類のサポートレベルがあります。</p>
+<ul>
+  <li><strong>LTS(Long Term Support)</strong> — 偶数バージョン(.NET 8、10)。リリースから<strong>3年間</strong>サポート。業務システムはLTSを選ぶのが原則</li>
+  <li><strong>STS(Standard Term Support)</strong> — 奇数バージョン(.NET 9、11)。リリースから<strong>18か月</strong>サポート。最新機能をいち早く使いたい場合向け</li>
+</ul>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>バージョン</th><th>種別</th><th>リリース</th><th>サポート終了</th></tr></thead>
+  <tbody>
+    <tr><td>.NET 8</td><td>LTS</td><td>2023年11月</td><td><strong>2026年11月10日(間近!)</strong></td></tr>
+    <tr><td>.NET 9</td><td>STS</td><td>2024年11月</td><td><strong>2026年11月10日</strong></td></tr>
+    <tr><td><strong>.NET 10</strong></td><td><strong>LTS</strong></td><td>2025年11月</td><td><strong>2028年11月</strong></td></tr>
+    <tr><td>.NET 11</td><td>STS(予定)</td><td>2026年11月(予定)</td><td>2028年5月(見込み)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note">
+<p><strong>使い分けの結論(2026年7月時点):</strong> 新規開発は<strong>.NET 10(LTS)一択</strong>です。.NET 8/9 は2026年11月10日にサポート終了となるため、既存プロジェクトは.NET 10への移行を計画してください。.NET Framework 4.8 は既存資産の保守のみに使い、新規では選択しません。</p>
+</div>
+
+<div class="compare">
+<p><strong>SQL Server運用との対比:</strong> LTS/STSの考え方はSQL Serverのサポートライフサイクル(メインストリームサポート5年+延長サポート5年)と同じ発想ですが、期間がはるかに短い点に注意が必要です。SQL Serverは10年戦えますが、.NET LTSは3年ごとにバージョンアップ対応が必要です。幸い、.NET 8→10のようなLTS間の移行は通常「.csprojのターゲットフレームワーク書き換え+再テスト」程度で済むよう互換性が維持されています。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="setup">
+<h2>3. 環境構築(Windows)</h2>
+
+<p>Windowsでは2つの開発スタイルがあります。フル機能IDEの<strong>Visual Studio</strong>と、軽量エディタ+コマンドラインの<strong>VS Code + .NET SDK</strong>です。両方の手順を示します。迷ったら、業務開発・学習にはVisual Studioを推奨します。</p>
+
+<h3 id="setup-vs">3.1 Visual Studio 2026</h3>
+
+<p><strong>Visual Studio 2026</strong>は現行のフル機能IDE(統合開発環境)です。エディション:</p>
+<ul>
+  <li><strong>Community</strong> — 無償。個人・学習・小規模組織(従業員250人未満かつ年商100万ドル未満等の条件)で利用可</li>
+  <li><strong>Professional / Enterprise</strong> — 有償。企業向け</li>
+</ul>
+
+<p>インストール手順:</p>
+<ol>
+  <li><a target="_blank" rel="noopener" href="https://visualstudio.microsoft.com/ja/">visualstudio.microsoft.com</a> からインストーラーをダウンロードして実行</li>
+  <li>「ワークロード」選択画面で最低限次を選ぶ:
+    <ul>
+      <li><strong>「.NET デスクトップ開発」</strong> — コンソール/WPF/WinForms(本ガイドの大半はこれでOK)</li>
+      <li><strong>「ASP.NET と Web 開発」</strong> — Web API / Blazor(17章(f)で使用)</li>
+      <li>(任意)「データの保存と処理」 — SQL Server Data Tools(SSDT)</li>
+    </ul>
+  </li>
+  <li>インストール完了後、「新しいプロジェクトの作成」→「コンソール アプリ」→ フレームワークに「.NET 10.0」を選択</li>
+  <li><kbd>F5</kbd>(デバッグ実行)または <kbd>Ctrl+F5</kbd>(デバッグなし実行)で実行</li>
+</ol>
+
+<div class="compare">
+<p><strong>SSMS経験者へ:</strong> Visual StudioはSSMS(SQL Server Management Studio)の「アプリ開発版」に相当します(実はSSMS自体がVisual Studioのシェルをベースに作られています)。SSMSの「クエリウィンドウで書いてF5で実行」に対し、VSは「コードを書いてF5でデバッグ実行」。オブジェクトエクスプローラーに相当するのが「ソリューションエクスプローラー」、実行プランの確認に相当するのが「デバッガー(ブレークポイント・ウォッチ)」です。ブレークポイント(行番号左をクリック)で処理を一時停止し、変数の中身を見ながら1行ずつ実行(F10/F11)できるのは、PRINT文デバッグしかできないT-SQLに比べた圧倒的な利点です。</p>
+</div>
+
+<h3 id="setup-vscode">3.2 VS Code + .NET SDK</h3>
+
+<p>軽量な構成です。<strong>.NET SDK(Software Development Kit)</strong>はコンパイラ・ランタイム・CLIツールを含む開発キットで、これさえあればメモ帳でも開発できます。</p>
+
+<ol>
+  <li><a target="_blank" rel="noopener" href="https://dotnet.microsoft.com/ja-jp/download">dotnet.microsoft.com/download</a> から <strong>.NET 10.0 SDK</strong>(x64)をダウンロード・インストール
+    <br>または winget で: <code>winget install Microsoft.DotNet.SDK.10</code></li>
+  <li>PowerShellで確認:
+<pre><code>PS&gt; dotnet --version
+10.0.xxx
+PS&gt; dotnet --list-sdks   # インストール済みSDK一覧</code></pre></li>
+  <li><a target="_blank" rel="noopener" href="https://code.visualstudio.com/">VS Code</a> をインストール(<code>winget install Microsoft.VisualStudioCode</code>)</li>
+  <li>VS Codeの拡張機能で「<strong>C# Dev Kit</strong>」(Microsoft製)をインストール — C#言語サービス、デバッガー、ソリューション管理、テストUIが入る</li>
+  <li>プロジェクト作成と実行:
+<pre><code>PS&gt; mkdir HelloApp; cd HelloApp
+PS&gt; dotnet new console
+PS&gt; code .          # VS Codeで開く
+PS&gt; dotnet run      # 実行
+Hello, World!</code></pre></li>
+</ol>
+
+<h3 id="setup-cli">3.3 dotnet CLI 主要コマンド</h3>
+
+<p><strong>dotnet CLI</strong>は.NET開発の共通コマンドラインツールです。Visual Studioの内部でも同じ仕組みが動いており、CI/CD(自動ビルド)でもこのコマンドを使うため、一通り覚えておく価値があります。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>コマンド</th><th>役割</th><th>例</th></tr></thead>
+  <tbody>
+    <tr><td><code>dotnet new</code></td><td>プロジェクト新規作成(テンプレートから)</td><td><code>dotnet new console -n MyApp</code><br><code>dotnet new webapi -n MyApi</code><br><code>dotnet new classlib -n MyLib</code><br><code>dotnet new xunit -n MyTests</code><br><code>dotnet new list</code>(テンプレート一覧)</td></tr>
+    <tr><td><code>dotnet build</code></td><td>コンパイル(ビルド)。成果物は <code>bin/Debug/net10.0/</code> へ</td><td><code>dotnet build</code><br><code>dotnet build -c Release</code></td></tr>
+    <tr><td><code>dotnet run</code></td><td>ビルド+実行(開発時用)</td><td><code>dotnet run</code><br><code>dotnet run -- arg1 arg2</code>(アプリへの引数は <code>--</code> の後)</td></tr>
+    <tr><td><code>dotnet test</code></td><td>テストプロジェクトの実行(19章)</td><td><code>dotnet test</code></td></tr>
+    <tr><td><code>dotnet publish</code></td><td>配布用の発行。実行環境に置くファイル一式を生成</td><td><code>dotnet publish -c Release -r win-x64 --self-contained</code></td></tr>
+    <tr><td><code>dotnet add package</code></td><td>NuGetパッケージ追加(15章)</td><td><code>dotnet add package Microsoft.Data.SqlClient</code></td></tr>
+    <tr><td><code>dotnet sln / add</code></td><td>ソリューション管理</td><td><code>dotnet new sln</code> → <code>dotnet sln add MyApp</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="setup-csproj">3.4 プロジェクトファイル(.csproj)の読み方</h3>
+
+<p><strong>.csproj</strong>はプロジェクトの設定を記述するXMLファイルです。ビルド対象のフレームワーク、参照パッケージ、コンパイルオプションがここに集約されます。現行.NETの「SDKスタイル」projファイルは非常に簡潔です。</p>
+
+<p class="code-caption">典型的な .csproj(コンソールアプリ)</p>
+<pre><code>&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
+
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;                &lt;!-- Exe=実行ファイル / Library=DLL --&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;  &lt;!-- 対象フレームワーク (TFM) --&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;                 &lt;!-- null許容参照型を有効化 (5.4節) --&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;     &lt;!-- 暗黙のglobal using (15.3節) --&gt;
+    &lt;LangVersion&gt;latest&lt;/LangVersion&gt;           &lt;!-- C#言語バージョン(通常は省略) --&gt;
+  &lt;/PropertyGroup&gt;
+
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.1" /&gt;
+  &lt;/ItemGroup&gt;
+
+&lt;/Project&gt;</code></pre>
+
+<ul>
+  <li><strong>Sdk属性</strong> — ビルドロジック一式を指すID。通常アプリは<code>Microsoft.NET.Sdk</code>、Webは<code>Microsoft.NET.Sdk.Web</code></li>
+  <li><strong>TargetFramework</strong> — <code>net10.0</code>(.NET 10)、<code>net8.0</code>、Windows専用機能を使うなら<code>net10.0-windows</code>。複数指定(<code>TargetFrameworks</code>)も可能</li>
+  <li><strong>PackageReference</strong> — NuGetパッケージ参照。<code>dotnet add package</code>で自動追記される</li>
+  <li>ソースファイル(.cs)の列挙は不要 — フォルダ内の.csが自動的にコンパイル対象になる</li>
+</ul>
+
+<div class="note">
+<p><strong>ソリューション(.sln / .slnx)とプロジェクト:</strong> 複数プロジェクト(アプリ本体+クラスライブラリ+テスト)をまとめる箱がソリューションです。Visual Studioは.slnファイルを開いて全体を管理します。データベースで言えば「インスタンスの中に複数のデータベース」があるように、「ソリューションの中に複数のプロジェクト」があります。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="syntax">
+<h2>4. 基本文法</h2>
+
+<h3 id="syntax-structure">4.1 プログラム構造(トップレベルステートメント / Main)</h3>
+
+<p>C#プログラムの入口(エントリーポイント)には2つの書き方があります。</p>
+
+<p class="code-caption">(1) トップレベルステートメント — C# 9以降の簡潔な形式。dotnet new console の既定</p>
+<pre><code>// Program.cs — ファイルに文を直接書ける(コンパイラが裏でMainを生成)
+Console.WriteLine("Hello, World!");
+
+int x = 10;
+Console.WriteLine($"x = {x}");
+
+// コマンドライン引数は暗黙の変数 args で受け取れる
+if (args.Length &gt; 0)
+{
+    Console.WriteLine($"最初の引数: {args[0]}");
+}</code></pre>
+
+<p class="code-caption">(2) 従来形式 — Mainメソッドを明示。既存コードの大半はこの形</p>
+<pre><code>using System;                          // 名前空間のインポート
+
+namespace MyApp                        // 名前空間
+{
+    internal class Program             // クラス
+    {
+        static void Main(string[] args)   // エントリーポイント
+        {
+            Console.WriteLine("Hello, World!");
+        }
+
+        // 非同期版・戻り値(終了コード)ありも可能:
+        // static async Task&lt;int&gt; Main(string[] args) { ...; return 0; }
+    }
+}</code></pre>
+
+<p>重要な規則:</p>
+<ul>
+  <li>文(statement)の末尾には<strong>セミコロン <code>;</code></strong> が必須</li>
+  <li>ブロックは波かっこ <code>{ }</code> で囲む(Pythonのようなインデント依存ではない)</li>
+  <li><strong>大文字・小文字を区別する</strong>(<code>Console</code>と<code>console</code>は別物)</li>
+  <li>トップレベルステートメントを使えるのはプロジェクト内の1ファイルだけ。学習用サンプルに便利で、本ガイドの例もこの形式を多用する</li>
+</ul>
+
+<div class="compare">
+<p><strong>T-SQLとの対比:</strong> T-SQLのスクリプトは「バッチ(GOで区切る)を上から順に実行」しますが、C#は「エントリーポイント(Main)から始まり、メソッド呼び出しをたどって実行」します。また、T-SQLは大文字小文字を区別しない(照合順序に依存)のに対し、<strong>C#は常に厳密に区別</strong>します。<code>SELECT</code>も<code>select</code>も通るT-SQLの感覚で書くと最初に戸惑うポイントです。</p>
+</div>
+
+<h3 id="syntax-namespace">4.2 名前空間</h3>
+
+<p><strong>名前空間(namespace)</strong>は型(クラスなど)を階層的に分類する仕組みで、名前の衝突を防ぎます。<code>System.Text.Json.JsonSerializer</code>のように「住所」のような完全修飾名を持ち、<code>using</code>ディレクティブで省略できます。</p>
+
+<p class="code-caption">名前空間の宣言(ファイルスコープ形式・C# 10以降推奨)とusing</p>
+<pre><code>// ファイル先頭で他の名前空間をインポート
+using System.Text;                     // これで StringBuilder と書ける
+using Env = System.Environment;        // エイリアス(別名)も付けられる
+
+namespace MyCompany.Sales.Reports;     // ファイルスコープ名前空間(波かっこ不要・推奨)
+
+public class InvoiceGenerator
+{
+    public string Build()
+    {
+        var sb = new StringBuilder();          // System.Text.StringBuilder
+        sb.AppendLine($"OS: {Env.OSVersion}"); // エイリアス経由
+        return sb.ToString();
+    }
+}</code></pre>
+
+<p>慣例として、名前空間は「会社名.製品名.機能」のように付け、フォルダ構造と一致させます。<code>ImplicitUsings</code>が有効なプロジェクトでは<code>System</code>や<code>System.Linq</code>など頻出名前空間のusingは自動で入ります(15.3節)。</p>
+
+<h3 id="syntax-comment">4.3 コメント</h3>
+
+<p class="code-caption">3種類のコメント</p>
+<pre><code>// 1行コメント
+
+/*
+   複数行コメント
+*/
+
+/// &lt;summary&gt;
+/// XMLドキュメントコメント。メソッドやクラスの直前に書くと
+/// IDEのIntelliSense(入力補完のヒント)に表示される。
+/// &lt;/summary&gt;
+/// &lt;param name="price"&gt;税抜価格&lt;/param&gt;
+/// &lt;returns&gt;税込価格&lt;/returns&gt;
+public decimal AddTax(decimal price) =&gt; price * 1.10m;</code></pre>
+
+<h3 id="syntax-identifier">4.4 識別子の規則</h3>
+
+<ul>
+  <li>使える文字:Unicode文字(日本語も可だが非推奨)、数字(先頭は不可)、アンダースコア</li>
+  <li>予約語(<code>class</code>、<code>int</code>など)は識別子に使えないが、<code>@</code>を付ければ使える(例:<code>@class</code>)— T-SQLの<code>[角かっこ]</code>に相当</li>
+  <li>命名慣習(詳細は18章):型・メソッド・プロパティは<strong>PascalCase</strong>、ローカル変数・引数は<strong>camelCase</strong>、privateフィールドは<code>_camelCase</code></li>
+</ul>
+
+<h3 id="syntax-literal">4.5 リテラル(数値・文字列・verbatim・補間・raw)</h3>
+
+<p class="code-caption">数値リテラル</p>
+<pre><code>int dec = 42;              // 10進数
+int hex = 0x2A;            // 16進数
+int bin = 0b0010_1010;     // 2進数(アンダースコアは桁区切り。どこにでも入れられる)
+long big = 10_000_000_000L;    // L: long
+double d1 = 3.14;              // 小数の既定は double
+float f1 = 3.14f;              // f: float
+decimal m1 = 1234.56m;         // m: decimal(金額はこれ!)
+double sci = 1.5e6;            // 指数表記 (1,500,000)</code></pre>
+
+<div class="warning">
+<p><strong>金額計算は必ず decimal:</strong> <code>double</code>/<code>float</code>は2進浮動小数点のため<code>0.1 + 0.2 != 0.3</code>のような誤差が出ます。<code>decimal</code>は10進で正確に表現でき、T-SQLの<code>decimal/money</code>と同じ感覚で金額・数量に使えます。リテラルには接尾辞<code>m</code>が必要です。</p>
+</div>
+
+<p class="code-caption">文字・文字列リテラル(4形態)</p>
+<pre><code>char c = 'A';                          // 文字(シングルクォート・1文字)
+string s1 = "Hello\r\nWorld";          // 通常文字列(\n 改行, \t タブ, \\, \" などのエスケープ)
+
+// (1) verbatim(逐語)文字列: @"..." — エスケープ無効。パス記述に最適
+string path = @"C:\Users\HideoA\Desktop\data.csv";   // \ をそのまま書ける
+string q    = @"He said ""Hi""";                     // " は "" で表す(T-SQLの '' と同じ発想)
+
+// (2) 補間文字列: $"..." — {} に式を埋め込める(C# 6)
+string name = "佐藤"; int age = 30;
+string msg = $"{name}さんは{age}歳です";
+string fmt = $"合計: {1234567.89m:N2} 円";           // {式:書式} → 合計: 1,234,567.89 円
+string pad = $"|{name,-10}|{age,5}|";                // {式,幅} で桁揃え
+
+// (3) $@"..." — 補間+逐語の併用
+string log = $@"C:\logs\{DateTime.Today:yyyyMMdd}.log";
+
+// (4) raw文字列リテラル: """...""" (C# 11) — 複数行・エスケープ不要。JSONやSQLの埋め込みに最適
+string json = """
+    {
+      "name": "佐藤",
+      "tags": ["a", "b"]
+    }
+    """;                    // 閉じ """ のインデントが基準になり、共通インデントは除去される</code></pre>
+
+<div class="compare">
+<p><strong>T-SQLとの対比 — 文字列の書き方:</strong> T-SQLの文字列は<code>'シングルクォート'</code>ですが、C#は<code>"ダブルクォート"</code>(シングルは<code>char</code>専用)です。T-SQLで<code>''</code>と重ねてエスケープするのと同様、verbatim文字列では<code>""</code>と重ねます。また、動的SQLを<code>+</code>で組み立てるT-SQLの苦労は、C#では補間文字列やraw文字列で大幅に楽になります(ただしSQL文への文字列補間はSQLインジェクションの温床 — 17章(c)のパラメータ化を必ず使うこと)。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="types">
+<h2>5. 型システム</h2>
+
+<p>C#は<strong>静的型付け(static typing)</strong>言語です。すべての変数・式はコンパイル時に型が決まり、型に合わない代入や演算はコンパイルエラーになります。この「実行前にエラーが分かる」性質こそ、C#の生産性と堅牢性の源泉です。</p>
+
+<h3 id="types-value-ref">5.1 値型と参照型</h3>
+
+<p>C#の型は大きく2つに分かれます。この区別はC#理解の最重要ポイントです。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th></th><th>値型(value type)</th><th>参照型(reference type)</th></tr></thead>
+  <tbody>
+    <tr><td>代表例</td><td>int, double, decimal, bool, char, struct, enum, DateTime, Guid</td><td>string, 配列, class, record, interface, delegate, object</td></tr>
+    <tr><td>変数が持つもの</td><td>値そのもの</td><td>オブジェクトへの参照(場所の情報)</td></tr>
+    <tr><td>格納場所(典型)</td><td>スタック、または包含オブジェクト内</td><td>ヒープ(GC管理領域)</td></tr>
+    <tr><td>代入の意味</td><td>値の<strong>コピー</strong></td><td>参照のコピー(<strong>同じ実体を共有</strong>)</td></tr>
+    <tr><td>null</td><td>不可(<code>int?</code>なら可)</td><td>可(null許容注釈の対象)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="code-caption">代入の挙動の違い — ここを体で覚える</p>
+<pre><code>// 値型: コピーされる
+int a = 10;
+int b = a;      // 値10のコピー
+b = 20;
+Console.WriteLine(a);   // 10 (aは影響を受けない)
+
+// 参照型: 同じ実体を指す
+var list1 = new List&lt;int&gt; { 1, 2, 3 };
+var list2 = list1;      // 参照のコピー(実体は1つ)
+list2.Add(4);
+Console.WriteLine(list1.Count);   // 4 (list1にも見える!)
+
+// string は参照型だが「不変(immutable)」なので値型のように安全に扱える
+string s1 = "abc";
+string s2 = s1;
+s2 += "d";              // 新しい文字列が作られる(s1は不変)
+Console.WriteLine(s1);  // abc</code></pre>
+
+<h3 id="types-builtin">5.2 組み込み型一覧(T-SQL型との対応表)</h3>
+
+<p>C#の組み込み型キーワード(<code>int</code>等)は、.NETの型(<code>System.Int32</code>等)の別名です。SQL Serverのデータ型との対応を含めた一覧を示します。<strong>この対応表は17章(c)のADO.NETプログラミングで直接役立ちます。</strong></p>
+
+<div class="compare">
+<p><strong>C#組み込み型 ⇔ .NET型 ⇔ T-SQL型 対応表</strong></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>C#</th><th>.NET型</th><th>サイズ/範囲</th><th>対応するT-SQL型</th><th>備考</th></tr></thead>
+  <tbody>
+    <tr><td><code>bool</code></td><td>System.Boolean</td><td>true / false</td><td><code>bit</code></td><td>T-SQLの1/0と違い、C#では数値と互換なし(<code>if(1)</code>は不可)</td></tr>
+    <tr><td><code>byte</code></td><td>System.Byte</td><td>0〜255</td><td><code>tinyint</code></td><td>符号なし8bit</td></tr>
+    <tr><td><code>short</code></td><td>System.Int16</td><td>±約3.2万</td><td><code>smallint</code></td><td></td></tr>
+    <tr><td><code>int</code></td><td>System.Int32</td><td>±約21億</td><td><code>int</code></td><td>整数の既定。最頻出</td></tr>
+    <tr><td><code>long</code></td><td>System.Int64</td><td>±約922京</td><td><code>bigint</code></td><td></td></tr>
+    <tr><td><code>float</code></td><td>System.Single</td><td>約7桁精度</td><td><code>real</code></td><td>2進浮動小数点</td></tr>
+    <tr><td><code>double</code></td><td>System.Double</td><td>約15〜16桁精度</td><td><code>float</code></td><td><strong>名前の対応が交差している</strong>ので注意!</td></tr>
+    <tr><td><code>decimal</code></td><td>System.Decimal</td><td>28〜29有効桁・10進</td><td><code>decimal / numeric / money</code></td><td>金額はこれ。T-SQLと同じ10進表現</td></tr>
+    <tr><td><code>char</code></td><td>System.Char</td><td>UTF-16の1単位</td><td><code>nchar(1)</code></td><td></td></tr>
+    <tr><td><code>string</code></td><td>System.String</td><td>UTF-16文字列</td><td><code>nvarchar / nchar</code></td><td>C#の文字列は常にUnicode。<code>varchar</code>との変換はドライバが行う</td></tr>
+    <tr><td>—</td><td>System.DateTime</td><td>0001〜9999年・100ns刻み</td><td><code>datetime2 / datetime / smalldatetime</code></td><td>DB側は<code>datetime2</code>推奨</td></tr>
+    <tr><td>—</td><td>System.DateTimeOffset</td><td>+タイムゾーンオフセット</td><td><code>datetimeoffset</code></td><td></td></tr>
+    <tr><td>—</td><td>System.DateOnly</td><td>日付のみ(.NET 6+)</td><td><code>date</code></td><td>SqlClient 5.1+ / EF Core 8+ で直接マップ可</td></tr>
+    <tr><td>—</td><td>System.TimeOnly / TimeSpan</td><td>時刻 / 時間間隔</td><td><code>time</code></td><td></td></tr>
+    <tr><td>—</td><td>System.Guid</td><td>128bit一意識別子</td><td><code>uniqueidentifier</code></td><td><code>Guid.NewGuid()</code>で生成(NEWID()相当)</td></tr>
+    <tr><td><code>byte[]</code></td><td>—</td><td>バイト配列</td><td><code>varbinary / binary</code></td><td></td></tr>
+    <tr><td><code>object</code></td><td>System.Object</td><td>全型の基底</td><td><code>sql_variant</code>(概念的に)</td><td></td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>NULLの扱い:</strong> T-SQLでNULL許容の列(<code>int NULL</code>)に対応するC#の型は<code>int?</code>(null許容値型、5.4節)です。ADO.NETではDBのNULLは<code>DBNull.Value</code>という特殊な値で表され、C#の<code>null</code>とは別物である点に注意してください(17章(c)で詳説)。</p>
+</div>
+
+<h3 id="types-var">5.3 var による型推論</h3>
+
+<p><code>var</code>は「型をコンパイラに推論させる」キーワードです。<strong>動的型付けではありません</strong> — 型は初期化式から一意に決まり、以後変更できません。</p>
+
+<pre><code>var count = 10;                        // int と推論
+var name = "佐藤";                     // string と推論
+var prices = new List&lt;decimal&gt;();     // List&lt;decimal&gt; と推論
+var today = DateTime.Today;            // DateTime と推論
+
+count = "abc";     // コンパイルエラー! count は int 型で確定している
+
+// var が必須の場面: 匿名型(11.4節のLINQで登場)
+var item = new { Id = 1, Name = "商品A" };</code></pre>
+
+<p>使い分けの指針:右辺から型が明らかな場合(<code>new</code>式、キャスト、リテラル)は<code>var</code>でよい。右辺から型が読み取れない場合は明示型を書く、がMicrosoft公式規約の推奨です。</p>
+
+<h3 id="types-nullable">5.4 nullable — int? と null許容参照型</h3>
+
+<p><strong>null</strong>は「値が存在しない」ことを表す特別な値です。C#のnull対応には2つの独立した仕組みがあり、混同しやすいので明確に区別してください。</p>
+
+<h4>(1) null許容値型 — int?(C# 2.0からある実行時の仕組み)</h4>
+<pre><code>int? stock = null;             // int? は Nullable&lt;int&gt; の略記。値型にnullを許す
+stock = 100;
+
+if (stock.HasValue)                     // nullチェック
+    Console.WriteLine(stock.Value);     // 値の取り出し
+
+int s1 = stock ?? 0;                    // nullなら0(null合体演算子、6.2節)
+int s2 = stock.GetValueOrDefault();     // 同等
+
+// DBのNULL許容列 int NULL ⇔ C# の int? が自然な対応</code></pre>
+
+<h4>(2) null許容参照型 — string?(C# 8.0からのコンパイル時の静的解析)</h4>
+<p><code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code>(新規プロジェクトでは既定で有効)の下では、参照型は<strong>既定でnull非許容</strong>として扱われ、nullになり得る変数には<code>?</code>を明示します。違反はコンパイラ警告になります。</p>
+
+<pre><code>string name = null;        // 警告 CS8600: null非許容にnullを代入
+string? middleName = null; // OK: 「nullがあり得る」と宣言
+
+Console.WriteLine(middleName.Length);   // 警告: nullかもしれないのに参照している
+
+if (middleName != null)
+    Console.WriteLine(middleName.Length);   // OK: フロー解析がnullでないと理解する
+
+Console.WriteLine(middleName?.Length);      // OK: null条件演算子(6.2節)
+Console.WriteLine(middleName!.Length);      // ! (null免除演算子): 「nullでない」と開発者が保証する宣言。乱用禁止</code></pre>
+
+<div class="compare">
+<p><strong>T-SQLとの対比 — NULLの哲学の違い:</strong> T-SQLではNULLは3値論理(TRUE/FALSE/UNKNOWN)を持ち、<code>WHERE Col = NULL</code>が常にヒットしない、という独特の扱いでした。C#のnullは単純な2値論理で、<code>x == null</code>は普通にtrue/falseを返します。一方でC#には「null参照へのメンバーアクセスは実行時エラー(<code>NullReferenceException</code>)」という危険があり、null許容参照型はこれをコンパイル時に検出するための仕組みです。「NOT NULL制約をプログラム変数にも付けられるようになった」と考えると腑に落ちるはずです。</p>
+</div>
+
+<h3 id="types-object-dynamic">5.5 object と dynamic</h3>
+
+<pre><code>// object: 全型の基底。どんな値も入るが、使うにはキャストが必要(コンパイル時チェックあり)
+object o = 123;
+int n = (int)o;            // 明示キャストが必要
+// o.ToUpper();            // コンパイルエラー: object に ToUpper はない
+
+// dynamic: コンパイル時の型チェックを放棄し、実行時に解決
+dynamic d = "hello";
+Console.WriteLine(d.ToUpper());   // OK(実行時に解決)
+d = 123;
+// Console.WriteLine(d.ToUpper()); // コンパイルは通るが実行時例外!</code></pre>
+
+<div class="warning">
+<p><code>dynamic</code>はCOM相互運用(古いExcel操作など)や動的言語連携のための特殊機能です。通常のコードで使うと静的型付けの利点(コンパイル時チェック・補完・リファクタリング安全性)をすべて失うため、<strong>原則使いません</strong>。</p>
+</div>
+
+<h3 id="types-cast">5.6 変換とキャスト</h3>
+
+<pre><code>// (1) 暗黙変換: データ損失がない「拡大」方向は自動
+int i = 100;
+long l = i;            // int → long OK
+double d = i;          // int → double OK
+
+// (2) 明示キャスト: 損失があり得る「縮小」方向は (型) を要求
+double pi = 3.99;
+int truncated = (int)pi;       // 3 (切り捨て! 四捨五入ではない)
+long big2 = 3_000_000_000;
+int overflow = (int)big2;      // 桁あふれ(既定では例外にならず黙って壊れる)
+
+checked                        // checkedブロック内ではオーバーフローが例外になる
+{
+    // int bad = (int)big2;    // OverflowException
+}
+
+// (3) 文字列⇔数値の変換: キャストでは不可。専用メソッドを使う
+int parsed = int.Parse("123");             // 失敗すると FormatException
+bool ok = int.TryParse("abc", out int r);  // 失敗しても false が返る(推奨)
+string s = 123.ToString("N0");             // 数値→文字列(書式指定可)
+
+// (4) Convertクラス: null(DBNull含む)も扱える汎用変換
+int c2 = Convert.ToInt32("456");</code></pre>
+
+<div class="compare">
+<p><strong>T-SQLとの対比:</strong> T-SQLの<code>CAST(x AS int)</code>/<code>CONVERT(int, x)</code>/<code>TRY_CAST</code>に対応するのが、C#の<code>(int)x</code>/<code>Convert.ToInt32(x)</code>/<code>int.TryParse</code>です。特に<code>TRY_CAST</code>(失敗時NULL)と<code>TryParse</code>(失敗時false)は発想が同じで、「ユーザー入力のような信頼できない文字列はTry系で変換する」というベストプラクティスも共通です。</p>
+</div>
+
+<h3 id="types-boxing">5.7 ボックス化(boxing)</h3>
+
+<p><strong>ボックス化</strong>は、値型を<code>object</code>(または実装インターフェイス型)に変換する際、ヒープ上に「箱」を確保して値をコピーする処理です。逆方向(unboxing)はキャストで行います。</p>
+
+<pre><code>int n2 = 42;
+object boxed = n2;         // ボックス化: ヒープ割り当てが発生
+int back = (int)boxed;     // アンボックス化: 型が一致しないと InvalidCastException
+
+// 現代のC#ではジェネリクスのおかげでボックス化はほぼ回避できる
+var list = new List&lt;int&gt;();   // int のままで格納(ボックス化なし)
+// 旧世代の ArrayList はすべて object 格納だった(ボックス化多発)→ 使わない</code></pre>
+
+<p>ボックス化はGC負荷を生むため、ホットパス(高頻度実行部)では避けます。非ジェネリックコレクションの使用や、値型を<code>object</code>引数へ渡す処理が典型的な発生源です。</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="operators">
+<h2>6. 演算子</h2>
+
+<h3 id="op-arith">6.1 算術・比較・論理・ビット演算子</h3>
+
+<p class="code-caption">算術演算子</p>
+<pre><code>int a = 7, b = 3;
+Console.WriteLine(a + b);    // 10
+Console.WriteLine(a - b);    // 4
+Console.WriteLine(a * b);    // 21
+Console.WriteLine(a / b);    // 2   ← 整数同士の除算は整数(切り捨て)!
+Console.WriteLine(a % b);    // 1   (剰余)
+Console.WriteLine(7.0 / 3);  // 2.3333... (片方がdoubleなら実数除算)
+
+int i = 0;
+i++;        // インクリメント (i = i + 1)
+i--;        // デクリメント
+i += 5;     // 複合代入 (+=, -=, *=, /=, %= など)</code></pre>
+
+<div class="warning">
+<p><strong>整数除算の罠:</strong> <code>5 / 2</code>は<code>2</code>です(T-SQLの<code>SELECT 5/2</code>が2になるのと同じ仕様)。実数で計算したい場合は<code>5 / 2.0</code>や<code>(double)x / y</code>と書きます。</p>
+</div>
+
+<p class="code-caption">比較・論理演算子</p>
+<pre><code>int x = 10;
+bool r1 = x == 10;     // 等しい(代入 = と区別! T-SQLの = 比較とは別物)
+bool r2 = x != 5;      // 等しくない(T-SQLの &lt;&gt; に相当。C#に &lt;&gt; はない)
+bool r3 = x &gt; 5 &amp;&amp; x &lt; 20;    // AND(短絡評価: 左がfalseなら右は評価しない)
+bool r4 = x &lt; 0 || x &gt; 100;   // OR (短絡評価)
+bool r5 = !r3;                // NOT
+
+// 三項(条件)演算子: 条件 ? 真の値 : 偽の値 — T-SQLのIIF()相当
+string label = x &gt;= 60 ? "合格" : "不合格";</code></pre>
+
+<p class="code-caption">ビット演算子</p>
+<pre><code>int f = 0b1010;
+Console.WriteLine(f &amp; 0b0110);   // AND → 0b0010
+Console.WriteLine(f | 0b0110);   // OR  → 0b1110
+Console.WriteLine(f ^ 0b0110);   // XOR → 0b1100
+Console.WriteLine(~f);           // NOT(ビット反転)
+Console.WriteLine(f &lt;&lt; 1);       // 左シフト → 0b10100
+Console.WriteLine(f &gt;&gt; 1);       // 右シフト → 0b101
+Console.WriteLine(f &gt;&gt;&gt; 1);      // 符号なし右シフト(C# 11)</code></pre>
+
+<h3 id="op-null">6.2 null合体(??)と null条件(?.)</h3>
+
+<p>null関連演算子はC#の日常コードで極めて頻出です。</p>
+
+<pre><code>string? input = null;
+
+// ?? (null合体): 左がnullなら右を返す — T-SQLの ISNULL()/COALESCE() 相当
+string display = input ?? "(未入力)";
+
+// ??= (null合体代入): nullの場合だけ代入
+input ??= "既定値";
+
+// ?. (null条件): 左がnullならメソッド/プロパティを呼ばずにnullを返す
+int? len = input?.Length;              // input が null なら len は null
+customer?.Orders?.Clear();             // 連鎖もできる。途中が null なら何もしない
+
+// ?[ ] (null条件インデクサ)
+var first = items?[0];
+
+// C# 14: null条件付き「代入」も可能に
+customer?.Address = newAddress;        // customer が null でなければ代入</code></pre>
+
+<div class="compare">
+<p><strong>T-SQLとの対比:</strong> <code>??</code>は<code>ISNULL(col, 既定値)</code>/<code>COALESCE</code>とまったく同じ発想です。<code>?.</code>に相当するものはT-SQLにありませんが、「NULLなら結果もNULL(伝播)」というNULL演算の性質(<code>NULL + 1 = NULL</code>)に似ています。C#では<code>?.</code>を使わずnullのメンバーへアクセスすると即例外(NullReferenceException)になる、という点が大きな違いです。</p>
+</div>
+
+<h3 id="op-range">6.3 範囲(..)とインデックス(^)</h3>
+
+<pre><code>int[] nums = { 10, 20, 30, 40, 50 };
+
+Console.WriteLine(nums[^1]);        // 50 (^1 = 末尾から1番目)
+Console.WriteLine(nums[^2]);        // 40
+
+int[] slice1 = nums[1..3];          // { 20, 30 }   (開始は含む、終了は含まない)
+int[] slice2 = nums[..2];           // { 10, 20 }   (先頭から)
+int[] slice3 = nums[2..];           // { 30, 40, 50 } (末尾まで)
+int[] slice4 = nums[^2..];          // { 40, 50 }   (末尾2つ)
+
+string s = "Hello, World";
+Console.WriteLine(s[7..]);          // World</code></pre>
+
+<h3 id="op-is">6.4 is / as とパターンマッチ</h3>
+
+<pre><code>object obj = "hello";
+
+// is: 型判定(パターンマッチの入口)
+if (obj is string str)             // 型判定+変数への取り出しを同時に(型パターン)
+    Console.WriteLine(str.ToUpper());
+
+if (obj is not null) { }           // nullでないことの判定(推奨イディオム)
+
+// as: 変換できればその型、できなければ null(例外を出さないキャスト)
+string? maybe = obj as string;
+
+// is とパターンの組み合わせ(詳細は7.2節・14.3節)
+int score = 85;
+if (score is &gt;= 60 and &lt; 80) Console.WriteLine("良");</code></pre>
+
+<h3 id="op-precedence">6.5 優先順位表</h3>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>優先順位</th><th>分類</th><th>演算子</th></tr></thead>
+  <tbody>
+    <tr><td>1(最高)</td><td>一次式</td><td><code>x.y</code> <code>x?.y</code> <code>x[i]</code> <code>x++</code> <code>x--</code> <code>f(x)</code> <code>new</code> <code>typeof</code> <code>nameof</code></td></tr>
+    <tr><td>2</td><td>単項</td><td><code>+x</code> <code>-x</code> <code>!x</code> <code>~x</code> <code>++x</code> <code>--x</code> <code>(T)x</code> <code>await</code></td></tr>
+    <tr><td>3</td><td>範囲</td><td><code>..</code></td></tr>
+    <tr><td>4</td><td>乗除</td><td><code>*</code> <code>/</code> <code>%</code></td></tr>
+    <tr><td>5</td><td>加減</td><td><code>+</code> <code>-</code></td></tr>
+    <tr><td>6</td><td>シフト</td><td><code>&lt;&lt;</code> <code>&gt;&gt;</code> <code>&gt;&gt;&gt;</code></td></tr>
+    <tr><td>7</td><td>関係・型判定</td><td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code> <code>is</code> <code>as</code></td></tr>
+    <tr><td>8</td><td>等価</td><td><code>==</code> <code>!=</code></td></tr>
+    <tr><td>9〜11</td><td>ビット論理</td><td><code>&amp;</code> → <code>^</code> → <code>|</code></td></tr>
+    <tr><td>12〜13</td><td>条件論理</td><td><code>&amp;&amp;</code> → <code>||</code></td></tr>
+    <tr><td>14</td><td>null合体</td><td><code>??</code></td></tr>
+    <tr><td>15</td><td>条件</td><td><code>?:</code></td></tr>
+    <tr><td>16(最低)</td><td>代入・ラムダ</td><td><code>=</code> <code>+=</code> <code>??=</code> ほか、<code>=&gt;</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>迷ったらかっこ<code>( )</code>で明示するのが可読性の面でも正解です。</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="control">
+<h2>7. 制御構文</h2>
+
+<h3 id="ctrl-if">7.1 if / else</h3>
+
+<pre><code>int stock = 5;
+
+if (stock == 0)
+{
+    Console.WriteLine("在庫切れ");
+}
+else if (stock &lt; 10)
+{
+    Console.WriteLine("残りわずか");
+}
+else
+{
+    Console.WriteLine("在庫あり");
+}
+
+// 条件は必ず bool 型。C言語のような「0以外は真」は存在しない
+// if (stock) { }   // コンパイルエラー</code></pre>
+
+<h3 id="ctrl-switch">7.2 switch文とswitch式(パターンマッチング詳説)</h3>
+
+<h4>switch文(従来形式)</h4>
+<pre><code>string grade = "B";
+switch (grade)
+{
+    case "A":
+        Console.WriteLine("優");
+        break;                    // break必須(下のcaseへの暗黙の落下は禁止)
+    case "B":
+    case "C":                     // 複数caseの束ね書きは可
+        Console.WriteLine("良〜可");
+        break;
+    default:
+        Console.WriteLine("不可");
+        break;
+}</code></pre>
+
+<h4>switch式(C# 8以降・現代の主流)</h4>
+<p><strong>switch式</strong>は値を返す式形式のswitchで、パターンマッチングと組み合わせて強力に使えます。</p>
+
+<pre><code>// 基本形: 「入力 switch { パターン =&gt; 結果, ... }」
+decimal fee = memberRank switch
+{
+    "Gold"   =&gt; 0m,
+    "Silver" =&gt; 300m,
+    "Bronze" =&gt; 500m,
+    _        =&gt; 800m          // _ (破棄パターン) = default
+};
+
+// 関係パターン + 論理パターン(and/or/not)
+string category = score switch
+{
+    &gt;= 90            =&gt; "S",
+    &gt;= 80 and &lt; 90   =&gt; "A",
+    &gt;= 60            =&gt; "B",
+    &lt; 0 or &gt; 100     =&gt; throw new ArgumentOutOfRangeException(nameof(score)),
+    _                =&gt; "C"
+};
+
+// 型パターン: 型によって分岐し、変数に取り出す
+string Describe(object item) =&gt; item switch
+{
+    int n when n &lt; 0  =&gt; $"負の整数 {n}",     // when句で追加条件
+    int n             =&gt; $"整数 {n}",
+    string s          =&gt; $"文字列 \"{s}\"",
+    DateTime d        =&gt; $"日付 {d:yyyy/MM/dd}",
+    null              =&gt; "null",
+    _                 =&gt; "その他"
+};
+
+// プロパティパターン: オブジェクトの中身で分岐
+string ShippingCost(Order o) =&gt; o switch
+{
+    { Total: &gt;= 10000 }              =&gt; "送料無料",
+    { Region: "沖縄" or "北海道" }    =&gt; "送料1200円",
+    { Items.Count: 0 }               =&gt; "空の注文",
+    _                                =&gt; "送料600円"
+};
+
+// タプルパターン: 複数値の組み合わせで分岐
+string Janken(string p1, string p2) =&gt; (p1, p2) switch
+{
+    ("グー", "チョキ") or ("チョキ", "パー") or ("パー", "グー") =&gt; "P1の勝ち",
+    var (a2, b2) when a2 == b2 =&gt; "あいこ",
+    _ =&gt; "P2の勝ち"
+};</code></pre>
+
+<div class="compare">
+<p><strong>T-SQLとの対比 — CASE式:</strong> switch式はT-SQLの<code>CASE WHEN ... THEN ... ELSE ... END</code>とほぼ同じ役割です。<code>CASE</code>が式(値を返す)であるように、switch式も値を返します。<code>_</code>が<code>ELSE</code>に相当します。ただしC#のswitch式には「網羅性チェック」があり、あり得る入力をカバーしていないとコンパイラが警告する点でより安全です。単純比較のCASEを超えた型判定・プロパティ分解ができる点は、C#ならではの拡張です。</p>
+</div>
+
+<h3 id="ctrl-loop">7.3 for / foreach / while / do</h3>
+
+<pre><code>// for: 回数が決まっている反復
+for (int i = 0; i &lt; 5; i++)
+{
+    Console.WriteLine($"i = {i}");     // 0,1,2,3,4
+}
+
+// foreach: コレクションの全要素を順に処理(C#で最頻出のループ)
+var names = new List&lt;string&gt; { "佐藤", "鈴木", "高橋" };
+foreach (var name in names)
+{
+    Console.WriteLine(name);
+    // names.Add("追加");  // 反復中のコレクション変更は実行時例外
+}
+
+// インデックスも欲しい場合のイディオム
+foreach (var (name, index) in names.Select((n, i) =&gt; (n, i)))
+    Console.WriteLine($"{index}: {name}");
+
+// while: 条件が真の間繰り返す(事前判定)
+int retry = 0;
+while (retry &lt; 3)
+{
+    retry++;
+}
+
+// do-while: 最低1回は実行(事後判定)
+string? line;
+do
+{
+    Console.Write("コマンド入力 (exitで終了): ");
+    line = Console.ReadLine();
+} while (line != "exit");</code></pre>
+
+<div class="compare">
+<p><strong>T-SQL経験者への重要な注意 — ループ観の転換:</strong> T-SQLでは「カーソル+WHILEで1行ずつ処理」はアンチパターンで、集合操作(セットベース)が正義でした。C#のアプリ側では逆に、foreachで1件ずつ処理するのはまったく正常なコードです。ただし「<strong>DBから1件ずつSELECTを発行するループ</strong>」はC#でも最悪のアンチパターン(N+1問題)で、これはT-SQLの感覚どおり「必要なデータは1回のクエリでまとめて取る」が正解です。ループ自体は罪ではなく、ループ内のDB往復が罪、と覚えてください。</p>
+</div>
+
+<h3 id="ctrl-jump">7.4 break / continue / goto</h3>
+
+<pre><code>foreach (var n in Enumerable.Range(1, 100))
+{
+    if (n % 2 == 0) continue;     // 以降をスキップして次の反復へ
+    if (n &gt; 10) break;            // ループ自体を脱出
+    Console.WriteLine(n);         // 1,3,5,7,9
+}
+
+// goto: ラベルへジャンプ。多重ループ脱出など極めて限定的な場面以外では使わない
+for (int i = 0; i &lt; 10; i++)
+{
+    for (int j = 0; j &lt; 10; j++)
+    {
+        if (i * j &gt; 50) goto Done;
+    }
+}
+Done:
+Console.WriteLine("完了");</code></pre>
+
+<div class="note">
+<p>多重ループの脱出は、gotoよりも「ループ部分をメソッドに切り出して<code>return</code>で抜ける」設計のほうが読みやすくなります(8章のローカル関数が便利です)。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="methods">
+<h2>8. メソッドと関数</h2>
+
+<p><strong>メソッド(method)</strong>は、名前を付けた処理のかたまりです。C#ではすべてのメソッドが何らかの型(クラス等)に属します。</p>
+
+<p class="code-caption">メソッドの基本形</p>
+<pre><code>// [アクセス修飾子] [static等] 戻り値の型 メソッド名(引数リスト)
+public static decimal CalcTax(decimal price, decimal rate)
+{
+    return price * rate;      // return で値を返す
+}
+
+// 戻り値がない場合は void
+public static void PrintReceipt(string item)
+{
+    Console.WriteLine($"領収書: {item}");
+}
+
+// 式形式(expression-bodied)メンバー: 1行なら =&gt; で簡潔に
+public static decimal CalcTax2(decimal price, decimal rate) =&gt; price * rate;</code></pre>
+
+<h3 id="meth-params">8.1 引数の渡し方(ref / out / in / params / 省略可能 / 名前付き)</h3>
+
+<pre><code>// (1) 通常(値渡し): 値型はコピー、参照型は参照のコピーが渡る
+void Increment(int x) { x++; }            // 呼び出し元には影響しない
+
+// (2) ref: 参照渡し。呼び出し元の変数そのものを操作
+void IncrementRef(ref int x) { x++; }
+int n = 10;
+IncrementRef(ref n);                      // 呼び出し側にも ref が必要
+Console.WriteLine(n);                     // 11
+
+// (3) out: 出力専用。メソッド内で必ず代入する義務がある
+bool TryDivide(int a, int b, out int result)
+{
+    if (b == 0) { result = 0; return false; }
+    result = a / b;
+    return true;
+}
+if (TryDivide(10, 3, out int q))          // 宣言と同時に受け取れる(out var も可)
+    Console.WriteLine(q);                 // 3
+
+// (4) in: 読み取り専用の参照渡し。大きな struct のコピー回避用
+void Print(in DateTime dt) { /* dt への代入は不可 */ }
+
+// (5) params: 可変長引数(C# 13からは配列以外のコレクション型も可)
+int Sum(params int[] values) =&gt; values.Sum();
+Sum(1, 2, 3);           // 好きな個数で呼べる
+Sum();                  // 0個でもOK
+
+// (6) 省略可能引数(既定値)と名前付き引数
+void Connect(string server, int port = 1433, int timeoutSec = 30) { }
+Connect("db01");                            // port=1433, timeout=30
+Connect("db01", timeoutSec: 60);            // 名前付きで一部だけ指定(順序も自由)</code></pre>
+
+<div class="compare">
+<p><strong>T-SQLとの対比 — ストアドプロシージャの引数:</strong> C#の<code>out</code>引数はストアドプロシージャの<code>OUTPUT</code>パラメータ、省略可能引数は<code>@param int = 30</code>のような既定値付きパラメータ、名前付き引数は<code>EXEC sp @timeoutSec = 60</code>という名前指定実行に、それぞれ綺麗に対応します。ストアドの戻り値(RETURN)+OUTPUT+結果セットという多チャネル返却に比べると、C#は「戻り値1つ+out引数」ですが、実際にはタプル(14.2節)で複数値を返すのが現代的です。</p>
+</div>
+
+<h3 id="meth-overload">8.2 オーバーロード</h3>
+
+<p><strong>オーバーロード(overload)</strong>は、同じ名前で引数の型・個数が異なるメソッドを複数定義することです。コンパイラが呼び出し時の引数から最適なものを選びます。</p>
+
+<pre><code>void Log(string message) =&gt; Console.WriteLine(message);
+void Log(string message, Exception ex) =&gt; Console.WriteLine($"{message}: {ex.Message}");
+void Log(int errorCode) =&gt; Console.WriteLine($"エラーコード {errorCode}");
+
+// 戻り値の型「だけ」が違うオーバーロードは定義できない</code></pre>
+
+<h3 id="meth-local">8.3 ローカル関数</h3>
+
+<p>メソッドの中に定義する関数です。そのメソッド内でしか使わない補助処理を閉じ込められます。</p>
+
+<pre><code>decimal CalcInvoiceTotal(IEnumerable&lt;OrderLine&gt; lines)
+{
+    return lines.Sum(l =&gt; LineTotal(l));
+
+    // ローカル関数(外側の変数も参照できる)
+    static decimal LineTotal(OrderLine l) =&gt; l.UnitPrice * l.Qty * 1.10m;
+}</code></pre>
+
+<h3 id="meth-lambda">8.4 ラムダ式</h3>
+
+<p><strong>ラムダ式(lambda expression)</strong>は名前のない小さな関数を式として書く構文で、LINQ(11章)の基盤です。<code>=&gt;</code>(ラムダ演算子)の左に引数、右に本体を書きます。</p>
+
+<pre><code>// 基本形
+Func&lt;int, int&gt; square = x =&gt; x * x;              // 引数1つ: かっこ省略可
+Func&lt;int, int, int&gt; add = (a, b) =&gt; a + b;       // 引数2つ
+Action&lt;string&gt; greet = name =&gt; Console.WriteLine($"Hello, {name}");
+Func&lt;int&gt; roll = () =&gt; Random.Shared.Next(1, 7); // 引数なし
+
+// 複数文の本体はブロックで
+Func&lt;int, string&gt; fizzbuzz = n =&gt;
+{
+    if (n % 15 == 0) return "FizzBuzz";
+    if (n % 3 == 0) return "Fizz";
+    if (n % 5 == 0) return "Buzz";
+    return n.ToString();
+};
+
+// クロージャ: ラムダは外側の変数を「捕捉」できる
+int factor = 3;
+Func&lt;int, int&gt; triple = x =&gt; x * factor;   // factor を捕捉
+Console.WriteLine(triple(10));              // 30
+
+// LINQでの典型的な使われ方
+var evens = Enumerable.Range(1, 10).Where(n =&gt; n % 2 == 0).ToList();</code></pre>
+
+<h3 id="meth-delegate">8.5 デリゲートと Func / Action</h3>
+
+<p><strong>デリゲート(delegate)</strong>は「メソッドへの参照」を表す型です。メソッドを変数に入れ、引数として渡し、後から呼び出せます(=関数が第一級市民)。</p>
+
+<pre><code>// カスタムデリゲート型の宣言
+delegate decimal PriceRule(decimal basePrice);
+
+decimal TenPercentOff(decimal p) =&gt; p * 0.9m;
+
+PriceRule rule = TenPercentOff;        // メソッドを代入
+Console.WriteLine(rule(1000m));        // 900 — 変数経由で呼び出し
+
+// 実務では汎用デリゲート型 Func / Action を使うのが普通
+// Func&lt;引数..., 戻り値&gt;  : 値を返す
+// Action&lt;引数...&gt;        : 値を返さない(void)
+// Predicate&lt;T&gt;           : Func&lt;T, bool&gt; と同義(古いAPIで登場)
+Func&lt;decimal, decimal&gt; rule2 = TenPercentOff;
+Action&lt;string&gt; logger = Console.WriteLine;
+
+// マルチキャスト: += で複数メソッドを束ねられる(イベントの基盤)
+Action pipeline = () =&gt; Console.WriteLine("手順1");
+pipeline += () =&gt; Console.WriteLine("手順2");
+pipeline();                            // 両方実行される
+
+// メソッドを引数に取る高階メソッドの例
+decimal ApplyRule(decimal price, Func&lt;decimal, decimal&gt; r) =&gt; r(price);
+ApplyRule(1000m, p =&gt; p - 100m);</code></pre>
+
+<h3 id="meth-event">8.6 イベント</h3>
+
+<p><strong>イベント(event)</strong>は「何かが起きたことを外部へ通知する」仕組みで、デリゲートに安全な公開ルールを被せたものです。GUI(ボタンクリック)やドメインイベントで使われます。</p>
+
+<pre><code>public class StockMonitor
+{
+    // イベント宣言(EventHandler&lt;TEventArgs&gt; が標準パターン)
+    public event EventHandler&lt;StockEventArgs&gt;? LowStockDetected;
+
+    private int _stock = 100;
+
+    public void Consume(int qty)
+    {
+        _stock -= qty;
+        if (_stock &lt; 10)
+        {
+            // イベント発火(購読者がいなければ ?. で何もしない)
+            LowStockDetected?.Invoke(this, new StockEventArgs(_stock));
+        }
+    }
+}
+
+public class StockEventArgs(int remaining) : EventArgs
+{
+    public int Remaining { get; } = remaining;
+}
+
+// 購読側
+var monitor = new StockMonitor();
+monitor.LowStockDetected += (sender, e) =&gt;
+    Console.WriteLine($"在庫僅少! 残り {e.Remaining}");
+monitor.Consume(95);       // → 在庫僅少! 残り 5</code></pre>
+
+<div class="note">
+<p><code>event</code>キーワードの意味は「クラスの外からは += / -= (購読/解除)しかできない」という制限です。外部が勝手に<code>Invoke</code>したり購読リストを破壊したりできないよう保護しています。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="oop">
+<h2>9. オブジェクト指向</h2>
+
+<p>C#はオブジェクト指向言語です。<strong>クラス(class)</strong>という「データ(フィールド・プロパティ)と振る舞い(メソッド)をまとめた設計図」からオブジェクト(インスタンス)を生成して組み立てます。</p>
+
+<h3 id="oop-kinds">9.1 class / struct / record / interface / enum</h3>
+
+<p>C#には5種類の型定義があります。まず全体像を掴んでください。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>種類</th><th>分類</th><th>主用途</th><th>特徴</th></tr></thead>
+  <tbody>
+    <tr><td><code>class</code></td><td>参照型</td><td>ほとんどのオブジェクト</td><td>継承可。既定の選択肢</td></tr>
+    <tr><td><code>struct</code></td><td>値型</td><td>小さな値のかたまり(座標、金額+通貨など)</td><td>コピーされる。継承不可。16バイト以下目安</td></tr>
+    <tr><td><code>record</code>(class)</td><td>参照型</td><td>不変のデータ運搬(DTO、設定値)</td><td>値による等価比較・ToString自動生成・with式</td></tr>
+    <tr><td><code>record struct</code></td><td>値型</td><td>不変の小さなデータ</td><td>recordの値型版</td></tr>
+    <tr><td><code>interface</code></td><td>—</td><td>「できること」の契約</td><td>実装を持たない(既定実装は例外的)</td></tr>
+    <tr><td><code>enum</code></td><td>値型</td><td>限られた選択肢(状態、区分)</td><td>整数に名前を付けたもの</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="code-caption">class の基本</p>
+<pre><code>public class Customer
+{
+    // フィールド(内部データ。慣例で private + _camelCase)
+    private readonly List&lt;string&gt; _notes = [];
+
+    // プロパティ(外部公開するデータ。9.3節)
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+
+    // メソッド
+    public void AddNote(string note) =&gt; _notes.Add(note);
+
+    public override string ToString() =&gt; $"[{Id}] {Name}";
+}
+
+var c = new Customer { Id = 1, Name = "田中商事" };   // オブジェクト初期化子
+Console.WriteLine(c);   // [1] 田中商事</code></pre>
+
+<p class="code-caption">record — データ中心の型を1行で</p>
+<pre><code>// プロパティ・コンストラクタ・等価比較・ToString・分解が全部自動生成される
+public record Product(int Id, string Name, decimal Price);
+
+var p1 = new Product(1, "エアコン", 128000m);
+var p2 = new Product(1, "エアコン", 128000m);
+
+Console.WriteLine(p1 == p2);        // True! (中身で比較。classなら参照比較でFalse)
+Console.WriteLine(p1);             // Product { Id = 1, Name = エアコン, Price = 128000 }
+
+// with式: 一部だけ変えたコピーを作る(元は不変のまま)
+var discounted = p1 with { Price = 99800m };</code></pre>
+
+<p class="code-caption">enum — 区分値</p>
+<pre><code>public enum OrderStatus
+{
+    Draft = 0,        // 明示しなければ0から連番
+    Confirmed = 1,
+    Shipped = 2,
+    Cancelled = 9
+}
+
+var status = OrderStatus.Confirmed;
+int raw = (int)status;                          // 1(整数との変換は明示キャスト)
+var parsed = Enum.Parse&lt;OrderStatus&gt;("Shipped");
+string name = status.ToString();                // "Confirmed"
+
+// [Flags] を付けるとビットフラグ(組み合わせ可能な区分)にできる
+[Flags]
+public enum Permissions { None = 0, Read = 1, Write = 2, Delete = 4 }
+var perm = Permissions.Read | Permissions.Write;
+bool canWrite = perm.HasFlag(Permissions.Write);   // true</code></pre>
+
+<div class="compare">
+<p><strong>T-SQLとの対比:</strong> enumは「コード値マスタテーブル(区分マスタ)をアプリ内に持ち込んだもの」です。DBに<code>Status tinyint</code>で保存し、C#側で<code>OrderStatus</code>にキャストして扱う、という橋渡しが定石です(EF Coreなら自動変換可能)。マジックナンバー<code>WHERE Status = 2</code>がT-SQLで嫌われるのと同様、C#でも<code>if (status == 2)</code>ではなく<code>if (status == OrderStatus.Shipped)</code>と書きます。</p>
+</div>
+
+<h3 id="oop-ctor">9.2 コンストラクタ(プライマリコンストラクタ含む)</h3>
+
+<p><strong>コンストラクタ(constructor)</strong>は<code>new</code>でオブジェクトを生成するときに走る初期化処理です。</p>
+
+<pre><code>// 従来のコンストラクタ
+public class Invoice
+{
+    public string Number { get; }
+    public DateTime IssuedOn { get; }
+
+    public Invoice(string number)         // クラス名と同名・戻り値なし
+    {
+        Number = number;
+        IssuedOn = DateTime.Today;
+    }
+
+    public Invoice() : this("(未採番)") { }   // 別コンストラクタへの委譲 : this(...)
+}
+
+// プライマリコンストラクタ (C# 12): クラス宣言に引数を直接書く
+public class InvoiceService(IInvoiceRepository repo, ILogger logger)
+{
+    // repo, logger はクラス全体で使える(DI受け取りの定型文が激減した)
+    public void Issue(Invoice inv)
+    {
+        repo.Save(inv);
+        logger.Log($"発行: {inv.Number}");
+    }
+}
+
+// static コンストラクタ: 型が最初に使われる時に1回だけ実行
+public class Config
+{
+    public static readonly string ConnString;
+    static Config() { ConnString = Environment.GetEnvironmentVariable("CONN") ?? ""; }
+}</code></pre>
+
+<h3 id="oop-property">9.3 プロパティ(自動実装 / init / required)</h3>
+
+<p><strong>プロパティ(property)</strong>は「フィールドのように見えるメソッドの対」で、C#のデータ公開の標準手段です。</p>
+
+<pre><code>public class Employee
+{
+    // (1) 自動実装プロパティ: コンパイラが裏のフィールドを自動生成
+    public string Name { get; set; } = "";
+
+    // (2) 読み取り専用(getのみ): コンストラクタでのみ設定可
+    public int Id { get; }
+
+    // (3) init: 初期化時(オブジェクト初期化子含む)のみ設定可 → 実質不変
+    public string Department { get; init; } = "未配属";
+
+    // (4) required (C# 11): 初期化時の設定を強制(忘れるとコンパイルエラー)
+    public required string EmployeeCode { get; init; }
+
+    // (5) 完全実装プロパティ: get/setに独自ロジック
+    private decimal _salary;
+    public decimal Salary
+    {
+        get =&gt; _salary;
+        set
+        {
+            if (value &lt; 0) throw new ArgumentOutOfRangeException(nameof(value));
+            _salary = value;      // value = 代入された値を表す文脈キーワード
+        }
+    }
+
+    // (6) field キーワード (C# 14): バッキングフィールドを自動生成しつつロジックを書ける
+    public string Phone
+    {
+        get;
+        set =&gt; field = value.Trim();    // 明示的な _phone フィールドが不要に
+    } = "";
+
+    // (7) 計算プロパティ(get onlyの式形式)
+    public string Display =&gt; $"{EmployeeCode}: {Name}";
+
+    public Employee(int id) =&gt; Id = id;
+}
+
+var emp = new Employee(1) { EmployeeCode = "E001", Name = "山田", Department = "保守部" };
+// emp.Department = "営業部";   // コンパイルエラー(initなので変更不可)</code></pre>
+
+<h3 id="oop-inherit">9.4 継承・抽象クラス・sealed</h3>
+
+<p><strong>継承(inheritance)</strong>は既存クラスを拡張して新クラスを作る仕組みです。C#は<strong>単一継承</strong>(基底クラスは1つだけ。インターフェイスは複数実装可)です。</p>
+
+<pre><code>// 抽象クラス: 不完全な基底クラス。直接 new できない
+public abstract class Equipment
+{
+    public required string SerialNo { get; init; }
+
+    // 抽象メソッド: 実装なし。派生クラスに実装を強制
+    public abstract decimal CalcMaintenanceFee();
+
+    // 通常メソッド: 共通実装を提供
+    public string Describe() =&gt; $"{GetType().Name} (S/N: {SerialNo})";
+}
+
+// 継承: 「派生クラス : 基底クラス」
+public class AirConditioner : Equipment
+{
+    public int KwCapacity { get; init; }
+
+    // 抽象メソッドの実装は override
+    public override decimal CalcMaintenanceFee() =&gt; 5000m + KwCapacity * 800m;
+}
+
+// sealed: これ以上の継承を禁止
+public sealed class IndustrialChiller : Equipment
+{
+    public override decimal CalcMaintenanceFee() =&gt; 50000m;
+}
+
+Equipment eq = new AirConditioner { SerialNo = "AC-100", KwCapacity = 4 };
+Console.WriteLine(eq.Describe());              // AirConditioner (S/N: AC-100)
+Console.WriteLine(eq.CalcMaintenanceFee());    // 8200</code></pre>
+
+<p class="code-caption">interface — 「できること」の契約。実装は複数持てる</p>
+<pre><code>public interface IReportable
+{
+    string ToReportRow();
+
+    // C# 8以降: 既定実装も書ける(実装クラスで省略可)
+    string ToCsvRow() =&gt; ToReportRow().Replace('\t', ',');
+}
+
+public interface IArchivable { void Archive(); }
+
+// 複数インターフェイスの実装
+public class WorkOrder : IReportable, IArchivable
+{
+    public string ToReportRow() =&gt; "...";
+    public void Archive() { }
+}</code></pre>
+
+<h3 id="oop-poly">9.5 ポリモーフィズム(virtual / override / new)</h3>
+
+<p><strong>ポリモーフィズム(polymorphism:多態性)</strong>は「同じ呼び出しが、実際のオブジェクトの型に応じて異なる動作をする」性質です。</p>
+
+<pre><code>public class Notifier
+{
+    // virtual: 派生クラスによる上書き(override)を許可
+    public virtual void Send(string msg) =&gt; Console.WriteLine($"通知: {msg}");
+}
+
+public class EmailNotifier : Notifier
+{
+    public override void Send(string msg) =&gt; Console.WriteLine($"メール送信: {msg}");
+}
+
+public class SlackNotifier : Notifier
+{
+    public override void Send(string msg)
+    {
+        base.Send(msg);              // base. で基底クラスの実装を呼べる
+        Console.WriteLine("(Slackにも投稿)");
+    }
+}
+
+// 「基底クラス型の変数」に「派生クラスの実体」を入れて使うのが本領
+List&lt;Notifier&gt; notifiers = [new EmailNotifier(), new SlackNotifier()];
+foreach (var n in notifiers)
+    n.Send("障害発生");     // 実体の型に応じたSendが呼ばれる(動的ディスパッチ)
+
+// new 修飾子: overrideではなく「隠蔽」。変数の静的な型で呼び先が決まる(原則避ける)
+public class LegacyNotifier : Notifier
+{
+    public new void Send(string msg) =&gt; Console.WriteLine("旧実装");
+}</code></pre>
+
+<h3 id="oop-access">9.6 アクセス修飾子</h3>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>修飾子</th><th>アクセス可能な範囲</th></tr></thead>
+  <tbody>
+    <tr><td><code>public</code></td><td>どこからでも</td></tr>
+    <tr><td><code>internal</code></td><td>同じアセンブリ(プロジェクト)内のみ。<strong>型の既定</strong></td></tr>
+    <tr><td><code>protected</code></td><td>自クラスと派生クラス</td></tr>
+    <tr><td><code>protected internal</code></td><td>同一アセンブリ、または派生クラス(OR)</td></tr>
+    <tr><td><code>private protected</code></td><td>同一アセンブリ内の派生クラス(AND)</td></tr>
+    <tr><td><code>private</code></td><td>自クラス内のみ。<strong>メンバーの既定</strong></td></tr>
+    <tr><td><code>file</code></td><td>同一ソースファイル内のみ(C# 11・主にソースジェネレータ用)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>原則:「最小の公開範囲にする」。まず<code>private</code>、必要になったら広げます。</p>
+
+<h3 id="oop-static">9.7 static メンバーと static クラス</h3>
+
+<pre><code>public class OrderNumberGenerator
+{
+    // staticメンバーは「インスタンスではなく型に属する」= 全体で1つ
+    private static int _counter = 0;
+
+    public static string Next() =&gt; $"ORD-{++_counter:D6}";
+}
+var no = OrderNumberGenerator.Next();   // インスタンス不要で呼ぶ
+
+// staticクラス: 全メンバーがstatic。インスタンス化不可(Math, Console などが典型)
+public static class TaxCalculator
+{
+    public const decimal Rate = 0.10m;                        // const: コンパイル時定数
+    public static readonly DateTime Epoch = new(2019, 10, 1); // readonly: 実行時に1回設定
+
+    public static decimal AddTax(decimal price) =&gt; price * (1 + Rate);
+}</code></pre>
+
+<h3 id="oop-extension">9.8 拡張メソッド(C# 14 拡張メンバー)</h3>
+
+<p><strong>拡張メソッド(extension method)</strong>は、既存の型にメソッドを「後付け」できる仕組みです。LINQの<code>Where</code>や<code>Select</code>はすべて<code>IEnumerable&lt;T&gt;</code>への拡張メソッドです。</p>
+
+<pre><code>// 従来の書き方: staticクラス内のstaticメソッドで、第1引数に this を付ける
+public static class StringExtensions
+{
+    public static bool IsKana(this string s) =&gt;
+        s.All(c =&gt; c is &gt;= 'ぁ' and &lt;= 'ヶ');
+
+    public static string Truncate(this string s, int max) =&gt;
+        s.Length &lt;= max ? s : s[..max] + "…";
+}
+
+// あたかも string のメソッドのように呼べる
+Console.WriteLine("こんにちは".IsKana());          // True
+Console.WriteLine("長い説明文をここに".Truncate(5)); // 長い説明文…
+
+// C# 14: extension ブロックで「拡張プロパティ」「静的拡張メンバー」も定義可能に
+public static class StringExtensions14
+{
+    extension(string s)
+    {
+        public bool IsBlank =&gt; string.IsNullOrWhiteSpace(s);   // 拡張プロパティ!
+    }
+}
+Console.WriteLine("  ".IsBlank);   // True</code></pre>
+
+<h3 id="oop-opoverload">9.9 演算子オーバーロード</h3>
+
+<p>自作型に<code>+</code>や<code>==</code>などの演算子を定義できます。</p>
+
+<pre><code>public readonly record struct Money(decimal Amount, string Currency)
+{
+    public static Money operator +(Money a, Money b)
+    {
+        if (a.Currency != b.Currency) throw new InvalidOperationException("通貨不一致");
+        return a with { Amount = a.Amount + b.Amount };
+    }
+
+    public static Money operator *(Money a, decimal factor) =&gt; a with { Amount = a.Amount * factor };
+
+    // 暗黙変換・明示変換も定義できる
+    public static implicit operator decimal(Money m) =&gt; m.Amount;
+}
+
+var subtotal = new Money(1000m, "JPY") + new Money(500m, "JPY");
+var withTax = subtotal * 1.10m;
+Console.WriteLine(withTax);   // Money { Amount = 1650.00, Currency = JPY }</code></pre>
+
+<div class="note">
+<p>C# 14では複合代入演算子(<code>+=</code>等)そのものをユーザー定義できるようになりました(従来は<code>+</code>から自動導出のみ)。パフォーマンスが重要な数値型ライブラリ向けの機能です。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="generics">
+<h2>10. ジェネリクス</h2>
+
+<p><strong>ジェネリクス(generics)</strong>は「型をパラメータ化する」仕組みです。<code>List&lt;int&gt;</code>や<code>Dictionary&lt;string, decimal&gt;</code>の<code>&lt;&gt;</code>がそれで、1つの定義を任意の型で型安全に再利用できます。T-SQLに類似機能はなく(あえて言えば<code>sql_variant</code>や動的SQLで無理やり汎用化する場面)、C#学習の新規概念として丁寧に押さえてください。</p>
+
+<h3 id="gen-basics">10.1 型パラメータ</h3>
+
+<pre><code>// ジェネリックメソッド: &lt;T&gt; が型パラメータ(Type の T が慣例)
+T FirstOrFallback&lt;T&gt;(IEnumerable&lt;T&gt; source, T fallback)
+{
+    foreach (var item in source) return item;
+    return fallback;
+}
+
+int n = FirstOrFallback(new[] { 1, 2, 3 }, -1);         // T=int と推論される
+string s = FirstOrFallback(Array.Empty&lt;string&gt;(), "なし");  // T=string
+
+// ジェネリッククラス
+public class Repository&lt;TEntity, TKey&gt;
+{
+    private readonly Dictionary&lt;TKey, TEntity&gt; _store = new();
+    public void Add(TKey key, TEntity entity) =&gt; _store[key] = entity;
+    public TEntity? Find(TKey key) =&gt; _store.TryGetValue(key, out var e) ? e : default;
+    // default = その型の既定値(参照型ならnull、intなら0)
+}
+
+var repo = new Repository&lt;Customer, int&gt;();</code></pre>
+
+<p>ジェネリクスの利点は(1)型安全(<code>List&lt;int&gt;</code>にstringを入れるとコンパイルエラー)、(2)ボックス化回避(5.7節)、(3)コードの重複排除、です。C#のジェネリクスはJavaと異なり実行時にも型情報が保持され、<code>typeof(T)</code>が使えます。</p>
+
+<h3 id="gen-constraints">10.2 制約(where)</h3>
+
+<p><strong>制約(constraint)</strong>は「Tに入れられる型の条件」を宣言します。制約を付けると、その条件が保証するメンバーをT型の値に対して使えるようになります。</p>
+
+<pre><code>// where T : 条件
+public class EntityService&lt;T&gt; where T : class, IEntity, new()
+{
+    // class     → Tは参照型に限る
+    // IEntity   → TはIEntityを実装している(→ .Id が使える)
+    // new()     → Tは引数なしコンストラクタを持つ(→ new T() できる)
+    public T CreateNew() =&gt; new T();
+    public int GetId(T entity) =&gt; entity.Id;
+}</code></pre>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>制約</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td><code>where T : struct</code></td><td>値型に限る(null許容値型を除く)</td></tr>
+    <tr><td><code>where T : class</code></td><td>参照型に限る(<code>class?</code>でnull許容も)</td></tr>
+    <tr><td><code>where T : notnull</code></td><td>null非許容の型に限る</td></tr>
+    <tr><td><code>where T : new()</code></td><td>引数なしコンストラクタ必須</td></tr>
+    <tr><td><code>where T : SomeBase</code></td><td>指定クラスの派生に限る</td></tr>
+    <tr><td><code>where T : ISomething</code></td><td>指定インターフェイス実装に限る</td></tr>
+    <tr><td><code>where T : unmanaged</code></td><td>ポインタで扱える非マネージド値型</td></tr>
+    <tr><td><code>where T : allows ref struct</code></td><td>ref struct も許可(C# 13)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="code-caption">ジェネリック数学(C# 11)— static abstract メンバーによる数値の抽象化</p>
+<pre><code>using System.Numerics;
+
+// INumber&lt;T&gt; 制約で「あらゆる数値型」に共通のロジックが書ける
+static T SumAll&lt;T&gt;(IEnumerable&lt;T&gt; values) where T : INumber&lt;T&gt;
+{
+    T sum = T.Zero;
+    foreach (var v in values) sum += v;
+    return sum;
+}
+Console.WriteLine(SumAll(new[] { 1, 2, 3 }));           // int で 6
+Console.WriteLine(SumAll(new[] { 1.5m, 2.5m }));        // decimal で 4.0</code></pre>
+
+<h3 id="gen-variance">10.3 共変性と反変性</h3>
+
+<p>「<code>IEnumerable&lt;派生型&gt;</code>を<code>IEnumerable&lt;基底型&gt;</code>として扱えるか?」という型変換の柔軟性の話です。インターフェイスとデリゲートの型パラメータに指定できます。</p>
+
+<pre><code>// out T = 共変(covariant): Tを「出力」にしか使わない → 派生→基底 方向の代入OK
+IEnumerable&lt;string&gt; strings = ["a", "b"];
+IEnumerable&lt;object&gt; objects = strings;      // OK (IEnumerable&lt;out T&gt; だから)
+
+// in T = 反変(contravariant): Tを「入力」にしか使わない → 基底→派生 方向の代入OK
+Action&lt;object&gt; printAny = o =&gt; Console.WriteLine(o);
+Action&lt;string&gt; printStr = printAny;         // OK (Action&lt;in T&gt; だから)
+
+// List&lt;T&gt; は不変(invariant): TをI/O両方に使うため、どちらの変換も不可
+// List&lt;object&gt; bad = new List&lt;string&gt;();  // コンパイルエラー</code></pre>
+
+<div class="note">
+<p>覚え方:「<strong>out = 出す専用 = 共変</strong>」「<strong>in = 受け取る専用 = 反変</strong>」。自分で定義する場面は少なく、「<code>IEnumerable&lt;T&gt;</code>は基底型変数に代入できるのに<code>List&lt;T&gt;</code>はできない」理由を理解しておけば実務は十分です。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="collections">
+<h2>11. コレクションとLINQ</h2>
+
+<h3 id="col-array">11.1 配列</h3>
+
+<p><strong>配列(array)</strong>は同じ型の要素を固定長で並べた、最も基本的なコレクションです。</p>
+
+<pre><code>// 宣言と初期化
+int[] scores = new int[5];                 // 長さ5(全要素0で初期化)
+int[] primes = { 2, 3, 5, 7, 11 };         // 初期化子
+int[] evens = [2, 4, 6, 8];                // コレクション式(C# 12・推奨)
+
+Console.WriteLine(primes[0]);              // 2 (0始まり!)
+Console.WriteLine(primes.Length);          // 5
+primes[1] = 30;                            // 要素の変更は可(長さは変更不可)
+// primes[10] = 1;                         // 実行時例外 IndexOutOfRangeException
+
+// 多次元配列と ジャグ配列(配列の配列)
+int[,] matrix = new int[3, 4];             // 3行4列
+matrix[0, 0] = 1;
+int[][] jagged = [[1], [1, 2], [1, 2, 3]]; // 行ごとに長さが違う
+
+// スプレッド演算子 .. で結合(C# 12)
+int[] all = [..primes, 13, ..evens];</code></pre>
+
+<h3 id="col-list">11.2 List / Dictionary / HashSet / Queue / Stack</h3>
+
+<p>実務では固定長の配列より、<code>System.Collections.Generic</code>名前空間の可変コレクションを多用します。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>型</th><th>構造</th><th>主用途</th><th>検索性能</th></tr></thead>
+  <tbody>
+    <tr><td><code>List&lt;T&gt;</code></td><td>可変長の配列</td><td>汎用の並び。迷ったらこれ</td><td>添字O(1) / 値検索O(n)</td></tr>
+    <tr><td><code>Dictionary&lt;TKey,TValue&gt;</code></td><td>ハッシュ表</td><td>キー→値の対応(コード→名称など)</td><td>キー検索O(1)</td></tr>
+    <tr><td><code>HashSet&lt;T&gt;</code></td><td>ハッシュ集合</td><td>重複なしの集合・存在チェック</td><td>存在確認O(1)</td></tr>
+    <tr><td><code>Queue&lt;T&gt;</code></td><td>FIFO</td><td>先入れ先出し(処理待ち行列)</td><td>—</td></tr>
+    <tr><td><code>Stack&lt;T&gt;</code></td><td>LIFO</td><td>後入れ先出し(元に戻す履歴)</td><td>—</td></tr>
+    <tr><td><code>LinkedList&lt;T&gt;</code> / <code>SortedDictionary</code> 等</td><td>—</td><td>特殊用途</td><td>—</td></tr>
+  </tbody>
+</table>
+</div>
+
+<pre><code>// List&lt;T&gt;
+var branches = new List&lt;string&gt; { "東京", "大阪" };
+branches.Add("名古屋");
+branches.AddRange(["福岡", "札幌"]);
+branches.Remove("大阪");
+branches.Insert(0, "本社");
+Console.WriteLine(branches.Count);            // 5
+Console.WriteLine(branches.Contains("東京")); // True
+branches.Sort();
+
+// Dictionary&lt;TKey, TValue&gt;
+var taxRates = new Dictionary&lt;string, decimal&gt;
+{
+    ["standard"] = 0.10m,
+    ["reduced"]  = 0.08m,
+};
+taxRates["exempt"] = 0m;                      // 追加(または上書き)
+decimal rate = taxRates["standard"];          // キーがないと KeyNotFoundException
+if (taxRates.TryGetValue("reduced", out var r))   // 安全な取得(推奨)
+    Console.WriteLine(r);
+foreach (var (key, value) in taxRates)        // 反復
+    Console.WriteLine($"{key}: {value:P0}");
+
+// HashSet&lt;T&gt;
+var visited = new HashSet&lt;int&gt;();
+Console.WriteLine(visited.Add(100));   // True(初回)
+Console.WriteLine(visited.Add(100));   // False(重複は追加されない)
+
+// Queue / Stack
+var queue = new Queue&lt;string&gt;();
+queue.Enqueue("job1"); queue.Enqueue("job2");
+Console.WriteLine(queue.Dequeue());    // job1(先入れ先出し)
+
+var undo = new Stack&lt;string&gt;();
+undo.Push("操作1"); undo.Push("操作2");
+Console.WriteLine(undo.Pop());         // 操作2(後入れ先出し)</code></pre>
+
+<h3 id="col-ienumerable">11.3 IEnumerable と IQueryable</h3>
+
+<p>コレクション系の型はインターフェイスの階層で抽象化されています。特に次の2つはLINQの理解に不可欠です。</p>
+
+<ul>
+  <li><strong><code>IEnumerable&lt;T&gt;</code></strong> — 「順に列挙できる」という最小の契約。すべてのコレクションと、LINQの戻り値の基本形。foreachできるのはこのインターフェイスのおかげ</li>
+  <li><strong><code>IQueryable&lt;T&gt;</code></strong> — 「クエリの式ツリーを保持し、実行を先送りできる」契約。EF Coreがこれを解析して<strong>SQLに翻訳</strong>する(17章(d))</li>
+</ul>
+
+<div class="warning">
+<p><strong>決定的な違い:</strong> <code>IEnumerable&lt;T&gt;</code>への<code>Where</code>はC#のメモリ内でフィルタしますが、<code>IQueryable&lt;T&gt;</code>への<code>Where</code>は<strong>SQLのWHERE句に変換されてDB側で実行</strong>されます。EF Coreで<code>ToList()</code>を先に呼んでからWhereすると「全件転送→アプリでフィルタ」となり性能が崩壊します。「絞り込みはDBで」というT-SQLの常識は、IQueryableの操作順序として現れます。</p>
+</div>
+
+<h3 id="col-linq">11.4 LINQ詳説(クエリ構文・メソッド構文・遅延評価)</h3>
+
+<p><strong>LINQ(Language Integrated Query:リンク、統合言語クエリ)</strong>は、コレクション・DB・XMLなどあらゆるデータ源を統一的な構文で問い合わせる、C#最大の発明の1つです。SQLの発想をそのまま言語に持ち込んだ機能であり、<strong>T-SQL経験者はC#学習者の中で最もLINQを速く習得できる</strong>はずです。</p>
+
+<p class="code-caption">サンプルデータ</p>
+<pre><code>record Employee(int Id, string Name, string Dept, decimal Salary, int Age);
+
+List&lt;Employee&gt; employees =
+[
+    new(1, "佐藤", "保守", 4_500_000m, 35),
+    new(2, "鈴木", "営業", 5_200_000m, 42),
+    new(3, "高橋", "保守", 3_900_000m, 28),
+    new(4, "田中", "経理", 4_100_000m, 31),
+    new(5, "伊藤", "営業", 6_000_000m, 45),
+];</code></pre>
+
+<h4>クエリ構文とメソッド構文</h4>
+<p>LINQには2つの書き方があり、どちらも同じ結果になります(クエリ構文はコンパイル時にメソッド構文へ変換される)。実務ではメソッド構文が主流ですが、joinや複数fromはクエリ構文が読みやすいこともあります。</p>
+
+<pre><code>// クエリ構文 — SQLに似ているが「from が先頭」(型推論のため)
+var query1 =
+    from e in employees
+    where e.Dept == "保守"
+    orderby e.Salary descending
+    select new { e.Name, e.Salary };       // 匿名型への射影
+
+// メソッド構文 — 拡張メソッドチェーン+ラムダ式
+var query2 = employees
+    .Where(e =&gt; e.Dept == "保守")
+    .OrderByDescending(e =&gt; e.Salary)
+    .Select(e =&gt; new { e.Name, e.Salary });
+
+foreach (var x in query2)
+    Console.WriteLine($"{x.Name}: {x.Salary:C0}");</code></pre>
+
+<div class="compare">
+<p><strong>SQL ⇔ LINQ 対応表(必修)</strong></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>SQL (T-SQL)</th><th>LINQ メソッド構文</th><th>備考</th></tr></thead>
+  <tbody>
+    <tr><td><code>SELECT 列</code></td><td><code>.Select(x =&gt; ...)</code></td><td>射影。匿名型 <code>new { }</code> が便利</td></tr>
+    <tr><td><code>WHERE</code></td><td><code>.Where(x =&gt; 条件)</code></td><td>複数回チェーンするとAND</td></tr>
+    <tr><td><code>ORDER BY a, b DESC</code></td><td><code>.OrderBy(x=&gt;a).ThenByDescending(x=&gt;b)</code></td><td>2キー目以降はThenBy</td></tr>
+    <tr><td><code>GROUP BY</code></td><td><code>.GroupBy(x =&gt; キー)</code></td><td>結果は「キー+グループ」のコレクション</td></tr>
+    <tr><td><code>HAVING</code></td><td><code>.GroupBy(...).Where(g =&gt; 条件)</code></td><td>GroupBy後のWhere</td></tr>
+    <tr><td><code>INNER JOIN</code></td><td><code>.Join(inner, 外キー, 内キー, 結果)</code></td><td>クエリ構文の<code>join ... on ... equals</code>が読みやすい</td></tr>
+    <tr><td><code>LEFT JOIN</code></td><td><code>.GroupJoin(...).SelectMany(..., DefaultIfEmpty)</code></td><td>EF Coreならナビゲーションプロパティで代替</td></tr>
+    <tr><td><code>DISTINCT</code></td><td><code>.Distinct()</code> / <code>.DistinctBy(x =&gt; キー)</code></td><td></td></tr>
+    <tr><td><code>TOP n</code> / <code>OFFSET-FETCH</code></td><td><code>.Take(n)</code> / <code>.Skip(m).Take(n)</code></td><td>ページングの定石</td></tr>
+    <tr><td><code>COUNT / SUM / AVG / MIN / MAX</code></td><td><code>.Count() / .Sum(x=&gt;..) / .Average() / .Min() / .Max()</code></td><td>即時実行される</td></tr>
+    <tr><td><code>EXISTS</code> / <code>IN</code></td><td><code>.Any(条件)</code> / <code>list.Contains(x)</code></td><td>Anyは「1件でもあるか」</td></tr>
+    <tr><td><code>UNION / INTERSECT / EXCEPT</code></td><td><code>.Union() / .Intersect() / .Except()</code></td><td>重複除去あり(UNION ALLは<code>.Concat()</code>)</td></tr>
+    <tr><td><code>SELECT CASE WHEN...</code></td><td><code>.Select(x =&gt; x switch { ... })</code></td><td>switch式(7.2節)</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>最大の相違点:</strong> SQLは「SELECTが先・FROMが後」ですが、LINQは「fromが先・selectが最後」です。データの流れ(源→絞り込み→並べ替え→射影)の順に書くため、IntelliSenseが効くという実利があります。</p>
+</div>
+
+<p class="code-caption">主要演算子の実例</p>
+<pre><code>// 集計
+decimal avgSalary = employees.Average(e =&gt; e.Salary);
+int count = employees.Count(e =&gt; e.Age &gt;= 40);
+decimal maxSal = employees.Where(e =&gt; e.Dept == "営業").Max(e =&gt; e.Salary);
+
+// GroupBy — 「GROUP BY Dept して人数と平均給与」
+var byDept = employees
+    .GroupBy(e =&gt; e.Dept)
+    .Select(g =&gt; new
+    {
+        Dept = g.Key,
+        Count = g.Count(),
+        AvgSalary = g.Average(e =&gt; e.Salary)
+    })
+    .OrderByDescending(x =&gt; x.AvgSalary);
+
+// 単一要素の取得 — 4兄弟の使い分け
+var e1 = employees.First(e =&gt; e.Dept == "経理");          // なければ例外
+var e2 = employees.FirstOrDefault(e =&gt; e.Dept == "総務");  // なければnull
+var e3 = employees.Single(e =&gt; e.Id == 3);                // ちょうど1件でなければ例外(主キー検索向き)
+var e4 = employees.SingleOrDefault(e =&gt; e.Id == 99);      // 0件ならnull、2件以上は例外
+
+// 存在チェック・全件判定
+bool anyYoung = employees.Any(e =&gt; e.Age &lt; 30);       // EXISTS
+bool allOver25 = employees.All(e =&gt; e.Age &gt;= 25);     // NOT EXISTS(否定条件)
+
+// 変換系
+List&lt;Employee&gt; list = employees.Where(e =&gt; e.Age &gt; 30).ToList();
+Employee[] arr = employees.ToArray();
+Dictionary&lt;int, Employee&gt; map = employees.ToDictionary(e =&gt; e.Id);
+var names = employees.Select(e =&gt; e.Name).ToHashSet();
+
+// SelectMany — ネストしたコレクションの平坦化(CROSS APPLY的)
+record Order2(int Id, List&lt;string&gt; Items);
+List&lt;Order2&gt; orders = [new(1, ["A", "B"]), new(2, ["C"])];
+var allItems = orders.SelectMany(o =&gt; o.Items).ToList();   // [A, B, C]
+
+// Zip / Chunk / Index など便利メソッド
+foreach (var chunk in Enumerable.Range(1, 10).Chunk(3)) { }   // 3個ずつに分割</code></pre>
+
+<h4>遅延評価(deferred execution)</h4>
+<p>LINQの多くの演算子は<strong>すぐには実行されません</strong>。クエリは「実行計画」として保持され、foreachや<code>ToList()</code>などで<strong>列挙された瞬間に初めて実行</strong>されます。</p>
+
+<pre><code>var source = new List&lt;int&gt; { 1, 2, 3 };
+var query = source.Where(n =&gt; n &gt; 1);    // ここでは実行されない(定義だけ)
+
+source.Add(100);                          // クエリ定義後にデータ追加
+
+foreach (var n in query)                  // ここで実行される
+    Console.WriteLine(n);                 // 2, 3, 100 ← 追加分も含まれる!
+
+// 罠: 複数回列挙すると複数回実行される(DBクエリなら2回SQLが飛ぶ)
+var expensive = source.Where(Slow);
+var c1 = expensive.Count();               // 1回目の実行
+var c2 = expensive.Count();               // 2回目の実行!
+// → 結果を使い回すなら .ToList() で「実体化」して確定させる
+
+// 即時実行される演算子: ToList / ToArray / Count / Sum / First / Any など
+// 遅延のままの演算子: Where / Select / OrderBy / GroupBy / Take など</code></pre>
+
+<div class="note">
+<p><strong>遅延評価の直感:</strong> SQL Serverの「ビュー」に似ています。ビューは定義しただけでは実行されず、SELECTした時点で評価される — LINQクエリも同じで、<code>ToList()</code>が「結果をテンポラリテーブルに落とす」操作に相当します。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="exceptions">
+<h2>12. 例外処理</h2>
+
+<p><strong>例外(exception)</strong>は、実行時エラーを表すオブジェクトを「投げて(throw)」呼び出し階層を遡らせ、どこかで「捕まえる(catch)」エラー処理機構です。戻り値でエラーコードを返す方式と違い、エラーの見逃しが起きにくいのが特長です。</p>
+
+<h3 id="exc-try">12.1 try / catch / finally / throw / when</h3>
+
+<pre><code>try
+{
+    string text = File.ReadAllText(@"C:\data\config.json");
+    int value = int.Parse(text);
+    Console.WriteLine(100 / value);
+}
+catch (FileNotFoundException ex)              // 具体的な例外から順に書く
+{
+    Console.WriteLine($"ファイルがない: {ex.FileName}");
+}
+catch (FormatException)                       // 変数が不要なら省略可
+{
+    Console.WriteLine("数値として解釈できない");
+}
+catch (Exception ex) when (ex.Message.Contains("zero"))   // whenフィルター: 条件付きcatch
+{
+    Console.WriteLine("ゼロ除算らしきエラー");
+}
+catch (Exception ex)                          // 最後の砦(安易な握りつぶしは禁物)
+{
+    Console.WriteLine($"予期しないエラー: {ex}");
+    throw;                                    // 再スロー。※「throw ex;」はスタックトレースが失われるのでNG
+}
+finally
+{
+    Console.WriteLine("成功でも失敗でも必ず実行(後始末)");
+}
+
+// throw: 例外を投げる
+void Withdraw(decimal amount)
+{
+    if (amount &lt;= 0)
+        throw new ArgumentOutOfRangeException(nameof(amount), "正の金額を指定してください");
+}
+
+// 引数検証のモダンな書き方(ガード句ヘルパー)
+void Process(string? name, int count)
+{
+    ArgumentNullException.ThrowIfNull(name);
+    ArgumentOutOfRangeException.ThrowIfNegative(count);
+}</code></pre>
+
+<div class="compare">
+<p><strong>T-SQLとの対比:</strong> T-SQLの<code>BEGIN TRY ... END TRY BEGIN CATCH ... END CATCH</code>と<code>THROW</code>/<code>RAISERROR</code>はC#由来の概念の逆輸入で、構造はほぼ同じです。対応関係:<code>ERROR_MESSAGE()</code> ⇔ <code>ex.Message</code>、<code>THROW;</code>(再スロー)⇔ <code>throw;</code>。C#にはさらに finally(必ず実行)と、例外の「型」による選別があり、エラー種別ごとに異なる回復処理を型安全に書けます。トランザクションの<code>ROLLBACK</code>に相当する後始末はfinallyまたはusing(次節)が担います。</p>
+</div>
+
+<h3 id="exc-hierarchy">12.2 例外クラスの階層</h3>
+
+<p>すべての例外は<code>System.Exception</code>の派生です。主要なものを押さえましょう。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>例外</th><th>発生場面</th><th>対処</th></tr></thead>
+  <tbody>
+    <tr><td><code>NullReferenceException</code></td><td>null参照へのメンバーアクセス</td><td><strong>バグ。</strong>catchせずnull許容注釈で予防</td></tr>
+    <tr><td><code>ArgumentException</code> 系<br>(ArgumentNull / ArgumentOutOfRange)</td><td>不正な引数</td><td><strong>バグ。</strong>呼び出し側を直す</td></tr>
+    <tr><td><code>InvalidOperationException</code></td><td>その状態では許されない操作</td><td>多くはバグ</td></tr>
+    <tr><td><code>FormatException</code></td><td>Parse失敗</td><td>TryParseで予防</td></tr>
+    <tr><td><code>IOException</code> 系<br>(FileNotFound / DirectoryNotFound)</td><td>ファイル操作失敗</td><td>catchして回復・通知(環境要因)</td></tr>
+    <tr><td><code>HttpRequestException</code></td><td>HTTP通信失敗</td><td>catchしてリトライ等(環境要因)</td></tr>
+    <tr><td><code>SqlException</code></td><td>SQL Serverエラー(接続断・デッドロック・制約違反)</td><td>catchして<code>Number</code>プロパティで判別(17章(c))</td></tr>
+    <tr><td><code>TaskCanceledException / OperationCanceledException</code></td><td>非同期処理のキャンセル</td><td>正常系として処理(13.3節)</td></tr>
+    <tr><td><code>OutOfMemoryException / StackOverflowException</code></td><td>致命的状態</td><td>基本的に回復不能</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note">
+<p><strong>原則:</strong> 「プログラミングミス由来の例外(NullReference、Argument系)はcatchで隠さず修正する」「環境由来の例外(IO、ネットワーク、DB)は境界でcatchして回復・記録する」。<code>catch (Exception) { }</code>で握りつぶすのは、T-SQLでエラーを無視して処理を続けるのと同じ危険行為です。</p>
+</div>
+
+<h3 id="exc-using">12.3 using文と IDisposable</h3>
+
+<p>GCはメモリしか回収しません(2.4節)。ファイルハンドル・DB接続などのリソースは、<strong><code>IDisposable</code></strong>インターフェイスの<code>Dispose()</code>で明示的に解放します。<strong>using文</strong>はそれをtry/finallyで自動化する構文です。</p>
+
+<pre><code>// using文(ブロック形式)
+using (var conn = new SqlConnection(connString))
+{
+    conn.Open();
+    // ...
+}   // ブロックを抜けると自動的に conn.Dispose() → 接続がプールへ返却される
+
+// using宣言(C# 8): ブロック不要。スコープ終了時にDispose
+using var reader = new StreamReader(@"C:\data\log.txt");
+Console.WriteLine(reader.ReadToEnd());
+// メソッド終了時に自動Dispose
+
+// 例外が起きてもDisposeは保証される(finallyと同等)
+
+// 自作クラスでリソースを持つ場合
+public sealed class TempFile : IDisposable
+{
+    public string Path { get; } = System.IO.Path.GetTempFileName();
+    public void Dispose() =&gt; File.Delete(Path);
+}
+
+// 非同期リソースは IAsyncDisposable + await using
+await using var stream = File.OpenRead(@"C:\data\big.bin");</code></pre>
+
+<div class="warning">
+<p><strong>DB接続は必ずusing:</strong> <code>SqlConnection</code>をDisposeし忘れると接続プールが枯渇し、ある日突然「Timeout expired. The timeout period elapsed prior to obtaining a connection from the pool」で全システムが停止します。SSMSで<code>sp_who2</code>を見て「アプリからの接続が積み上がっている」場合、まず疑うべきはアプリ側のusing漏れです。</p>
+</div>
+
+<h3 id="exc-custom">12.4 カスタム例外</h3>
+
+<pre><code>// 業務固有のエラーを型で表現する
+public class InsufficientStockException : Exception
+{
+    public string ProductCode { get; }
+    public int Requested { get; }
+    public int Available { get; }
+
+    public InsufficientStockException(string productCode, int requested, int available)
+        : base($"在庫不足: {productCode} (要求 {requested} / 在庫 {available})")
+    {
+        ProductCode = productCode;
+        Requested = requested;
+        Available = available;
+    }
+}
+
+// 使う側は型でcatchでき、プロパティで詳細を得られる
+try { /* 出庫処理 */ }
+catch (InsufficientStockException ex)
+{
+    Console.WriteLine($"{ex.ProductCode} をあと {ex.Requested - ex.Available} 個発注してください");
+}</code></pre>
+</section>
+
+<!-- ============================================================ -->
+<section id="async">
+<h2>13. 非同期処理</h2>
+
+<p>ファイルIO・DBアクセス・HTTP通信などの「待ち時間」の間、スレッドを遊ばせず他の仕事をさせるのが<strong>非同期処理(asynchronous processing)</strong>です。C#のasync/awaitは2012年に世界に先駆けて導入され、現在ではDB・HTTP系APIの標準は非同期版です。<strong>17章のデータアクセスコードはすべて非同期で書く</strong>ため、この章は必修です。</p>
+
+<h3 id="async-await">13.1 async / await 詳説</h3>
+
+<pre><code>// 非同期メソッド: async修飾子 + 戻り値はTask/Task&lt;T&gt; + 名前は〜Asyncが慣例
+async Task&lt;string&gt; FetchTitleAsync(string url)
+{
+    using var client = new HttpClient();
+    string html = await client.GetStringAsync(url);   // await = 完了を「待つ」が、スレッドは解放される
+    return html.Length &gt; 100 ? html[..100] : html;    // awaitの後続はここから再開
+}
+
+// 呼び出し側も await する(asyncは連鎖する)
+string title = await FetchTitleAsync("https://example.com");
+Console.WriteLine(title);</code></pre>
+
+<p>awaitの動作を正確に言うと:</p>
+<ol>
+  <li>awaitに到達すると、対象のTaskが未完了なら<strong>メソッドの続きを「継続」として登録して即座にreturn</strong>する</li>
+  <li>スレッドは解放され、他の処理(別リクエストの処理など)に使われる</li>
+  <li>Taskが完了すると、続きから実行が再開される</li>
+</ol>
+
+<p class="code-caption">直列awaitと並行実行の違い — 性能に直結</p>
+<pre><code>// 直列: 合計 3秒 (1秒 + 2秒)
+var a = await StepAsync("A", 1000);
+var b = await StepAsync("B", 2000);
+
+// 並行: 合計 2秒 (両方を開始してからまとめて待つ)
+Task&lt;string&gt; ta = StepAsync("A", 1000);   // 開始(まだawaitしない)
+Task&lt;string&gt; tb = StepAsync("B", 2000);   // 開始
+string[] results = await Task.WhenAll(ta, tb);   // 全部の完了を待つ
+
+// どれか1つの完了を待つなら Task.WhenAny</code></pre>
+
+<div class="warning">
+<p><strong>やってはいけない:</strong> <code>task.Result</code>や<code>task.Wait()</code>による同期ブロック(デッドロックやスレッド枯渇の原因)、<code>async void</code>(例外が捕捉不能。イベントハンドラ以外で禁止)。「非同期は上から下まで非同期で(async all the way)」が鉄則です。</p>
+</div>
+
+<h3 id="async-task">13.2 Task / Task&lt;T&gt; / ValueTask</h3>
+
+<ul>
+  <li><strong><code>Task</code></strong> — 「いずれ完了する処理」を表すオブジェクト(戻り値なし)。未来の完了通知、例外、状態を運ぶ</li>
+  <li><strong><code>Task&lt;T&gt;</code></strong> — 完了時に T型の結果を持つTask</li>
+  <li><strong><code>ValueTask / ValueTask&lt;T&gt;</code></strong> — 「ほとんどの場合同期的に即完了する」APIのアロケーション削減版。ライブラリ作者向けで、アプリコードは通常Taskで十分</li>
+</ul>
+
+<pre><code>// CPUバウンドな重い処理を別スレッドに逃がす(UIフリーズ防止・サーバーでは乱用しない)
+int result = await Task.Run(() =&gt; HeavyCalculation());
+
+// 完了済みTaskを返す(インターフェイス実装で同期処理しかない場合)
+Task&lt;int&gt; GetCachedAsync() =&gt; Task.FromResult(42);
+
+// 時間待ち(Thread.Sleepと違いスレッドを塞がない)
+await Task.Delay(TimeSpan.FromSeconds(3));</code></pre>
+
+<h3 id="async-cancel">13.3 CancellationToken</h3>
+
+<p><strong>CancellationToken</strong>は「キャンセル要求」を処理の連鎖に伝搬させる標準機構です。時間のかかる非同期メソッドは、これを受け取って下位へ渡すのが作法です。</p>
+
+<pre><code>using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));  // 10秒でタイムアウト
+
+try
+{
+    await ProcessAllAsync(cts.Token);
+}
+catch (OperationCanceledException)
+{
+    Console.WriteLine("キャンセルまたはタイムアウトしました");
+}
+
+async Task ProcessAllAsync(CancellationToken ct)
+{
+    foreach (var item in items)
+    {
+        ct.ThrowIfCancellationRequested();      // 要求があれば例外で中断
+        await ProcessOneAsync(item, ct);        // 下位のAPIにも必ず渡す
+    }
+}
+
+// 手動キャンセル(別の場所から): cts.Cancel();</code></pre>
+
+<h3 id="async-parallel">13.4 Parallel と PLINQ</h3>
+
+<p>「待ち」ではなく「計算」を複数CPUコアに分散するのが並列処理です。</p>
+
+<pre><code>// Parallel.ForEach: CPUバウンド処理のデータ並列
+Parallel.ForEach(imageFiles, file =&gt; GenerateThumbnail(file));
+
+// Parallel.ForEachAsync (.NET 6+): 並列度を制御しつつ非同期処理を回す
+await Parallel.ForEachAsync(urls,
+    new ParallelOptions { MaxDegreeOfParallelism = 4 },
+    async (url, ct) =&gt; await DownloadAsync(url, ct));
+
+// PLINQ: LINQの並列版
+var stats = bigData.AsParallel()
+                   .Where(x =&gt; IsComplexCondition(x))
+                   .Select(x =&gt; Transform(x))
+                   .ToList();     // 順序が必要なら .AsOrdered()</code></pre>
+
+<div class="compare">
+<p><strong>SQL Serverとの対比:</strong> PLINQの<code>MaxDegreeOfParallelism</code>は、まさにクエリヒントの<code>OPTION (MAXDOP 4)</code>と同じ概念です。SQL Serverが実行プランで並列化を自動判断するように、PLINQも要素数とコストで並列化の是非を判断します。一方async/awaitの「非同期」は並列とは別物で、「待っている間スレッドを返す」仕組み — SQL Serverで言えばワーカースレッドがIO待ちのセッションに占有されない仕組みに相当します。</p>
+</div>
+
+<h3 id="async-thread">13.5 スレッドと lock</h3>
+
+<p>複数スレッドが同じデータを同時に読み書きすると<strong>競合状態(race condition)</strong>が起きます。<strong>lock文</strong>は「同時に1スレッドしか入れない区間」を作る排他制御です。</p>
+
+<pre><code>public class Counter
+{
+    private readonly Lock _lock = new();    // C# 13 / .NET 9+ の専用Lock型(従来は object)
+    private int _count;
+
+    public void Increment()
+    {
+        lock (_lock)          // クリティカルセクション
+        {
+            _count++;         // _count++ は「読んで足して書く」の3操作なので保護が必要
+        }
+    }
+}
+
+// lockより手軽な原子操作: Interlocked
+int total = 0;
+Parallel.For(0, 100_000, _ =&gt; Interlocked.Increment(ref total));
+
+// スレッドセーフなコレクション
+var safeMap = new System.Collections.Concurrent.ConcurrentDictionary&lt;string, int&gt;();
+safeMap.AddOrUpdate("key", 1, (k, old) =&gt; old + 1);</code></pre>
+
+<div class="note">
+<p>lockは「行ロック」ではなく「アプリ内のミューテックス」ですが、考え方はDBのロックと同じで、<strong>保持時間を最小にする・ロック中に外部呼び出し(IO)をしない・取得順序を揃えてデッドロックを防ぐ</strong>という原則も共通です。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="advanced">
+<h2>14. 高度な機能</h2>
+
+<h3 id="adv-yield">14.1 イテレータ(yield)</h3>
+
+<p><strong>yield</strong>を使うと、「列挙のたびに1要素ずつ生成する」メソッド(イテレータ)を簡単に書けます。全要素をメモリに並べず、必要な分だけ遅延生成するのが特長です。</p>
+
+<pre><code>// IEnumerable&lt;T&gt; を返すメソッド内で yield return
+IEnumerable&lt;DateOnly&gt; BusinessDays(DateOnly from, DateOnly to)
+{
+    for (var d = from; d &lt;= to; d = d.AddDays(1))
+    {
+        if (d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            continue;
+        yield return d;        // 1件返して「一時停止」。次の列挙で続きから再開
+    }
+}
+
+foreach (var day in BusinessDays(new(2026, 7, 1), new(2026, 7, 10)))
+    Console.WriteLine(day);    // 7/1, 7/2, 7/3, 7/6, ...
+
+// yield break で列挙終了。無限シーケンスも書ける(Take と組み合わせる)
+IEnumerable&lt;int&gt; Fibonacci()
+{
+    int a = 0, b = 1;
+    while (true) { yield return a; (a, b) = (b, a + b); }
+}
+var first10 = Fibonacci().Take(10).ToList();
+
+// 非同期版: IAsyncEnumerable&lt;T&gt; + await foreach (C# 8)
+async IAsyncEnumerable&lt;string&gt; ReadLinesAsync(string path)
+{
+    using var reader = new StreamReader(path);
+    while (await reader.ReadLineAsync() is { } line)
+        yield return line;
+}
+await foreach (var line in ReadLinesAsync(@"C:\data\big.log")) { }</code></pre>
+
+<h3 id="adv-tuple">14.2 タプルと分解</h3>
+
+<p><strong>タプル(tuple)</strong>は複数の値を束ねる軽量な値型で、「複数の値を返すメソッド」を簡単に実現します。</p>
+
+<pre><code>// 名前付きタプルを返すメソッド
+(int Total, int Errors, TimeSpan Elapsed) ImportCsv(string path)
+{
+    // ...処理...
+    return (1200, 3, TimeSpan.FromSeconds(4.2));
+}
+
+var result = ImportCsv(@"C:\data\in.csv");
+Console.WriteLine($"{result.Total}件 (エラー {result.Errors})");
+
+// 分解(deconstruction): 変数へばらして受け取る
+var (total, errors, elapsed) = ImportCsv(@"C:\data\in.csv");
+var (t2, _, _) = ImportCsv(@"C:\data\in2.csv");    // 不要な値は _ (破棄)
+
+// 変数のスワップもタプルで
+(x, y) = (y, x);
+
+// record やユーザー型も Deconstruct メソッドを持てば分解可能
+public record Point(int X, int Y);
+var (px, py) = new Point(3, 4);</code></pre>
+
+<h3 id="adv-pattern">14.3 パターンマッチング総覧</h3>
+
+<p>7.2節で登場したパターンを体系的に一覧化します。パターンは<code>is</code>式・<code>switch</code>文・<code>switch</code>式で使えます。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>パターン</th><th>例</th><th>意味</th></tr></thead>
+  <tbody>
+    <tr><td>定数</td><td><code>x is 0</code> / <code>case "A":</code></td><td>定数と等しい</td></tr>
+    <tr><td>型</td><td><code>obj is string s</code></td><td>型が一致すれば変数に取り出す</td></tr>
+    <tr><td>宣言なし型</td><td><code>obj is string</code></td><td>型判定のみ</td></tr>
+    <tr><td>null / not null</td><td><code>x is null</code> / <code>x is not null</code></td><td>null判定(==より演算子オーバーロードの影響を受けない)</td></tr>
+    <tr><td>関係</td><td><code>x is &gt;= 0 and &lt; 100</code></td><td>大小比較</td></tr>
+    <tr><td>論理</td><td><code>and / or / not</code></td><td>パターンの組み合わせ</td></tr>
+    <tr><td>プロパティ</td><td><code>o is { Length: &gt; 0 }</code></td><td>プロパティの値で判定(ネスト可: <code>{ Addr.City: "東京" }</code>)</td></tr>
+    <tr><td>位置(タプル/分解)</td><td><code>p is (0, 0)</code></td><td>分解した値で判定</td></tr>
+    <tr><td>var</td><td><code>is var v</code></td><td>常に一致し変数に束縛(when句と併用)</td></tr>
+    <tr><td>破棄</td><td><code>_</code></td><td>何にでも一致(default)</td></tr>
+    <tr><td>リスト(C# 11)</td><td><code>arr is [1, .., var last]</code></td><td>配列/リストの形状で判定。<code>..</code>は任意個</td></tr>
+  </tbody>
+</table>
+</div>
+
+<pre><code>// リストパターンの例
+int[] readings = [10, 25, 25, 40];
+string desc = readings switch
+{
+    [] =&gt; "データなし",
+    [var only] =&gt; $"1件のみ: {only}",
+    [var first, .., var last] =&gt; $"先頭 {first} 〜 末尾 {last}",
+};
+
+// プロパティパターン+型パターンの実戦例(APIレスポンスの分類)
+string Classify(object response) =&gt; response switch
+{
+    HttpResponseMessage { IsSuccessStatusCode: true } =&gt; "成功",
+    HttpResponseMessage { StatusCode: System.Net.HttpStatusCode.NotFound } =&gt; "未検出",
+    HttpResponseMessage r =&gt; $"失敗 ({(int)r.StatusCode})",
+    Exception ex =&gt; $"例外 ({ex.GetType().Name})",
+    _ =&gt; "不明"
+};</code></pre>
+
+<h3 id="adv-span">14.4 Span&lt;T&gt; と Memory&lt;T&gt;</h3>
+
+<p><strong>Span&lt;T&gt;</strong>は「連続メモリ領域への型安全な窓」で、配列・文字列・スタック領域・ネイティブメモリを<strong>コピーせずに</strong>部分参照できる高性能プリミティブです(ref struct のためスタック上限定・フィールド保持不可)。ヒープに置ける版が<strong>Memory&lt;T&gt;</strong>です。</p>
+
+<pre><code>// 文字列処理をアロケーションなしで
+ReadOnlySpan&lt;char&gt; line = "2026-07-05,AC-100,25.5".AsSpan();
+int comma = line.IndexOf(',');
+ReadOnlySpan&lt;char&gt; datePart = line[..comma];             // 部分文字列(コピーなし!)
+DateOnly date = DateOnly.Parse(datePart);                 // Span対応のParseが多数ある
+
+// 配列のスライスもコピーなし
+int[] buffer = new int[1024];
+Span&lt;int&gt; window = buffer.AsSpan(100, 50);
+window.Fill(-1);                                          // 元配列の該当部分が書き換わる
+
+// スタック上の一時バッファ(小サイズ限定)
+Span&lt;byte&gt; temp = stackalloc byte[64];
+
+// C# 14 では 配列→Span の暗黙変換が強化され、さらに自然に書ける</code></pre>
+
+<p>通常の業務コードで必須ではありませんが、「stringの<code>Substring</code>連発やbyte[]コピーがボトルネック」という場面での決定打です。標準ライブラリの高速化(JSONパーサ等)もSpanの上に成り立っています。</p>
+
+<h3 id="adv-unsafe">14.5 unsafe とポインタ</h3>
+
+<p>C#はCのような生ポインタも扱えます(<code>unsafe</code>ブロック+コンパイルオプション<code>&lt;AllowUnsafeBlocks&gt;true&lt;/&gt;</code>)。Win32 API相互運用や極限最適化のための機能で、通常は<code>Span&lt;T&gt;</code>で足ります。</p>
+
+<pre><code>unsafe
+{
+    int value = 42;
+    int* p = &amp;value;              // アドレス取得
+    Console.WriteLine(*p);        // 間接参照 → 42
+    *p = 100;                     // ポインタ経由の書き換え
+
+    int[] arr = { 1, 2, 3 };
+    fixed (int* pa = arr)         // fixed: GCによる移動を一時的に固定
+    {
+        Console.WriteLine(pa[2]); // 3
+    }
+}</code></pre>
+
+<h3 id="adv-attribute">14.6 属性(Attribute)</h3>
+
+<p><strong>属性(attribute)</strong>は、型やメンバーに付与する「メタデータの注釈」です。<code>[属性名]</code>の形で書き、コンパイラ・フレームワーク・ツールがこれを読んで動作を変えます。</p>
+
+<pre><code>public class Product
+{
+    [Required(ErrorMessage = "商品名は必須です")]        // ASP.NET Coreの検証
+    [StringLength(100)]
+    public string Name { get; set; } = "";
+
+    [JsonPropertyName("unit_price")]                     // System.Text.Jsonの名前対応
+    public decimal Price { get; set; }
+
+    [Obsolete("CalcTax2 を使ってください")]              // コンパイラ警告を出させる
+    public decimal CalcTax() =&gt; Price * 0.1m;
+}
+
+// 自作属性: Attribute を継承し、AttributeUsage で適用対象を宣言
+[AttributeUsage(AttributeTargets.Class)]
+public class AuditTargetAttribute(string category) : Attribute
+{
+    public string Category { get; } = category;
+}
+
+[AuditTarget("master-data")]
+public class CustomerMaster { }</code></pre>
+
+<h3 id="adv-reflection">14.7 リフレクション</h3>
+
+<p><strong>リフレクション(reflection)</strong>は、実行時に型情報(メタデータ)を調べ、動的にメンバーへアクセスする機能です。O/Rマッパー、DIコンテナ、シリアライザ、テストフレームワークはすべてこの上に構築されています。</p>
+
+<pre><code>using System.Reflection;
+
+Type t = typeof(Product);                       // 型情報の取得(インスタンスからは obj.GetType())
+
+Console.WriteLine(t.FullName);                  // 名前空間込みの型名
+foreach (PropertyInfo p in t.GetProperties())
+    Console.WriteLine($"{p.Name} : {p.PropertyType.Name}");
+
+// 動的インスタンス生成とプロパティ設定
+object instance = Activator.CreateInstance(t)!;
+t.GetProperty("Name")!.SetValue(instance, "冷媒ガス R32");
+Console.WriteLine(t.GetProperty("Name")!.GetValue(instance));   // 冷媒ガス R32
+
+// 属性の読み取り(14.6節の属性を実行時に活用)
+var audit = t.GetCustomAttribute&lt;AuditTargetAttribute&gt;();
+if (audit is not null) Console.WriteLine(audit.Category);</code></pre>
+
+<div class="warning">
+<p>リフレクションは低速(通常のアクセスの数十〜数百倍)で、Native AOT(2.2節)とは相性が悪い機能です。近年の.NETは、リフレクションで行っていた処理をコンパイル時に前倒しする「ソースジェネレータ」(次節)へ移行しつつあります。</p>
+</div>
+
+<h3 id="adv-sourcegen">14.8 ソースジェネレータ概説</h3>
+
+<p><strong>ソースジェネレータ(source generator)</strong>は、コンパイル中にコードを解析して<strong>追加のC#ソースを自動生成する</strong>Roslynの拡張機構です。実行時リフレクションを排してAOT互換と高速化を実現します。利用者としては「特定の属性を付けると裏でコードが生えてくる」と理解すれば十分です。</p>
+
+<pre><code>// 例1: System.Text.Json のソースジェネレータ(16.4節)
+[JsonSerializable(typeof(Product))]
+internal partial class AppJsonContext : JsonSerializerContext { }
+// → Product専用の高速シリアライザがコンパイル時に生成される
+
+// 例2: 正規表現のソースジェネレータ(16.5節)
+public partial class Validators
+{
+    [GeneratedRegex(@"^\d{3}-\d{4}$")]
+    public static partial Regex PostalCode();   // 最適化済みRegexコードが生成される
+}</code></pre>
+</section>
+
+<!-- ============================================================ -->
+<section id="modules">
+<h2>15. モジュールとパッケージ</h2>
+
+<h3 id="mod-assembly">15.1 アセンブリと参照</h3>
+
+<p>コードの再利用単位は「クラスライブラリプロジェクト(→ .dllアセンブリ)」です。ソリューション内の別プロジェクトを使うには<strong>プロジェクト参照</strong>を張ります。</p>
+
+<pre><code># クラスライブラリを作ってアプリから参照する
+dotnet new classlib -n MyCompany.Core
+dotnet new console  -n MyCompany.App
+dotnet add MyCompany.App reference MyCompany.Core
+
+# .csproj にはこう入る:
+# &lt;ProjectReference Include="..\MyCompany.Core\MyCompany.Core.csproj" /&gt;</code></pre>
+
+<p>典型的な業務ソリューション構成は「App(UI層)→ Core(ドメイン層)→ Infrastructure(DB層)」のような多層のプロジェクト分割で、参照方向を一方通行に保つことで依存関係を統制します。</p>
+
+<h3 id="mod-nuget">15.2 NuGet(パッケージ追加と作成)</h3>
+
+<p><strong>NuGet(ニューゲット)</strong>は.NETの公式パッケージ管理システムです。世界中のライブラリが <a target="_blank" rel="noopener" href="https://www.nuget.org/">nuget.org</a> で公開されており、コマンド1つで導入できます。</p>
+
+<pre><code># パッケージの追加(.csprojにPackageReferenceが追記される)
+dotnet add package Microsoft.Data.SqlClient
+dotnet add package Dapper --version 2.1.66
+
+# 一覧・更新・削除
+dotnet list package
+dotnet list package --outdated
+dotnet remove package Dapper
+
+# 自作ライブラリをパッケージ化(社内NuGetサーバー/nuget.orgへ配布)
+dotnet pack -c Release          # → bin/Release/MyCompany.Core.1.0.0.nupkg
+dotnet nuget push MyCompany.Core.1.0.0.nupkg --source (フィードURL) --api-key (キー)</code></pre>
+
+<div class="note">
+<p><strong>定番パッケージの例:</strong> Microsoft.Data.SqlClient(SQL Server接続)、Microsoft.EntityFrameworkCore.SqlServer(O/Rマッパー)、Dapper(軽量マッパー)、Serilog(ログ)、Polly(リトライ)、FluentValidation(検証)、xunit(テスト)。Visual Studioでは「NuGetパッケージの管理」画面からGUIで操作できます。</p>
+</div>
+
+<h3 id="mod-globalusing">15.3 グローバルusing</h3>
+
+<pre><code>// GlobalUsings.cs — プロジェクト全体に効くusing(C# 10)
+global using System.Text;
+global using MyCompany.Core.Entities;
+
+// .csproj の &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt; は、
+// System / System.Linq / System.Collections.Generic / System.Threading.Tasks などの
+// global using をSDKが自動追加する設定(だから最近の例文にはusingがほぼ無い)</code></pre>
+
+<h3 id="mod-internal">15.4 internal と InternalsVisibleTo</h3>
+
+<pre><code>// internal: 同一アセンブリ内限定の公開範囲(9.6節)。ライブラリの実装詳細を隠す
+internal class ConnectionPoolMonitor { }
+
+// テストプロジェクトからだけ internal を見せたい場合(.csprojに記述するのが現代流)
+&lt;ItemGroup&gt;
+  &lt;InternalsVisibleTo Include="MyCompany.Core.Tests" /&gt;
+&lt;/ItemGroup&gt;</code></pre>
+</section>
+
+<!-- ============================================================ -->
+<section id="bcl">
+<h2>16. 標準ライブラリ(BCL)主要API</h2>
+
+<p><strong>BCL(Base Class Library:基底クラスライブラリ)</strong>は.NETに標準搭載された膨大なAPI群です。ここでは業務開発で毎日使う6分野を押さえます。</p>
+
+<h3 id="bcl-string">16.1 文字列操作</h3>
+
+<pre><code>string s = "  SQL Server, 2025  ";
+
+// 基本操作(stringは不変 — すべて「新しい文字列」が返る)
+s.Trim();                        // 前後空白除去 (TrimStart/TrimEndも)
+s.ToUpper(); s.ToLower();        // 大文字/小文字化
+s.Replace(",", "/");             // 置換
+s.Contains("SQL");               // 含むか (StartsWith / EndsWith)
+s.IndexOf("Server");             // 位置(なければ-1)
+s.Trim().Split(',');             // 分割 → string[]
+string.Join(" | ", ["a", "b", "c"]);   // 結合 → "a | b | c"
+s.PadLeft(30, '0');              // 桁埋め
+string.IsNullOrWhiteSpace(s);    // null/空/空白の一括判定(超頻出)
+
+// 比較は「序数か、文化依存か」を明示するのが正式作法
+string.Equals("ABC", "abc", StringComparison.OrdinalIgnoreCase);   // 大小無視の厳密比較
+
+// 大量連結は StringBuilder(stringの += ループはO(n²)で劣化)
+var sb = new StringBuilder();
+for (int i = 0; i &lt; 10_000; i++) sb.Append(i).Append(',');
+string csv = sb.ToString();</code></pre>
+
+<div class="compare">
+<p><strong>T-SQL関数との対応:</strong> <code>LTRIM/RTRIM</code>⇔<code>Trim</code>、<code>UPPER/LOWER</code>⇔<code>ToUpper/ToLower</code>、<code>REPLACE</code>⇔<code>Replace</code>、<code>CHARINDEX</code>⇔<code>IndexOf</code>(ただし<strong>0始まり</strong>・見つからない時は0でなく-1)、<code>SUBSTRING(s,1,5)</code>⇔<code>s[..5]</code>または<code>s.Substring(0,5)</code>、<code>LEN</code>⇔<code>Length</code>プロパティ、<code>CONCAT</code>⇔<code>+</code>や<code>string.Join</code>、<code>STRING_SPLIT</code>⇔<code>Split</code>、<code>FORMAT</code>⇔<code>ToString("書式")</code>。<strong>1始まりのT-SQLと0始まりのC#</strong>の違いだけは体に染み込ませてください。</p>
+</div>
+
+<h3 id="bcl-datetime">16.2 日付と時刻(DateTime / DateTimeOffset / DateOnly / TimeProvider)</h3>
+
+<pre><code>// 現在時刻
+DateTime now = DateTime.Now;               // ローカル時刻(サーバーのTZ依存 — 注意)
+DateTime utc = DateTime.UtcNow;            // UTC(ログ・DB保存はこちら推奨)
+DateTimeOffset stamped = DateTimeOffset.Now;   // オフセット付き(+09:00を保持)
+
+// 生成・計算
+var d = new DateTime(2026, 7, 5, 14, 30, 0);
+d.AddDays(10); d.AddMonths(-1); d.AddHours(2);       // T-SQLのDATEADD
+TimeSpan diff = d - DateTime.Today;                   // 差はTimeSpan(DATEDIFF相当)
+Console.WriteLine(diff.TotalHours);
+
+// 分解
+Console.WriteLine((d.Year, d.Month, d.Day, d.DayOfWeek));   // DATEPART相当
+
+// 日付だけ / 時刻だけ (.NET 6+) — DBのdate/time型と対応
+DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+TimeOnly opening = new(9, 0);
+
+// 書式化と解析(カルチャに注意)
+string formatted = d.ToString("yyyy/MM/dd HH:mm:ss");     // 24時間はHH、12時間はhh
+DateTime parsed = DateTime.ParseExact("2026/07/05", "yyyy/MM/dd", null);
+DateTime.TryParse("2026-07-05", out var dt2);
+
+// TimeProvider (.NET 8+): 「現在時刻」を注入可能にしテストしやすくする抽象
+public class ExpiryChecker(TimeProvider clock)
+{
+    public bool IsExpired(DateTimeOffset limit) =&gt; clock.GetUtcNow() &gt; limit;
+}
+// 本番: new ExpiryChecker(TimeProvider.System)
+// テスト: FakeTimeProvider で時刻を固定して検証</code></pre>
+
+<h3 id="bcl-io">16.3 ファイルIO(File / Directory / Path / Stream)</h3>
+
+<pre><code>// 簡便API: File クラス(小〜中サイズのファイルはこれで十分)
+File.WriteAllText(@"C:\work\memo.txt", "こんにちは", Encoding.UTF8);
+string content = File.ReadAllText(@"C:\work\memo.txt");
+string[] lines = File.ReadAllLines(@"C:\work\list.txt");
+File.AppendAllText(@"C:\work\app.log", $"{DateTime.Now:O} 起動\r\n");
+await File.WriteAllTextAsync(@"C:\work\memo.txt", "非同期版");     // 各メソッドにAsync版あり
+
+// 存在確認・コピー・移動・削除
+if (File.Exists(@"C:\work\memo.txt"))
+    File.Copy(@"C:\work\memo.txt", @"C:\backup\memo.txt", overwrite: true);
+
+// Directory / DirectoryInfo
+Directory.CreateDirectory(@"C:\work\out");                    // 途中の階層もまとめて作成
+foreach (var f in Directory.EnumerateFiles(@"C:\work", "*.csv", SearchOption.AllDirectories))
+    Console.WriteLine(f);
+
+// Path: パス文字列の安全な組み立て(文字列連結でパスを作らない)
+string full = Path.Combine(@"C:\work", "2026", "report.xlsx");
+Path.GetFileName(full);        // report.xlsx
+Path.GetExtension(full);       // .xlsx
+Path.GetDirectoryName(full);   // C:\work\2026
+Path.GetTempPath();            // 一時フォルダ
+
+// Stream: 大きなファイルを少しずつ処理する低水準API
+using var fs = new FileStream(@"C:\work\big.log", FileMode.Open, FileAccess.Read);
+using var sr = new StreamReader(fs, Encoding.UTF8);
+while (await sr.ReadLineAsync() is { } line)
+{
+    // 1行ずつ処理(全部をメモリに読まない)
+}</code></pre>
+
+<h3 id="bcl-json">16.4 System.Text.Json</h3>
+
+<p><strong>System.Text.Json</strong>は.NET標準の高速JSONライブラリです(旧定番のNewtonsoft.Jsonから世代交代済み)。</p>
+
+<pre><code>using System.Text.Json;
+using System.Text.Json.Serialization;
+
+public record Device(
+    [property: JsonPropertyName("device_id")] string DeviceId,
+    string Model,
+    decimal? Temperature,
+    List&lt;string&gt; Tags);
+
+// シリアライズ(C#オブジェクト → JSON文字列)
+var device = new Device("AC-100", "RoomAir X", 25.5m, ["floor1", "office"]);
+var options = new JsonSerializerOptions
+{
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,   // C#のPascal→JSONのcamel
+    WriteIndented = true,                                 // 整形出力
+};
+string json = JsonSerializer.Serialize(device, options);
+
+// デシリアライズ(JSON文字列 → C#オブジェクト)
+var restored = JsonSerializer.Deserialize&lt;Device&gt;(json, options);
+Console.WriteLine(restored!.Model);
+
+// 型を作らず探索的に読む: JsonDocument / JsonNode
+using var doc = JsonDocument.Parse(json);
+decimal? temp = doc.RootElement.GetProperty("temperature").GetDecimal();</code></pre>
+
+<div class="compare">
+<p><strong>SQL Server 2016+のJSON機能との対比:</strong> <code>JsonSerializer.Serialize</code>は<code>FOR JSON PATH</code>、<code>Deserialize</code>/<code>JsonDocument</code>は<code>OPENJSON</code>/<code>JSON_VALUE</code>に対応します。DB内でJSONを組み立てるより、C#側で型付きオブジェクト⇔JSON変換を行うほうが型安全で保守しやすいのが一般的な設計です。</p>
+</div>
+
+<h3 id="bcl-regex">16.5 正規表現</h3>
+
+<pre><code>using System.Text.RegularExpressions;
+
+// 検証
+bool ok = Regex.IsMatch("012-3456", @"^\d{3}-\d{4}$");
+
+// 抽出(グループ)
+var m = Regex.Match("注文番号: ORD-000123 (2026/07/05)", @"ORD-(\d+)");
+if (m.Success) Console.WriteLine(m.Groups[1].Value);      // 000123
+
+// 全件抽出・置換
+foreach (Match hit in Regex.Matches("A1 B22 C333", @"[A-Z]\d+"))
+    Console.WriteLine(hit.Value);
+string masked = Regex.Replace("TEL:090-1234-5678", @"\d{4}$", "****");
+
+// 頻繁に使うパターンはソースジェネレータ版が最速(14.8節)
+public static partial class Patterns
+{
+    [GeneratedRegex(@"^[0-9A-Z]{2,10}$")]
+    public static partial Regex ProductCode();
+}
+bool valid = Patterns.ProductCode().IsMatch("AC100");
+
+// LIKE '%x%' 程度なら Contains/StartsWith で足りる。正規表現は「構造のある文字列」に</code></pre>
+
+<h3 id="bcl-http">16.6 HttpClient</h3>
+
+<pre><code>// HttpClient は「使い回す」のが鉄則(都度newはソケット枯渇の原因)
+// コンソールアプリなら static に1つ / ASP.NET Core なら IHttpClientFactory を使う
+private static readonly HttpClient Http = new()
+{
+    BaseAddress = new Uri("https://api.example.com/"),
+    Timeout = TimeSpan.FromSeconds(30),
+};
+
+// GET(文字列・JSON)
+string body = await Http.GetStringAsync("v1/status");
+var device = await Http.GetFromJsonAsync&lt;Device&gt;("v1/devices/AC-100");   // JSON→型 直変換
+
+// POST(オブジェクト→JSON送信)
+var res = await Http.PostAsJsonAsync("v1/devices", new Device("AC-200", "X2", null, []));
+res.EnsureSuccessStatusCode();          // 2xx以外なら HttpRequestException
+
+// 細かい制御が必要な場合は HttpRequestMessage
+using var req = new HttpRequestMessage(HttpMethod.Get, "v1/secure");
+req.Headers.Authorization = new("Bearer", token);
+using var resp = await Http.SendAsync(req);
+Console.WriteLine((int)resp.StatusCode);</code></pre>
+
+<p>実戦的なWeb API呼び出しの完全な例は17章(e)で扱います。</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="examples">
+<h2>17. 実装例集</h2>
+
+<p>ここまでの知識を総動員した、<strong>そのまま動く</strong>6つの実装例です。いずれも <code>dotnet new console</code>(fのみ <code>dotnet new web</code>)で作ったプロジェクトのProgram.csに貼り付けて動かせます。</p>
+
+<h3 id="ex-calc">17.1 (a) コンソール電卓</h3>
+
+<p>入力の検証(TryParse)、switch式、例外処理、ループの復習を兼ねた最小アプリです。</p>
+
+<p class="code-caption">Program.cs — 四則演算電卓(exitで終了)</p>
+<pre><code>Console.WriteLine("=== コンソール電卓 ===");
+Console.WriteLine("使い方: 数値 演算子 数値 (例: 12.5 * 3)  /  exit で終了");
+
+while (true)                                          // メインループ
+{
+    Console.Write("&gt; ");
+    string? input = Console.ReadLine();               // 1行読み取り(EOFならnull)
+
+    if (input is null or "exit") break;               // 終了条件(パターンマッチ)
+    if (string.IsNullOrWhiteSpace(input)) continue;   // 空行はスキップ
+
+    string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    if (parts.Length != 3)                            // 形式チェック
+    {
+        Console.WriteLine("形式が不正です。例: 10 + 20");
+        continue;
+    }
+
+    // 数値変換は TryParse で安全に(Parseだと不正入力で例外)
+    if (!decimal.TryParse(parts[0], out decimal left) ||
+        !decimal.TryParse(parts[2], out decimal right))
+    {
+        Console.WriteLine("数値を解釈できません。");
+        continue;
+    }
+
+    try
+    {
+        // switch式で演算子を分岐。値を返し、網羅されない場合はthrowで表明
+        decimal result = parts[1] switch
+        {
+            "+" =&gt; left + right,
+            "-" =&gt; left - right,
+            "*" =&gt; left * right,
+            "/" =&gt; right == 0
+                     ? throw new DivideByZeroException()
+                     : left / right,
+            "%" =&gt; left % right,
+            _   =&gt; throw new InvalidOperationException($"未対応の演算子: {parts[1]}")
+        };
+        Console.WriteLine($"= {result:G29}");          // G29: decimalの余分な0を出さない書式
+    }
+    catch (DivideByZeroException)
+    {
+        Console.WriteLine("0では割れません。");
+    }
+    catch (InvalidOperationException ex)
+    {
+        Console.WriteLine(ex.Message);
+    }
+}
+Console.WriteLine("終了します。");</code></pre>
+
+<p>ポイント解説:</p>
+<ul>
+  <li><code>Console.ReadLine()</code>の戻り値は<code>string?</code> — null許容参照型の実践。<code>is null or "exit"</code>のパターンで一括判定</li>
+  <li>ユーザー入力の数値化は<strong>必ずTryParse</strong>(5.6節)。例外をフロー制御に使わない</li>
+  <li>switch式の<code>throw</code>式(7.2節)で「未対応演算子」をその場で表明</li>
+  <li>金額・十進計算なので<code>decimal</code>を採用(4.5節)</li>
+</ul>
+
+<h3 id="ex-csv">17.2 (b) ファイル読み書きとCSV処理</h3>
+
+<p>「機器の点検記録CSVを読み、集計して結果CSVを書き出す」バッチ処理の典型例です。</p>
+
+<p class="code-caption">Program.cs — CSV読み込み→LINQ集計→CSV出力</p>
+<pre><code>using System.Text;
+
+// ---- 1. サンプル入力ファイルを準備(実務では既存ファイルを読む) ----
+string inputPath  = @"C:\work\inspections.csv";
+string outputPath = @"C:\work\summary.csv";
+Directory.CreateDirectory(@"C:\work");                 // フォルダがなければ作る
+
+File.WriteAllText(inputPath, """
+    Date,SiteName,DeviceId,TempC,Status
+    2026-07-01,本社ビル,AC-101,24.5,OK
+    2026-07-01,本社ビル,AC-102,31.2,WARN
+    2026-07-02,物流センター,AC-201,22.8,OK
+    2026-07-02,本社ビル,AC-101,25.0,OK
+    2026-07-03,物流センター,AC-202,35.6,ERROR
+    """, Encoding.UTF8);                               // raw文字列リテラル(4.5節)
+
+// ---- 2. 行を表すrecord(9.1節)。データ運搬にはrecordが最適 ----
+record Inspection(DateOnly Date, string SiteName, string DeviceId, decimal TempC, string Status);
+
+// ---- 3. 読み込み: 1行→recordへの変換関数 ----
+static Inspection ParseLine(string line)
+{
+    var f = line.Split(',');                           // 本格運用では引用符対応のCsvHelper推奨
+    return new Inspection(
+        DateOnly.Parse(f[0]),
+        f[1],
+        f[2],
+        decimal.Parse(f[3]),
+        f[4]);
+}
+
+List&lt;Inspection&gt; records = File.ReadLines(inputPath)  // ReadLines=遅延読み(巨大ファイルもOK)
+    .Skip(1)                                           // ヘッダー行を除外
+    .Where(line =&gt; !string.IsNullOrWhiteSpace(line))
+    .Select(ParseLine)
+    .ToList();
+
+Console.WriteLine($"{records.Count} 件読み込みました。");
+
+// ---- 4. LINQで集計: 拠点ごとの平均温度と異常件数(11.4節) ----
+var summary = records
+    .GroupBy(r =&gt; r.SiteName)                          // GROUP BY SiteName
+    .Select(g =&gt; new
+    {
+        Site     = g.Key,
+        Count    = g.Count(),
+        AvgTemp  = g.Average(r =&gt; r.TempC),
+        Warnings = g.Count(r =&gt; r.Status != "OK"),     // 条件付きCOUNT
+    })
+    .OrderByDescending(x =&gt; x.Warnings);
+
+// ---- 5. 結果をCSVへ書き出し(StringBuilderで組み立て → 一括書き込み) ----
+var sb = new StringBuilder();
+sb.AppendLine("拠点,件数,平均温度,異常件数");
+foreach (var row in summary)
+    sb.AppendLine($"{row.Site},{row.Count},{row.AvgTemp:F1},{row.Warnings}");
+
+await File.WriteAllTextAsync(outputPath, sb.ToString(), Encoding.UTF8);
+Console.WriteLine($"集計結果を {outputPath} に出力しました。");</code></pre>
+
+<div class="note">
+<p><strong>実務メモ:</strong> 引用符・カンマ埋め込み・改行入りセルがあるCSVを自前パースするのは事故のもとです。実務ではNuGetの<strong>CsvHelper</strong>パッケージ(<code>dotnet add package CsvHelper</code>)を使ってください。Excel向けにはUTF-8 BOM付き(<code>new UTF8Encoding(true)</code>)で出力すると文字化けを防げます。</p>
+</div>
+
+<h3 id="ex-sqlclient">17.3 (c) Microsoft.Data.SqlClient で SQL Server CRUD 【最重要】</h3>
+
+<p>SQL Serverへの接続は、現在は<strong>Microsoft.Data.SqlClient</strong>パッケージを使います(2026年7月時点の最新は7.0系)。旧来の<code>System.Data.SqlClient</code>は<strong>非推奨(deprecated)</strong>になっているため、新規コードでは必ずMicrosoft.Data.SqlClientを選んでください。</p>
+
+<pre><code>dotnet new console -n SqlCrudDemo
+cd SqlCrudDemo
+dotnet add package Microsoft.Data.SqlClient</code></pre>
+
+<h4>接続文字列(connection string)の解説</h4>
+
+<p>接続文字列は「どのサーバーの、どのDBに、どの認証で繋ぐか」を表す<code>キー=値;</code>形式の文字列です。SSMSの接続ダイアログで入力する内容の文字列版だと考えてください。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>キー</th><th>意味</th><th>SSMS接続ダイアログとの対応</th></tr></thead>
+  <tbody>
+    <tr><td><code>Server</code>(=Data Source)</td><td>サーバー名/インスタンス。<code>localhost</code>、<code>db01\SQLEXPRESS</code>、<code>tcp:svr,1433</code></td><td>「サーバー名」欄</td></tr>
+    <tr><td><code>Database</code>(=Initial Catalog)</td><td>既定データベース</td><td>「データベースへの接続」</td></tr>
+    <tr><td><code>Integrated Security=true</code></td><td>Windows認証</td><td>「認証: Windows 認証」</td></tr>
+    <tr><td><code>User ID / Password</code></td><td>SQL Server認証</td><td>「SQL Server 認証」のID/PW</td></tr>
+    <tr><td><code>Encrypt</code></td><td>通信暗号化。<strong>SqlClient 4.0以降は既定true(Mandatory)</strong></td><td>「暗号化: 必須」</td></tr>
+    <tr><td><code>TrustServerCertificate=true</code></td><td>サーバー証明書の検証を省略(開発時の自己署名証明書対策)</td><td>「サーバー証明書を信頼する」</td></tr>
+    <tr><td><code>Connection Timeout</code></td><td>接続確立の待ち秒数(既定15)</td><td>接続プロパティ</td></tr>
+    <tr><td><code>Max Pool Size</code> ほか</td><td>接続プール設定(既定100)</td><td>—(アプリ特有)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="warning">
+<p><strong>ハマりどころ:</strong> Microsoft.Data.SqlClientは既定で<code>Encrypt=Mandatory</code>のため、社内の証明書未設定なSQL Serverに繋ぐと「証明書チェーンの検証に失敗しました」エラーになります。開発環境では<code>TrustServerCertificate=true</code>を付け、本番ではサーバーに正式な証明書を設定するのが正道です。また、接続文字列(特にパスワード)はソースに直書きせず、構成ファイル・環境変数・シークレット管理(Azure Key Vault等)へ外出ししてください。</p>
+</div>
+
+<p class="code-caption">Program.cs — 完全なCRUD(テーブル作成 → INSERT → SELECT → UPDATE → DELETE → トランザクション)</p>
+<pre><code>using Microsoft.Data.SqlClient;
+
+// ---- 接続文字列(開発用: ローカルのSQL Server ExpressにWindows認証) ----
+const string connString =
+    @"Server=localhost\SQLEXPRESS;Database=DemoDb;" +
+    "Integrated Security=true;TrustServerCertificate=true;";
+
+// ---- 0. デモ用テーブルの作成(DDL) ----
+await using (var conn = new SqlConnection(connString))     // using必須(12.3節)
+{
+    await conn.OpenAsync();                                 // 接続を開く(非同期)
+    var ddl = new SqlCommand("""
+        IF OBJECT_ID(N'dbo.Products') IS NULL
+        CREATE TABLE dbo.Products (
+            Id        int IDENTITY(1,1) PRIMARY KEY,
+            Code      nvarchar(20)  NOT NULL UNIQUE,
+            Name      nvarchar(100) NOT NULL,
+            UnitPrice decimal(12,2) NOT NULL,
+            UpdatedAt datetime2     NULL
+        );
+        """, conn);
+    await ddl.ExecuteNonQueryAsync();                       // 結果セットを返さないSQLの実行
+}
+
+// ---- 1. INSERT(パラメータ化クエリ = SQLインジェクション対策の絶対原則) ----
+await using (var conn = new SqlConnection(connString))
+{
+    await conn.OpenAsync();
+    var cmd = new SqlCommand("""
+        INSERT INTO dbo.Products (Code, Name, UnitPrice, UpdatedAt)
+        VALUES (@code, @name, @price, SYSDATETIME());
+        SELECT CAST(SCOPE_IDENTITY() AS int);
+        """, conn);
+
+    // @パラメータに値を割り当てる。文字列連結でSQLを組み立てては絶対にいけない
+    cmd.Parameters.Add("@code",  System.Data.SqlDbType.NVarChar, 20).Value = "AC-100";
+    cmd.Parameters.Add("@name",  System.Data.SqlDbType.NVarChar, 100).Value = "ルームエアコン 2.8kW";
+    cmd.Parameters.Add("@price", System.Data.SqlDbType.Decimal).Value = 128000m;
+
+    // ExecuteScalarAsync = 1行1列の値を返す実行(ここでは新しいId)
+    int newId = (int)(await cmd.ExecuteScalarAsync())!;
+    Console.WriteLine($"INSERT完了。新しいId = {newId}");
+}
+
+// ---- 2. SELECT(SqlDataReaderで行を読み取る) ----
+record Product(int Id, string Code, string Name, decimal UnitPrice, DateTime? UpdatedAt);
+var products = new List&lt;Product&gt;();
+
+await using (var conn = new SqlConnection(connString))
+{
+    await conn.OpenAsync();
+    var cmd = new SqlCommand(
+        "SELECT Id, Code, Name, UnitPrice, UpdatedAt FROM dbo.Products WHERE UnitPrice &gt;= @min",
+        conn);
+    cmd.Parameters.AddWithValue("@min", 50000m);            // 簡便版の割り当て
+
+    await using SqlDataReader reader = await cmd.ExecuteReaderAsync();
+    while (await reader.ReadAsync())                        // 1行ずつ前進(カーソルと同じ発想)
+    {
+        products.Add(new Product(
+            reader.GetInt32(0),                             // 列順(0始まり)で取得
+            reader.GetString(1),
+            reader.GetString(2),
+            reader.GetDecimal(3),
+            reader.IsDBNull(4) ? null : reader.GetDateTime(4)   // DBのNULLはIsDBNullで判定!
+        ));
+    }
+}
+products.ForEach(p =&gt; Console.WriteLine($"{p.Id}: {p.Code} {p.Name} {p.UnitPrice:C0}"));
+
+// ---- 3. UPDATE / DELETE(ExecuteNonQuery = 影響行数が返る) ----
+await using (var conn = new SqlConnection(connString))
+{
+    await conn.OpenAsync();
+
+    var upd = new SqlCommand(
+        "UPDATE dbo.Products SET UnitPrice = UnitPrice * @rate, UpdatedAt = SYSDATETIME() WHERE Code = @code",
+        conn);
+    upd.Parameters.AddWithValue("@rate", 0.95m);
+    upd.Parameters.AddWithValue("@code", "AC-100");
+    int updated = await upd.ExecuteNonQueryAsync();
+    Console.WriteLine($"UPDATE: {updated} 行");
+
+    var del = new SqlCommand("DELETE FROM dbo.Products WHERE Code = @code", conn);
+    del.Parameters.AddWithValue("@code", "OLD-999");
+    int deleted = await del.ExecuteNonQueryAsync();
+    Console.WriteLine($"DELETE: {deleted} 行");
+}
+
+// ---- 4. トランザクション(複数DMLをまとめてコミット/ロールバック) ----
+await using (var conn = new SqlConnection(connString))
+{
+    await conn.OpenAsync();
+    await using SqlTransaction tx = (SqlTransaction)await conn.BeginTransactionAsync();
+    try
+    {
+        var c1 = new SqlCommand(
+            "INSERT INTO dbo.Products (Code, Name, UnitPrice) VALUES (@c, @n, @p)", conn, tx);
+        c1.Parameters.AddWithValue("@c", "FL-201");
+        c1.Parameters.AddWithValue("@n", "業務用フィルター");
+        c1.Parameters.AddWithValue("@p", 4800m);
+        await c1.ExecuteNonQueryAsync();
+
+        var c2 = new SqlCommand(
+            "UPDATE dbo.Products SET UpdatedAt = SYSDATETIME() WHERE Code = @c", conn, tx);
+        c2.Parameters.AddWithValue("@c", "AC-100");
+        await c2.ExecuteNonQueryAsync();
+
+        await tx.CommitAsync();                             // 両方成功ならCOMMIT
+        Console.WriteLine("トランザクション コミット");
+    }
+    catch (SqlException ex)
+    {
+        await tx.RollbackAsync();                           // 失敗したらROLLBACK
+        Console.WriteLine($"ロールバックしました: {ex.Number} {ex.Message}");
+        // ex.Number 例: 2627/2601=一意制約違反, 547=FK違反, 1205=デッドロック
+        throw;
+    }
+}</code></pre>
+
+<p>行ごとの要点:</p>
+<ul>
+  <li><strong>SqlConnection + using</strong> — Disposeで接続をプールに返す。接続プーリングにより、usingで「閉じて」も物理接続は再利用されるので、都度open/closeで問題ない</li>
+  <li><strong>パラメータ化(@name)</strong> — SQLインジェクション防止・プラン再利用の両面で必須。T-SQLの<code>sp_executesql @params</code>と同じ理屈</li>
+  <li><strong>ExecuteNonQueryAsync / ExecuteScalarAsync / ExecuteReaderAsync</strong> — 「影響行数だけ / 単一値 / 結果セット」の3兄弟</li>
+  <li><strong>DBNull</strong> — DBのNULLは<code>reader.IsDBNull(i)</code>で判定してC#の<code>null</code>へ変換(5.2節の対応表)</li>
+  <li><strong>SqlException.Number</strong> — SQL Serverのエラー番号がそのまま入る。デッドロック(1205)のリトライ処理などに使う</li>
+</ul>
+
+<div class="compare">
+<p><strong>SSMS実行との対応:</strong> このプログラムがやっているのは、SSMSで「接続ダイアログでサーバーに繋ぎ、クエリを書いてF5」する操作のプログラム版です。<code>SqlCommand</code>=クエリウィンドウ、<code>ExecuteReader</code>=結果グリッド、<code>SqlTransaction</code>=<code>BEGIN TRAN〜COMMIT/ROLLBACK</code>。ストアドプロシージャを呼ぶ場合は<code>cmd.CommandType = CommandType.StoredProcedure; cmd.CommandText = "dbo.usp_GetProducts";</code>とし、OUTPUTパラメータは<code>param.Direction = ParameterDirection.Output</code>で受け取ります。</p>
+</div>
+
+<h3 id="ex-efcore">17.4 (d) EF Core で同じCRUD(Code First・マイグレーション)</h3>
+
+<p><strong>Entity Framework Core(EF Core)</strong>はMicrosoft公式のO/Rマッパー(オブジェクトとテーブルの対応付けを自動化するライブラリ)です。SQLを手書きせず、C#のクラスとLINQでDBを操作します。最新はEF Core 10(.NET 10と同時リリースのLTS)です。</p>
+
+<pre><code>dotnet new console -n EfCrudDemo
+cd EfCrudDemo
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer
+dotnet add package Microsoft.EntityFrameworkCore.Design
+dotnet tool install --global dotnet-ef        # マイグレーション用CLIツール(初回のみ)</code></pre>
+
+<p class="code-caption">エンティティとDbContext(Code First: C#クラスが正、テーブルは生成物)</p>
+<pre><code>using Microsoft.EntityFrameworkCore;
+
+// ---- エンティティ = テーブルに対応するクラス ----
+public class Product
+{
+    public int Id { get; set; }                        // 慣例で Id → 主キー+IDENTITY
+    public required string Code { get; set; }
+    public required string Name { get; set; }
+    public decimal UnitPrice { get; set; }
+    public DateTime? UpdatedAt { get; set; }           // null許容 → NULL列
+
+    public List&lt;OrderLine&gt; OrderLines { get; } = [];  // ナビゲーションプロパティ(1対多)
+}
+
+public class OrderLine
+{
+    public int Id { get; set; }
+    public int ProductId { get; set; }                 // 外部キー
+    public Product Product { get; set; } = null!;
+    public int Qty { get; set; }
+}
+
+// ---- DbContext = データベースとの会話の窓口(接続+変更追跡+SQL生成) ----
+public class ShopContext : DbContext
+{
+    public DbSet&lt;Product&gt; Products =&gt; Set&lt;Product&gt;();       // DbSet = テーブル
+    public DbSet&lt;OrderLine&gt; OrderLines =&gt; Set&lt;OrderLine&gt;();
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options) =&gt;
+        options.UseSqlServer(
+            @"Server=localhost\SQLEXPRESS;Database=EfDemoDb;" +
+            "Integrated Security=true;TrustServerCertificate=true;");
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // Fluent APIで細部を指定(属性でも可)
+        modelBuilder.Entity&lt;Product&gt;(e =&gt;
+        {
+            e.Property(p =&gt; p.Code).HasMaxLength(20);
+            e.HasIndex(p =&gt; p.Code).IsUnique();             // UNIQUE INDEX
+            e.Property(p =&gt; p.UnitPrice).HasPrecision(12, 2);
+        });
+    }
+}</code></pre>
+
+<p class="code-caption">マイグレーション — モデルの変更履歴をDDLとして管理する仕組み</p>
+<pre><code># モデルからマイグレーション(差分DDLのC#コード)を生成
+dotnet ef migrations add InitialCreate
+
+# データベースへ適用(DBがなければ作成される)
+dotnet ef database update
+
+# 以後、モデルを変更するたびに add → update を繰り返す
+# 生成されるSQLを確認したい場合: dotnet ef migrations script</code></pre>
+
+<div class="note">
+<p><strong>マイグレーションの意義:</strong> 「テーブル定義変更のALTER文を手で管理する」作業を、C#モデルとの差分から自動生成・バージョン管理する仕組みです。DBスキーマがGit履歴に乗り、開発・検証・本番へ同じ変更を確実に適用できます。既存DBから逆にモデルを生成する「Database First」(<code>dotnet ef dbcontext scaffold</code>)もあり、既存業務DBに後からアプリを作る場合はこちらが便利です。</p>
+</div>
+
+<p class="code-caption">Program.cs — EF CoreによるCRUD</p>
+<pre><code>using Microsoft.EntityFrameworkCore;
+
+// ---- CREATE ----
+await using (var db = new ShopContext())
+{
+    db.Products.Add(new Product { Code = "AC-100", Name = "ルームエアコン 2.8kW", UnitPrice = 128000m });
+    db.Products.Add(new Product { Code = "FL-201", Name = "業務用フィルター",     UnitPrice = 4800m });
+    int affected = await db.SaveChangesAsync();     // ここで初めてINSERT文が発行される
+    Console.WriteLine($"{affected} 行追加");
+}
+
+// ---- READ(LINQがSQLに翻訳される: 11.3節のIQueryable) ----
+await using (var db = new ShopContext())
+{
+    List&lt;Product&gt; expensive = await db.Products
+        .Where(p =&gt; p.UnitPrice &gt;= 50000m)           // → WHERE [p].[UnitPrice] &gt;= 50000
+        .OrderByDescending(p =&gt; p.UnitPrice)         // → ORDER BY ... DESC
+        .ToListAsync();                              // ここでSELECTが実行される
+
+    Product? one = await db.Products.SingleOrDefaultAsync(p =&gt; p.Code == "AC-100");
+
+    // 読み取り専用のクエリは AsNoTracking で高速化(変更追跡を省略)
+    var summary = await db.Products.AsNoTracking()
+        .GroupBy(p =&gt; p.UnitPrice &gt;= 50000m)
+        .Select(g =&gt; new { High = g.Key, Count = g.Count() })
+        .ToListAsync();
+}
+
+// ---- UPDATE(取得→変更→SaveChanges: 変更追跡が差分UPDATEを自動生成) ----
+await using (var db = new ShopContext())
+{
+    var target = await db.Products.SingleAsync(p =&gt; p.Code == "AC-100");
+    target.UnitPrice *= 0.95m;
+    target.UpdatedAt = DateTime.UtcNow;
+    await db.SaveChangesAsync();                     // UPDATE ... SET UnitPrice=@p0, UpdatedAt=@p1 WHERE Id=@p2
+
+    // 大量一括更新は ExecuteUpdate(EF Core 7+): 1文のUPDATEを直接発行
+    await db.Products
+        .Where(p =&gt; p.UpdatedAt == null)
+        .ExecuteUpdateAsync(s =&gt; s.SetProperty(p =&gt; p.UpdatedAt, DateTime.UtcNow));
+}
+
+// ---- DELETE ----
+await using (var db = new ShopContext())
+{
+    var fl = await db.Products.SingleOrDefaultAsync(p =&gt; p.Code == "FL-201");
+    if (fl is not null)
+    {
+        db.Products.Remove(fl);
+        await db.SaveChangesAsync();                 // DELETE FROM ... WHERE Id=@p0
+    }
+
+    // 一括削除(1文のDELETE)
+    await db.OrderLines.Where(l =&gt; l.Qty == 0).ExecuteDeleteAsync();
+}
+
+// ---- トランザクション: SaveChangesは自動的に1トランザクション。複数まとめる場合: ----
+await using (var db = new ShopContext())
+await using (var tx = await db.Database.BeginTransactionAsync())
+{
+    // ...複数のSaveChangesAsync...
+    await tx.CommitAsync();
+}</code></pre>
+
+<div class="compare">
+<p><strong>生SQL(ADO.NET)とEF Coreの使い分け:</strong> EF Coreは「定型CRUDの生産性・型安全・スキーマ管理」で圧勝しますが、発行されるSQLをログで確認する習慣(<code>options.LogTo(Console.WriteLine)</code>)を持たないと、N+1問題(7.3節)や巨大JOINを見逃します。帳票・集計のような複雑クエリは、T-SQLの腕を活かして<code>FromSqlInterpolated</code>(生SQL+パラメータ化)やDapper、ビュー/ストアドの利用に切り替えるのが実務的なバランスです。<strong>「EF Coreが基本、性能クリティカルはSQL直書き」</strong>のハイブリッドが定石です。</p>
+</div>
+
+<h3 id="ex-http">17.5 (e) HttpClient で Web API 呼び出し + JSONデシリアライズ</h3>
+
+<p class="code-caption">Program.cs — 公開API(JSONPlaceholder)からTODO一覧を取得・集計・投稿</p>
+<pre><code>using System.Net.Http.Json;      // GetFromJsonAsync等の拡張メソッド
+
+// ---- 応答JSONに対応するrecord(プロパティ名はJSONのキーと大文字小文字を無視して一致) ----
+public record TodoItem(int UserId, int Id, string Title, bool Completed);
+
+// HttpClientは1つを使い回す(16.6節)
+using var http = new HttpClient
+{
+    BaseAddress = new Uri("https://jsonplaceholder.typicode.com/"),
+    Timeout = TimeSpan.FromSeconds(10),
+};
+
+try
+{
+    // ---- GET + JSON→List&lt;TodoItem&gt; への直接変換 ----
+    List&lt;TodoItem&gt;? todos = await http.GetFromJsonAsync&lt;List&lt;TodoItem&gt;&gt;("todos");
+    ArgumentNullException.ThrowIfNull(todos);
+
+    Console.WriteLine($"取得: {todos.Count} 件");
+
+    // LINQで「ユーザー別の完了率」を集計
+    var byUser = todos
+        .GroupBy(t =&gt; t.UserId)
+        .Select(g =&gt; new
+        {
+            UserId = g.Key,
+            Total = g.Count(),
+            DoneRate = (double)g.Count(t =&gt; t.Completed) / g.Count(),
+        })
+        .OrderByDescending(x =&gt; x.DoneRate)
+        .Take(3);
+
+    foreach (var u in byUser)
+        Console.WriteLine($"User {u.UserId}: 完了率 {u.DoneRate:P0} ({u.Total}件)");
+
+    // ---- POST: オブジェクトをJSONとして送信 ----
+    var newTodo = new { userId = 1, title = "C#ガイドを読み終える", completed = false };
+    HttpResponseMessage res = await http.PostAsJsonAsync("todos", newTodo);
+    res.EnsureSuccessStatusCode();                        // 2xx以外は例外に
+
+    // 応答ボディのJSONを読む
+    var created = await res.Content.ReadFromJsonAsync&lt;TodoItem&gt;();
+    Console.WriteLine($"作成された仮ID: {created?.Id}");
+}
+catch (HttpRequestException ex)          // DNS失敗・接続拒否・4xx/5xx(EnsureSuccess...)
+{
+    Console.WriteLine($"HTTPエラー: {ex.StatusCode} {ex.Message}");
+}
+catch (TaskCanceledException)            // Timeout超過はこの例外になる
+{
+    Console.WriteLine("タイムアウトしました");
+}</code></pre>
+
+<p>ポイント解説:</p>
+<ul>
+  <li><code>System.Net.Http.Json</code>の拡張メソッド(<code>GetFromJsonAsync</code>/<code>PostAsJsonAsync</code>)でJSON⇔オブジェクト変換が1行になる(内部はSystem.Text.Json)</li>
+  <li>プロパティ名の対応は既定で大文字小文字を無視。ズレる場合は<code>[JsonPropertyName]</code>(16.4節)</li>
+  <li>失敗系は<code>HttpRequestException</code>(通信・ステータス異常)と<code>TaskCanceledException</code>(タイムアウト)の2系統を押さえる</li>
+  <li>本格運用ではリトライ(Polly)や<code>IHttpClientFactory</code>(ASP.NET Core)を併用する</li>
+</ul>
+
+<h3 id="ex-minimalapi">17.6 (f) ASP.NET Core Minimal API 最小例</h3>
+
+<p><strong>Minimal API</strong>は、最小限のコードでHTTP APIを立てるASP.NET Coreのスタイルです。数行で実用的なREST APIになります。</p>
+
+<pre><code>dotnet new web -n MiniApi     # 「空のASP.NET Core」テンプレート
+cd MiniApi
+dotnet run                    # → http://localhost:5xxx で起動</code></pre>
+
+<p class="code-caption">Program.cs — インメモリの機器管理API(GET/POST/PUT/DELETE)</p>
+<pre><code>var builder = WebApplication.CreateBuilder(args);   // アプリの構成(DI・設定・ログ)
+builder.Services.AddSingleton&lt;DeviceStore&gt;();       // DIコンテナにサービス登録
+
+var app = builder.Build();                          // HTTPパイプラインの構築
+
+// ---- ルーティング: HTTPメソッド+パス → ハンドラ(ラムダ式) ----
+app.MapGet("/", () =&gt; "機器管理API 稼働中");
+
+// GET /devices?minKw=2  — クエリ文字列は引数名で自動バインド
+app.MapGet("/devices", (DeviceStore store, decimal? minKw) =&gt;
+    store.All().Where(d =&gt; minKw is null || d.KwCapacity &gt;= minKw));
+
+// GET /devices/AC-100 — ルートパラメータ {code} が引数へ
+app.MapGet("/devices/{code}", (string code, DeviceStore store) =&gt;
+    store.Find(code) is { } device
+        ? Results.Ok(device)                        // 200 + JSON
+        : Results.NotFound(new { message = $"{code} は存在しません" }));   // 404
+
+// POST /devices — リクエストボディのJSONが record へ自動デシリアライズ
+app.MapPost("/devices", (Device device, DeviceStore store) =&gt;
+{
+    if (!store.TryAdd(device))
+        return Results.Conflict(new { message = "コード重複" });           // 409
+    return Results.Created($"/devices/{device.Code}", device);             // 201
+});
+
+// PUT / DELETE
+app.MapPut("/devices/{code}", (string code, Device device, DeviceStore store) =&gt;
+    store.Update(code, device) ? Results.NoContent() : Results.NotFound());
+app.MapDelete("/devices/{code}", (string code, DeviceStore store) =&gt;
+    store.Remove(code) ? Results.NoContent() : Results.NotFound());
+
+app.Run();                                          // サーバー起動(ここでブロック)
+
+// ---- モデルとストア(デモ用のスレッドセーフなインメモリ実装) ----
+public record Device(string Code, string Model, decimal KwCapacity);
+
+public class DeviceStore
+{
+    private readonly System.Collections.Concurrent.ConcurrentDictionary&lt;string, Device&gt; _map = new();
+    public IEnumerable&lt;Device&gt; All() =&gt; _map.Values;
+    public Device? Find(string code) =&gt; _map.TryGetValue(code, out var d) ? d : null;
+    public bool TryAdd(Device d) =&gt; _map.TryAdd(d.Code, d);
+    public bool Update(string code, Device d) =&gt; _map.TryGetValue(code, out var old) &amp;&amp; _map.TryUpdate(code, d with { Code = code }, old);
+    public bool Remove(string code) =&gt; _map.TryRemove(code, out _);
+}</code></pre>
+
+<pre><code># 動作確認(PowerShell)
+Invoke-RestMethod http://localhost:5000/devices -Method Post -ContentType "application/json" `
+  -Body '{"code":"AC-100","model":"RoomAir X","kwCapacity":2.8}'
+Invoke-RestMethod http://localhost:5000/devices
+Invoke-RestMethod http://localhost:5000/devices/AC-100</code></pre>
+
+<p>ポイント解説:</p>
+<ul>
+  <li><strong>DI(Dependency Injection:依存性の注入)</strong> — <code>AddSingleton</code>で登録したサービスが、ハンドラの引数に自動で渡される。ASP.NET Coreの根幹機構</li>
+  <li><strong>モデルバインディング</strong> — ルート値・クエリ文字列・JSONボディが、引数の型に応じて自動変換される</li>
+  <li><strong><code>Results.Ok / Created / NotFound ...</code></strong> — HTTPステータスコードを型安全に返す</li>
+  <li>実務ではここに EF Core(17.4)を組み合わせ、<code>DeviceStore</code>の代わりに<code>DbContext</code>をDI登録(<code>AddDbContext</code>)するのが標準構成</li>
+</ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="conventions">
+<h2>18. コーディング規約とイディオム</h2>
+
+<h3 id="conv-naming">18.1 Microsoft公式規約(命名・レイアウト)</h3>
+
+<p>C#にはMicrosoft公式のコーディング規約があり、.NET自体のソースコードもこれに従っています。チームの規約が特になければこれを採用するのが標準です。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>対象</th><th>スタイル</th><th>例</th></tr></thead>
+  <tbody>
+    <tr><td>クラス / struct / record / enum</td><td>PascalCase</td><td><code>InvoiceGenerator</code>, <code>OrderStatus</code></td></tr>
+    <tr><td>インターフェイス</td><td>I + PascalCase</td><td><code>IRepository</code>, <code>IDisposable</code></td></tr>
+    <tr><td>メソッド / プロパティ / イベント</td><td>PascalCase</td><td><code>CalcTotal()</code>, <code>UnitPrice</code></td></tr>
+    <tr><td>非同期メソッド</td><td>〜Async</td><td><code>SaveChangesAsync()</code></td></tr>
+    <tr><td>ローカル変数 / 引数</td><td>camelCase</td><td><code>unitPrice</code>, <code>maxRetry</code></td></tr>
+    <tr><td>privateフィールド</td><td>_camelCase</td><td><code>_connectionString</code></td></tr>
+    <tr><td>定数(const)</td><td>PascalCase</td><td><code>MaxPageSize</code></td></tr>
+    <tr><td>型パラメータ</td><td>T + PascalCase</td><td><code>TEntity</code>, <code>TKey</code></td></tr>
+    <tr><td>名前空間</td><td>PascalCase(会社.製品.機能)</td><td><code>Contoso.Billing.Reports</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>レイアウトの要点:</p>
+<ul>
+  <li>インデントは<strong>スペース4つ</strong>(タブではなく)</li>
+  <li>波かっこは<strong>新しい行に置く</strong>(Allmanスタイル)— JavaやJSと異なるC#の特徴</li>
+  <li>1行1文・1ファイル1公開型が原則</li>
+  <li><code>using</code>ディレクティブはファイル先頭・System系を先に</li>
+</ul>
+
+<p class="code-caption">よく使うイディオム(現代C#らしい書き方)</p>
+<pre><code>// 早期リターン(ガード句)でネストを浅く
+public decimal CalcDiscount(Customer? c)
+{
+    if (c is null) return 0m;
+    if (!c.IsActive) return 0m;
+    return c.Rank switch { "Gold" =&gt; 0.1m, "Silver" =&gt; 0.05m, _ =&gt; 0m };
+}
+
+// 文字列の空チェックは IsNullOrWhiteSpace
+if (string.IsNullOrWhiteSpace(input)) return;
+
+// マジックナンバーを避け、const / enum に名前を付ける
+private const int MaxRetryCount = 3;
+
+// nameof で文字列にシンボル名を埋め込む(リネームに強い)
+throw new ArgumentNullException(nameof(customer));</code></pre>
+
+<h3 id="conv-editorconfig">18.2 .editorconfig</h3>
+
+<p><strong>.editorconfig</strong>はコードスタイルをリポジトリに定義するファイルで、Visual Studio / VS Code / dotnet CLIが共通に解釈します。規約を「文書」ではなく「ツールの設定」として強制できるのが要点です。</p>
+
+<p class="code-caption">.editorconfig の例(ソリューション直下に置く)</p>
+<pre><code>root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+charset = utf-8-bom
+end_of_line = crlf
+
+# 命名規則違反やスタイル逸脱を警告に昇格
+dotnet_diagnostic.IDE1006.severity = warning     # 命名規則
+csharp_style_var_when_type_is_apparent = true
+csharp_new_line_before_open_brace = all
+
+# コードスタイルをビルド時にも検査(.csproj側)
+# &lt;EnforceCodeStyleInBuild&gt;true&lt;/EnforceCodeStyleInBuild&gt;</code></pre>
+
+<pre><code># フォーマットの自動適用(CIで検査も可能)
+dotnet format          # .editorconfig に従ってコード整形
+dotnet format --verify-no-changes    # 違反があれば失敗(CI用)</code></pre>
+
+<h3 id="conv-analyzer">18.3 Roslynアナライザー</h3>
+
+<p><strong>Roslynアナライザー</strong>は、コンパイル中にコードの問題(バグの芽・性能問題・セキュリティ)を検出する静的解析プラグインです。.NET SDKには標準アナライザーが同梱されており、<code>CAxxxx</code>(コード分析)や<code>IDExxxx</code>(スタイル)の警告として現れます。</p>
+
+<pre><code>&lt;!-- .csproj: 解析レベルの引き上げ --&gt;
+&lt;PropertyGroup&gt;
+  &lt;AnalysisLevel&gt;latest-recommended&lt;/AnalysisLevel&gt;
+  &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;   &lt;!-- 警告をエラー扱いに --&gt;
+&lt;/PropertyGroup&gt;</code></pre>
+
+<ul>
+  <li>例: <code>CA2100</code>(SQLインジェクションの可能性)、<code>CA1305</code>(カルチャ未指定)、<code>CA2007</code>(ConfigureAwait)など</li>
+  <li>追加パッケージ例: <code>Microsoft.CodeAnalysis.NetAnalyzers</code>(標準)、<code>SonarAnalyzer.CSharp</code>、<code>StyleCop.Analyzers</code></li>
+  <li>IDE上では電球アイコンの「クイックアクション」として自動修正が提示される</li>
+</ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="testing">
+<h2>19. テスト</h2>
+
+<h3 id="test-xunit">19.1 xUnit 最小例</h3>
+
+<p><strong>xUnit</strong>は.NETで最も広く使われるテストフレームワークです(他にNUnit、MSTest)。テストは「別プロジェクト」として作り、テスト対象プロジェクトを参照します。</p>
+
+<pre><code># ソリューション構成の例
+dotnet new sln -n Shop
+dotnet new classlib -n Shop.Core
+dotnet new xunit -n Shop.Core.Tests
+dotnet sln add Shop.Core Shop.Core.Tests
+dotnet add Shop.Core.Tests reference Shop.Core</code></pre>
+
+<p class="code-caption">Shop.Core/TaxCalculator.cs — テスト対象</p>
+<pre><code>namespace Shop.Core;
+
+public static class TaxCalculator
+{
+    /// &lt;summary&gt;税込金額を計算する(1円未満切り捨て)&lt;/summary&gt;
+    public static decimal AddTax(decimal price, decimal rate = 0.10m)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(price);
+        return Math.Floor(price * (1 + rate));
+    }
+}</code></pre>
+
+<p class="code-caption">Shop.Core.Tests/TaxCalculatorTests.cs</p>
+<pre><code>using Shop.Core;
+using Xunit;
+
+public class TaxCalculatorTests
+{
+    [Fact]                                       // [Fact] = 引数なしの単一テスト
+    public void AddTax_標準税率で1割増しになる()
+    {
+        // Arrange(準備)- Act(実行)- Assert(検証)の3段構成
+        decimal price = 1000m;
+
+        decimal actual = TaxCalculator.AddTax(price);
+
+        Assert.Equal(1100m, actual);
+    }
+
+    [Theory]                                     // [Theory] = データ駆動テスト
+    [InlineData(1000, 0.10, 1100)]
+    [InlineData(1000, 0.08, 1080)]
+    [InlineData(999,  0.10, 1098)]               // 1098.9 → 切り捨て
+    [InlineData(0,    0.10, 0)]
+    public void AddTax_各種入力(decimal price, decimal rate, decimal expected)
+    {
+        Assert.Equal(expected, TaxCalculator.AddTax(price, rate));
+    }
+
+    [Fact]
+    public void AddTax_負の金額は例外()
+    {
+        Assert.Throws&lt;ArgumentOutOfRangeException&gt;(() =&gt; TaxCalculator.AddTax(-1m));
+    }
+}</code></pre>
+
+<h3 id="test-cli">19.2 dotnet test</h3>
+
+<pre><code>dotnet test                                   # ソリューション内の全テストを実行
+dotnet test --filter "AddTax_負の金額は例外"   # 名前で絞り込み
+dotnet test --logger "console;verbosity=detailed"
+dotnet test --collect:"XPlat Code Coverage"   # カバレッジ計測
+
+# 出力例
+#   成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6</code></pre>
+
+<div class="note">
+<p>Visual Studioでは「テストエクスプローラー」、VS Code(C# Dev Kit)では「Testing」パネルからGUIでテストを実行・デバッグできます。DBに依存するロジックはTimeProvider(16.2節)やインターフェイス+モック(Moqパッケージ等)で外部依存を切り離すのが定石、EF Coreはインメモリプロバイダーより「実DBに近いSQLiteまたはテストコンテナ」が推奨です。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="ecosystem">
+<h2>20. エコシステムと学習リソース</h2>
+
+<h3 id="eco-frameworks">20.1 主要フレームワーク一覧</h3>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>フレームワーク</th><th>分野</th><th>概要・選定基準</th></tr></thead>
+  <tbody>
+    <tr><td><strong>ASP.NET Core</strong></td><td>Web / API</td><td>Web開発の本命。Minimal API(軽量)/ MVC(大規模)/ Razor Pages(ページ中心)。業務Webシステムの第一候補</td></tr>
+    <tr><td><strong>Blazor</strong></td><td>Web UI</td><td>C#だけでブラウザのインタラクティブUIを構築(Server / WebAssembly / 統合のUnited)。JavaScriptを書きたくないC#チームに人気</td></tr>
+    <tr><td><strong>WPF</strong></td><td>Windowsデスクトップ</td><td>XAMLベースのリッチクライアント。現行.NET上でサポート継続。業務デスクトップの主力</td></tr>
+    <tr><td><strong>Windows Forms</strong></td><td>Windowsデスクトップ</td><td>最も歴史のあるGUI。ドラッグ&amp;ドロップで素早く画面が作れる。レガシー資産が豊富で保守需要大</td></tr>
+    <tr><td><strong>.NET MAUI</strong></td><td>クロスプラットフォーム</td><td>1コードでWindows/macOS/iOS/Android。モバイルを含む社内アプリに</td></tr>
+    <tr><td><strong>Unity</strong></td><td>ゲーム/3D</td><td>世界最大級のゲームエンジン。スクリプトはC#(独自ランタイム。言語バージョンはやや遅行)</td></tr>
+    <tr><td><strong>Worker Service / Windowsサービス</strong></td><td>バッチ・常駐</td><td><code>dotnet new worker</code>。夜間バッチ、キュー処理、常駐監視に</td></tr>
+    <tr><td><strong>EF Core / Dapper</strong></td><td>データアクセス</td><td>O/Rマッパー(17.4節)/ 軽量マッパー。SQL Serverとの接続層</td></tr>
+    <tr><td><strong>Azure Functions</strong></td><td>サーバーレス</td><td>イベント駆動の関数実行。Azure連携バッチ・APIに</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="eco-resources">20.2 公式ドキュメント・コミュニティ</h3>
+
+<ul>
+  <li><strong>C# 公式ドキュメント</strong> — <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/dotnet/csharp/">learn.microsoft.com/ja-jp/dotnet/csharp/</a>(言語リファレンス・チュートリアル。日本語訳あり)</li>
+  <li><strong>.NET 公式ドキュメント</strong> — <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/dotnet/">learn.microsoft.com/ja-jp/dotnet/</a></li>
+  <li><strong>C# 14 の新機能</strong> — <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/dotnet/csharp/whats-new/csharp-14">learn.microsoft.com/ja-jp/dotnet/csharp/whats-new/csharp-14</a></li>
+  <li><strong>.NET 10 の新機能</strong> — <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/dotnet/core/whats-new/dotnet-10/overview">learn.microsoft.com/ja-jp/dotnet/core/whats-new/dotnet-10/overview</a></li>
+  <li><strong>.NET サポートポリシー(LTS/STS)</strong> — <a target="_blank" rel="noopener" href="https://dotnet.microsoft.com/ja-jp/platform/support/policy/dotnet-core">dotnet.microsoft.com/ja-jp/platform/support/policy/dotnet-core</a></li>
+  <li><strong>EF Core</strong> — <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/ef/core/">learn.microsoft.com/ja-jp/ef/core/</a></li>
+  <li><strong>Microsoft.Data.SqlClient(ADO.NET)</strong> — <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/sql/connect/ado-net/">learn.microsoft.com/ja-jp/sql/connect/ado-net/</a></li>
+  <li><strong>ASP.NET Core</strong> — <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/aspnet/core/">learn.microsoft.com/ja-jp/aspnet/core/</a></li>
+  <li><strong>APIブラウザー(全クラス検索)</strong> — <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/dotnet/api/">learn.microsoft.com/ja-jp/dotnet/api/</a></li>
+  <li><strong>.NET Blog(公式・リリース情報)</strong> — <a target="_blank" rel="noopener" href="https://devblogs.microsoft.com/dotnet/">devblogs.microsoft.com/dotnet/</a></li>
+  <li><strong>言語設計リポジトリ</strong> — <a target="_blank" rel="noopener" href="https://github.com/dotnet/csharplang">github.com/dotnet/csharplang</a> / ランタイム: <a target="_blank" rel="noopener" href="https://github.com/dotnet/runtime">github.com/dotnet/runtime</a></li>
+  <li><strong>NuGet Gallery</strong> — <a target="_blank" rel="noopener" href="https://www.nuget.org/">nuget.org</a></li>
+  <li><strong>コミュニティ</strong> — Stack Overflow(csharpタグ)、Qiita/Zennの「C#」タグ、Microsoft Q&amp;A</li>
+</ul>
+
+<div class="note">
+<p><strong>学習の進め方(この読者への提案):</strong> (1) 4〜7章の基本文法+17章(a)(b)を写経 → (2) 11章LINQをT-SQL対応表で腹落ちさせる → (3) 17章(c)で手元のSQL Serverに実際に接続 → (4) 12〜13章(using・async)を読み直してコードの意味を完全理解 → (5) EF Core・Minimal APIへ進む、の順が最短ルートです。</p>
+</div>
+</section>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+
+<footer>
+  <p>作成日: 2026年7月 | プログラミング言語学習ガイド — C#編</p>
+  <p>記載のバージョン情報(C# 14 / .NET 10 LTS、.NET 8・9のサポート終了 2026-11-10、Microsoft.Data.SqlClient 7.0系、EF Core 10)は2026年7月時点の確認内容です。</p>
+  <p>確認した公式ドキュメント:
+    <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/dotnet/csharp/">C#ドキュメント</a> /
+    <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-14">What's new in C# 14</a> /
+    <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/overview">What's new in .NET 10</a> /
+    <a target="_blank" rel="noopener" href="https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core">.NET support policy</a> /
+    <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/sql/connect/ado-net/introduction-microsoft-data-sqlclient-namespace">Microsoft.Data.SqlClient</a> /
+    <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/ef/core/what-is-new/">EF Core releases</a>
+  </p>
+</footer>
+
+</div>
+</body>
+</html>

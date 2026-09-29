@@ -1,0 +1,3399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go 完全ガイド | プログラミング言語学習ガイド</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="container">
+
+<nav class="site-nav" id="top">
+  <a href="index.html">🏠 総合インデックス</a>
+  <a href="fundamentals.html">共通基礎</a>
+  <a href="csharp.html">C#</a>
+  <a href="python.html">Python</a>
+  <a href="javascript.html">JavaScript</a>
+  <a href="typescript.html">TypeScript</a>
+  <a href="java.html">Java</a>
+  <a href="go.html" class="current">Go</a>
+  <a href="rust.html">Rust</a>
+</nav>
+
+<header class="lang-header">
+  <h1>Go</h1>
+  <p class="subtitle">Google発、クラウド時代の標準言語。「シンプルさは複雑さに勝る」を貫く、単一バイナリ×圧倒的並行処理の実用主義言語</p>
+  <div class="meta">
+    <span class="version-badge">最新: Go 1.26(2026年2月リリース)</span>
+    <span class="version-badge">登場: 2009年(Go 1は2012年)</span>
+    <span class="version-badge">静的型付け / ネイティブコンパイル / GCあり</span>
+    <span class="version-badge">Docker・KubernetesはGo製</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#about">Goとは</a>
+      <ol>
+        <li><a href="#about-history">誕生の経緯 — UNIXの父たちの「怒り」</a></li>
+        <li><a href="#about-philosophy">設計思想 — 機能を「増やさない」哲学</a></li>
+        <li><a href="#about-usage">主な用途と採用実績</a></li>
+        <li><a href="#about-versions">バージョン史と互換性保証</a></li>
+      </ol>
+    </li>
+    <li><a href="#execution">実行モデル</a>
+      <ol>
+        <li><a href="#exec-compile">ネイティブコンパイルと単一バイナリ</a></li>
+        <li><a href="#exec-cross">クロスコンパイル</a></li>
+        <li><a href="#exec-gc">ガベージコレクション(GC)</a></li>
+        <li><a href="#exec-scheduler">goroutineスケジューラ(GMPモデル)概説</a></li>
+      </ol>
+    </li>
+    <li><a href="#setup">環境構築(Windows)</a>
+      <ol>
+        <li><a href="#setup-install">公式インストーラでのセットアップ</a></li>
+        <li><a href="#setup-hello">Hello, World — go run と go build</a></li>
+        <li><a href="#setup-vscode">VS Code + Go拡張(gopls)</a></li>
+      </ol>
+    </li>
+    <li><a href="#syntax-basic">基本文法</a>
+      <ol>
+        <li><a href="#syntax-package">パッケージと main 関数</a></li>
+        <li><a href="#syntax-gofmt">gofmt — 議論を終わらせるフォーマッタ</a></li>
+        <li><a href="#syntax-comment">コメントとセミコロン自動挿入</a></li>
+        <li><a href="#syntax-identifier">識別子 — 大文字始まり=公開の規則</a></li>
+      </ol>
+    </li>
+    <li><a href="#types">変数と型</a>
+      <ol>
+        <li><a href="#types-var">var 宣言と := (短縮変数宣言)</a></li>
+        <li><a href="#types-zero">ゼロ値の概念</a></li>
+        <li><a href="#types-basic">基本型一覧</a></li>
+        <li><a href="#types-const">定数と iota</a></li>
+        <li><a href="#types-conv">型変換は常に明示的</a></li>
+      </ol>
+    </li>
+    <li><a href="#operators">演算子</a></li>
+    <li><a href="#control">制御構文</a>
+      <ol>
+        <li><a href="#control-if">if — 初期化文付き条件分岐</a></li>
+        <li><a href="#control-for">for — ループはこれ一つ</a></li>
+        <li><a href="#control-switch">switch — fallthrough と型switch</a></li>
+        <li><a href="#control-defer">defer — 後始末の予約</a></li>
+        <li><a href="#control-goto">goto・ラベル付きbreak/continue</a></li>
+      </ol>
+    </li>
+    <li><a href="#composite">複合型</a>
+      <ol>
+        <li><a href="#composite-array">配列 — 固定長・値型</a></li>
+        <li><a href="#composite-slice">スライス — Go最重要データ構造</a></li>
+        <li><a href="#composite-map">map — 連想配列</a></li>
+        <li><a href="#composite-struct">struct — 構造体と埋め込み</a></li>
+        <li><a href="#composite-pointer">ポインタ — &amp; と *</a></li>
+      </ol>
+    </li>
+    <li><a href="#functions">関数</a>
+      <ol>
+        <li><a href="#func-multi">多値返却</a></li>
+        <li><a href="#func-named">名前付き戻り値</a></li>
+        <li><a href="#func-variadic">可変長引数</a></li>
+        <li><a href="#func-first-class">関数型・高階関数・クロージャ</a></li>
+      </ol>
+    </li>
+    <li><a href="#interfaces">メソッドとインターフェース</a>
+      <ol>
+        <li><a href="#iface-method">メソッドとレシーバ</a></li>
+        <li><a href="#iface-receiver">値レシーバ vs ポインタレシーバ</a></li>
+        <li><a href="#iface-interface">インターフェース — 暗黙的実装</a></li>
+        <li><a href="#iface-any">空インターフェース any と型アサーション</a></li>
+        <li><a href="#iface-reader">io.Reader / io.Writer の設計美学</a></li>
+        <li><a href="#iface-composition">継承なし — コンポジションの思想</a></li>
+      </ol>
+    </li>
+    <li><a href="#errors">エラー処理</a>
+      <ol>
+        <li><a href="#err-basic">error 型と if err != nil</a></li>
+        <li><a href="#err-create">エラーの生成とラップ(%w)</a></li>
+        <li><a href="#err-is-as">errors.Is / errors.As</a></li>
+        <li><a href="#err-panic">panic と recover</a></li>
+        <li><a href="#err-debate">エラー処理構文論争の顛末</a></li>
+      </ol>
+    </li>
+    <li><a href="#generics">ジェネリクス</a></li>
+    <li><a href="#concurrency">goroutineとチャネル(並行処理)</a>
+      <ol>
+        <li><a href="#conc-goroutine">goroutine — 超軽量な実行単位</a></li>
+        <li><a href="#conc-channel">channel — 通信によるメモリ共有</a></li>
+        <li><a href="#conc-select">select 文</a></li>
+        <li><a href="#conc-sync">sync パッケージ</a></li>
+        <li><a href="#conc-context">context パッケージ — キャンセル伝播</a></li>
+        <li><a href="#conc-race">データ競合と -race フラグ</a></li>
+      </ol>
+    </li>
+    <li><a href="#modules">モジュールとパッケージ</a>
+      <ol>
+        <li><a href="#mod-gomod">go.mod と go.sum</a></li>
+        <li><a href="#mod-get">go get と依存管理</a></li>
+        <li><a href="#mod-layout">プロジェクト構成の慣習</a></li>
+      </ol>
+    </li>
+    <li><a href="#stdlib">標準ライブラリ主要API</a>
+      <ol>
+        <li><a href="#std-fmt">fmt — 書式付き入出力</a></li>
+        <li><a href="#std-strings">strings / strconv</a></li>
+        <li><a href="#std-file">os / io / bufio — ファイルIO</a></li>
+        <li><a href="#std-json">encoding/json — 構造体タグ</a></li>
+        <li><a href="#std-csv">encoding/csv</a></li>
+        <li><a href="#std-time">time</a></li>
+        <li><a href="#std-regexp">regexp</a></li>
+        <li><a href="#std-http">net/http — クライアントもサーバも標準で</a></li>
+        <li><a href="#std-slog">log / log/slog</a></li>
+      </ol>
+    </li>
+    <li><a href="#examples">実装例集</a>
+      <ol>
+        <li><a href="#ex-calc">(a) コンソール電卓</a></li>
+        <li><a href="#ex-csv">(b) ファイル/CSV処理</a></li>
+        <li><a href="#ex-mssql">(c) SQL Server接続とCRUD(最重要)</a></li>
+        <li><a href="#ex-client">(d) Web APIクライアント</a></li>
+        <li><a href="#ex-server">(e) 標準ライブラリのみでREST APIサーバ</a></li>
+        <li><a href="#ex-parallel">(f) goroutine並行処理の実践</a></li>
+      </ol>
+    </li>
+    <li><a href="#conventions">コーディング規約とツール</a></li>
+    <li><a href="#testing">テスト</a></li>
+    <li><a href="#ecosystem">エコシステムと学習リソース</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="about">
+<h2>1. Goとは</h2>
+
+<p><strong>Go</strong>(ゴー、検索性のため「Golang」とも呼ばれる)は、<strong>Google</strong>が開発し2009年に公開したオープンソースのプログラミング言語です。静的型付け・ネイティブコンパイル方式でありながら、スクリプト言語のような書きやすさと、他言語の追随を許さない<strong>並行処理(concurrency)</strong>機能を持ちます。</p>
+
+<h3 id="about-history">1.1 誕生の経緯 — UNIXの父たちの「怒り」</h3>
+
+<p>Goの設計者は、コンピュータ史に名を刻む3人です。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>設計者</th><th>主な業績</th></tr>
+  <tr><td><strong>Ken Thompson</strong>(ケン・トンプソン)</td><td>UNIXの開発者。B言語(C言語の前身)の設計者。チューリング賞受賞</td></tr>
+  <tr><td><strong>Rob Pike</strong>(ロブ・パイク)</td><td>UNIX開発チームの中心人物。UTF-8の共同設計者。分散OS Plan 9の開発者</td></tr>
+  <tr><td><strong>Robert Griesemer</strong>(ロバート・グリーズマー)</td><td>JavaScriptエンジン V8、Java HotSpot VMの開発に従事</td></tr>
+</table>
+</div>
+
+<p>つまりGoは、<strong>UNIXとC言語を作った人々が、40年の経験を踏まえて設計し直した言語</strong>です。誕生のきっかけは有名な逸話として残っています。2007年、GoogleのエンジニアだったRob Pikeらは、巨大なC++プログラムのビルド(コンパイル)に<strong>45分待たされている間に</strong>、新言語の構想を始めました。当時のGoogleが抱えていた問題は次の通りです。</p>
+
+<ul>
+  <li><strong>ビルドが遅い</strong> — C++の巨大なコードベースはコンパイルに数十分かかる</li>
+  <li><strong>言語が複雑すぎる</strong> — C++やJavaは機能が多すぎて、コードの読解に高いコストがかかる</li>
+  <li><strong>マルチコアを活かせない</strong> — CPUはマルチコア化したのに、既存言語のスレッドプログラミングは難解でバグの温床</li>
+  <li><strong>依存関係の泥沼</strong> — ヘッダファイルの連鎖的なincludeがビルドを際限なく遅くする</li>
+</ul>
+
+<p>Goはこれらへの回答として設計されました。<strong>コンパイルは数秒</strong>、<strong>言語仕様は覚えきれるほど小さく</strong>、<strong>並行処理は言語機能として組み込み</strong>、<strong>依存関係はコンパイラが厳密に管理</strong>(未使用のimportはコンパイルエラー)します。</p>
+
+<h3 id="about-philosophy">1.2 設計思想 — 機能を「増やさない」哲学</h3>
+
+<p>Goの設計思想は <strong>“Simplicity is Complicated”(シンプルさは複雑さに勝る/シンプルであることは難しい)</strong> という言葉に集約されます。Rob Pikeの講演タイトルとしても有名です。多くの言語が「あれもできる、これもできる」と機能を追加していくのに対し、Goは<strong>意図的に機能を削った言語</strong>です。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Goに「無い」もの</th><th>代わりにあるもの</th><th>無い理由(設計思想)</th></tr>
+  <tr><td>例外(try/catch)</td><td>多値返却による <code>error</code> 値</td><td>エラーは「例外的」ではなく通常の値。処理の流れを見えなくするジャンプを嫌った(→<a href="#errors">11章</a>)</td></tr>
+  <tr><td>クラス・継承</td><td>struct+メソッド、インターフェース、埋め込み</td><td>深い継承階層は理解を妨げる。「継承よりコンポジション」を言語レベルで強制(→<a href="#interfaces">10章</a>)</td></tr>
+  <tr><td>三項演算子 <code>?:</code></td><td>普通の <code>if-else</code></td><td>ネストした三項演算子は読解不能になる。「書く楽しさより読む易しさ」(→<a href="#operators">6章</a>)</td></tr>
+  <tr><td>while / do-while</td><td><code>for</code> 一種類</td><td>ループの書き方が複数あると、読み手が複数の形を覚える必要がある(→<a href="#control">7章</a>)</td></tr>
+  <tr><td>暗黙の型変換</td><td>常に明示的な変換</td><td>暗黙変換はバグの温床。intからfloatですら明示が必要(→<a href="#types">5章</a>)</td></tr>
+  <tr><td>アクセス修飾子(public/private)</td><td>識別子の大文字/小文字</td><td>キーワードを増やさず、名前を見た瞬間に公開範囲が分かる(→<a href="#syntax-identifier">4章</a>)</td></tr>
+  <tr><td>デフォルト引数・メソッドオーバーロード</td><td>別名の関数、可変長引数、Functional Optionsパターン</td><td>呼び出し時に「実際にどの関数が呼ばれるか」を曖昧にしない</td></tr>
+</table>
+</div>
+
+<div class="note">
+「なぜこの機能が無いのか?」という疑問には、公式FAQ(<a target="_blank" rel="noopener" href="https://go.dev/doc/faq">go.dev/doc/faq</a>)がほぼすべて回答しています。Goの機能欠如は「未実装」ではなく「熟慮の末の拒否」です。この割り切りのおかげで、<strong>Goのコードは誰が書いても似た形になり、他人のコードが読みやすい</strong>という、チーム開発における最大の利点が生まれます。本ガイドでも「無い機能」に出会うたびに、その理由を解説します。
+</div>
+
+<h3 id="about-usage">1.3 主な用途と採用実績</h3>
+
+<p>Goが最も輝くのは<strong>クラウドインフラ・サーバサイド</strong>の領域です。現代のクラウドを支える基盤ソフトウェアの多くがGoで書かれています。</p>
+
+<ul>
+  <li><strong>Docker</strong> — コンテナ技術のデファクトスタンダード。Go製</li>
+  <li><strong>Kubernetes</strong> — コンテナオーケストレーションの標準。Go製</li>
+  <li><strong>Terraform</strong> — インフラ構成管理(IaC)ツール。Go製</li>
+  <li><strong>Prometheus / Grafana Loki</strong> — 監視・ログ基盤。Go製</li>
+  <li><strong>CockroachDB / etcd / InfluxDB</strong> — 分散データベース群。Go製</li>
+  <li><strong>Caddy / Traefik</strong> — モダンWebサーバ/リバースプロキシ。Go製</li>
+  <li><strong>gh(GitHub CLI)、Hugo(静的サイトジェネレータ)、esbuild(JSバンドラ)</strong> — 開発ツール群</li>
+</ul>
+
+<p>用途を分類すると、①Web API・マイクロサービスのバックエンド、②CLIツール(単一バイナリ配布が強み)、③ネットワークサーバ・ミドルウェア、④クラウドネイティブ基盤、⑤バッチ・データ処理、が中心です。逆に、GUIデスクトップアプリやゲーム開発、機械学習の研究用途では主流ではありません。</p>
+
+<div class="compare">
+Microsoft自身もGoを重視しています。Microsoftは <strong>Microsoft Build of Go</strong>(FIPS対応などを施した公式Goビルド)を提供し、SQL Server用の公式Goドライバ <code>microsoft/go-mssqldb</code> を自らメンテナンスしています(→<a href="#ex-mssql">16章(c)</a>)。またAzure SDK for Goも公式提供されており、「Windows/Azure環境だからGoは使えない」ということは一切ありません。C#(.NET)がMicrosoftエコシステム内の総合力で勝る一方、Goは「単一バイナリの配りやすさ」「コンテナとの相性」「学習の速さ」で選ばれます。
+</div>
+
+<h3 id="about-versions">1.4 バージョン史と互換性保証</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>バージョン</th><th>時期</th><th>主な出来事</th></tr>
+  <tr><td>公開</td><td>2009年11月</td><td>オープンソースとして発表</td></tr>
+  <tr><td><strong>Go 1</strong></td><td>2012年3月</td><td><strong>Go 1互換性保証</strong>の開始(後述)</td></tr>
+  <tr><td>Go 1.5</td><td>2015年8月</td><td>コンパイラ自身をGoで書き直し(セルフホスティング)。GC大幅改善</td></tr>
+  <tr><td>Go 1.11</td><td>2018年8月</td><td><strong>Go Modules</strong> 導入(依存管理の近代化、GOPATH時代の終わりの始まり)</td></tr>
+  <tr><td>Go 1.13</td><td>2019年9月</td><td>エラーラップ(<code>%w</code>、<code>errors.Is/As</code>)導入</td></tr>
+  <tr><td><strong>Go 1.18</strong></td><td>2022年3月</td><td><strong>ジェネリクス(型パラメータ)</strong>導入 — Go史上最大の言語変更。ファジングテストも追加</td></tr>
+  <tr><td>Go 1.21</td><td>2023年8月</td><td><code>min</code>/<code>max</code>/<code>clear</code> 組込み関数、構造化ログ <code>log/slog</code>、<code>slices</code>/<code>maps</code> パッケージ</td></tr>
+  <tr><td>Go 1.22</td><td>2024年2月</td><td>forループ変数のスコープ変更(長年の罠を修正)、整数への <code>range</code>、<code>net/http</code> ルーティング強化</td></tr>
+  <tr><td><strong>Go 1.23</strong></td><td>2024年8月</td><td><strong>イテレータ(range over func)</strong>正式化、<code>iter</code> パッケージ導入</td></tr>
+  <tr><td>Go 1.24</td><td>2025年2月</td><td>ジェネリック型エイリアス、<code>go.mod</code> の <code>tool</code> ディレクティブ、<code>os.Root</code>(ディレクトリ限定FS操作)</td></tr>
+  <tr><td>Go 1.25</td><td>2025年8月</td><td>コンテナ対応 <code>GOMAXPROCS</code>(cgroup CPU制限の自動認識)、並行テスト支援 <code>testing/synctest</code>、実験的 Green Tea GC、実験的 <code>encoding/json/v2</code></td></tr>
+  <tr><td><strong>Go 1.26</strong></td><td>2026年2月</td><td><strong>Green Tea GC が既定に</strong>(GCオーバーヘッド10〜40%削減)、<code>new(式)</code> による初期値付き割り当て、ジェネリック型の自己参照許可、cgo呼び出しオーバーヘッド約30%削減</td></tr>
+</table>
+</div>
+
+<p>本ガイドは2026年7月時点の最新安定版 <strong>Go 1.26</strong> を前提とします。Goは<strong>半年ごと(2月・8月)</strong>にメジャーリリースされ、直近2バージョンがサポートされます。</p>
+
+<div class="note">
+<strong>Go 1互換性保証(Go 1 Compatibility Promise)</strong>は、Goの隠れた最大の魅力です。「Go 1.x で書いたプログラムは、将来の Go 1.y でもコンパイル・動作し続ける」ことを公式に約束しています。2012年に書いたコードが2026年のコンパイラでそのまま動きます。Python 2→3 のような破壊的移行や、フレームワークのバージョンアップ地獄がありません。業務システムの長期保守において、これは決定的な安心材料です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="execution">
+<h2>2. 実行モデル</h2>
+
+<h3 id="exec-compile">2.1 ネイティブコンパイルと単一バイナリ</h3>
+
+<p>Goは<strong>AOTコンパイル(Ahead-Of-Time compilation:事前コンパイル)</strong>方式です。ソースコードは <code>go build</code> コマンドで、OSが直接実行できる<strong>機械語のネイティブバイナリ</strong>(Windowsなら <code>.exe</code>)に変換されます。仮想マシンもインタプリタも介しません。</p>
+
+<p>そして最大の特徴が、<strong>依存ライブラリもGoランタイム(GCやスケジューラ)もすべて1つの実行ファイルに静的リンクされる</strong>ことです。つまり:</p>
+
+<ul>
+  <li>配布物は <strong>exeファイル1個だけ</strong>。DLLも設定ファイルも不要</li>
+  <li>実行先のマシンに<strong>ランタイムのインストールが不要</strong>(.NET RuntimeやJREに相当するものが要らない)</li>
+  <li>コピーするだけでデプロイ完了。「DLL地獄」「ランタイムのバージョン不一致」が原理的に発生しない</li>
+</ul>
+
+<div class="compare">
+C#(.NET)のアプリを他のマシンで動かすには、通常「対象マシンに .NET Runtime をインストールする」か「自己完結型発行(self-contained publish)で数十〜百MB超のフォルダ一式を配る」必要があります(Native AOTという選択肢も近年整備されましたが、制約があります)。Goは<strong>最初からすべてのビルドが「自己完結型のネイティブ単一ファイル」</strong>です。Hello World程度なら2MB前後のexeが1つできるだけ。ファイルサーバに置いて共有する社内ツールや、コンテナイメージの軽量化(ベースイメージ不要の <code>FROM scratch</code> が可能)で絶大な威力を発揮します。
+</div>
+
+<h3 id="exec-cross">2.2 クロスコンパイル</h3>
+
+<p><strong>クロスコンパイル(cross compilation)</strong>とは、開発マシンとは異なるOS・CPU向けの実行ファイルを作ることです。Goでは環境変数を2つ設定するだけで、追加ツール一切不要で実現できます。</p>
+
+<p class="code-caption">Windows上でLinuxサーバ用・macOS用のバイナリを作る(PowerShell)</p>
+<pre><code># Linux (x64) 向け
+$env:GOOS = "linux"; $env:GOARCH = "amd64"
+go build -o myapp-linux main.go
+
+# macOS (Apple Silicon) 向け
+$env:GOOS = "darwin"; $env:GOARCH = "arm64"
+go build -o myapp-mac main.go
+
+# Windows (x64) 向け ※既定値に戻す
+$env:GOOS = "windows"; $env:GOARCH = "amd64"
+go build -o myapp.exe main.go</code></pre>
+
+<p><code>GOOS</code>(ターゲットOS)× <code>GOARCH</code>(ターゲットCPU)の組み合わせで、Windows・Linux・macOS・FreeBSD、x64・ARM64・WebAssemblyなど数十のプラットフォームに対応します。「Windowsで開発して、本番のLinuxコンテナ向けバイナリを吐く」が日常的に行われます。</p>
+
+<h3 id="exec-gc">2.3 ガベージコレクション(GC)</h3>
+
+<p>Goは<strong>ガベージコレクション(Garbage Collection:不要になったメモリの自動回収)</strong>を備えます。C/C++のような手動メモリ管理は不要で、Rustのような所有権システムの学習も不要です。</p>
+
+<p>GoのGCは<strong>低レイテンシ(low latency:停止時間の短さ)</strong>を最優先に設計されています。並行マーク&amp;スイープ方式により、アプリケーション全体を停止させる「Stop The World」時間は通常<strong>1ミリ秒未満</strong>です。Webサーバのように応答時間が重要な用途に最適化されています。</p>
+
+<div class="note">
+Go 1.25で実験導入され、<strong>Go 1.26で既定になった「Green Tea GC」</strong>は、小さなオブジェクトのマーク/スキャン処理をメモリ局所性とCPUスケーラビリティの面で改良した新設計で、GCオーバーヘッドを実プログラムで10〜40%削減します。開発者は何もしなくてもGoのバージョンを上げるだけで恩恵を受けます — これがGo流です。チューニング用のノブは <code>GOGC</code>(GC頻度)と <code>GOMEMLIMIT</code>(メモリ上限)の実質2つだけで、JVMのような数十のGCオプションと格闘する文化はありません。
+</div>
+
+<h3 id="exec-scheduler">2.4 goroutineスケジューラ(GMPモデル)概説</h3>
+
+<p>Goランタイムには、OSとは独立した<strong>独自のスケジューラ</strong>が組み込まれています。これがGoの並行処理の心臓部です。詳細は<a href="#concurrency">13章</a>で扱いますが、仕組みの概要を先に示します。</p>
+
+<ul>
+  <li><strong>G (Goroutine)</strong> — Goの実行単位。初期スタックわずか約8KB(OSスレッドは既定1〜2MB)で、必要に応じて自動伸縮</li>
+  <li><strong>M (Machine)</strong> — OSスレッド。実際にCPU上でコードを実行する存在</li>
+  <li><strong>P (Processor)</strong> — 論理プロセッサ。GをMに割り当てる際の実行権。個数は既定でCPUコア数(<code>GOMAXPROCS</code>)</li>
+</ul>
+
+<p>数百万個のG(goroutine)を、少数のM(OSスレッド)に多重化して実行する <strong>M:Nスケジューリング</strong>を行います。goroutineがネットワークIO等で待ちに入ると、スケジューラはそのMを別のgoroutineに即座に回すため、スレッドが遊びません。この仕組みにより、<strong>「1接続=1 goroutine」という素朴で読みやすいコードを書くだけで、C10K問題(1万同時接続)級の性能が出る</strong>のがGoの真骨頂です。</p>
+
+<div class="compare">
+C#の <code>async/await</code> は「非同期にしたいメソッドに async を付け、呼び出しに await を書き、戻り値を Task にする」という<strong>コードの書き方の変更</strong>を要求します(いわゆる「関数の色」問題 — 非同期は呼び出し連鎖全体に伝染します)。Goでは<strong>非同期用の構文が存在しません</strong>。すべて同期スタイルで書き、ランタイムが裏でIO待ちを自動的に非同期化します。「同期コードを書けば非同期の性能が出る」— この体験はC#から来ると衝撃的です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="setup">
+<h2>3. 環境構築(Windows)</h2>
+
+<h3 id="setup-install">3.1 公式インストーラでのセットアップ</h3>
+
+<ol>
+  <li>公式サイト <a target="_blank" rel="noopener" href="https://go.dev/dl/">https://go.dev/dl/</a> にアクセス</li>
+  <li><strong>Microsoft Windows</strong> 用の <code>go1.26.x.windows-amd64.msi</code> をダウンロード</li>
+  <li>MSIをダブルクリックし、ウィザードに従ってインストール(既定で <code>C:\Program Files\Go</code>)。PATHは自動で設定されます</li>
+  <li>新しいターミナル(PowerShell)を開いて確認:</li>
+</ol>
+
+<p class="code-caption">インストール確認</p>
+<pre><code>PS C:\&gt; go version
+go version go1.26.0 windows/amd64</code></pre>
+
+<p>これで完了です。winget派なら <code>winget install GoLang.Go</code> でも同じ結果になります。</p>
+
+<div class="note">
+<strong>GOPATHの設定は不要です。</strong>ネットの古い記事(2019年以前)には「GOPATH環境変数を設定し、その下にコードを置く」という手順が載っていますが、これは旧時代の話です。Go 1.11以降の<strong>モジュールモード(Go Modules)</strong>では、<strong>プロジェクトフォルダをどこに作ってもよく</strong>、環境変数の設定は一切不要です。GOPATH(既定 <code>%USERPROFILE%\go</code>)は現在、ダウンロードした依存パッケージのキャッシュ置き場として裏で使われるだけです。古い記事のGOPATH手順は無視してください。
+</div>
+
+<h3 id="setup-hello">3.2 Hello, World — go run と go build</h3>
+
+<p>任意の場所にプロジェクトフォルダを作り、モジュールを初期化して1ファイル書くだけです。</p>
+
+<p class="code-caption">プロジェクト作成(PowerShell)</p>
+<pre><code>PS C:\&gt; mkdir C:\dev\hello; cd C:\dev\hello
+PS C:\dev\hello&gt; go mod init example.com/hello   # モジュール初期化(go.modが生成される)
+go: creating new go.mod: module example.com/hello</code></pre>
+
+<p class="code-caption">main.go — 最初のGoプログラム</p>
+<pre><code>package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("Hello, World!")
+}</code></pre>
+
+<p>実行方法は2通りあります。</p>
+
+<p class="code-caption">go run — コンパイルと実行を一発で(開発中はこれ)</p>
+<pre><code>PS C:\dev\hello&gt; go run .
+Hello, World!</code></pre>
+
+<p class="code-caption">go build — 実行ファイル(exe)を生成</p>
+<pre><code>PS C:\dev\hello&gt; go build
+PS C:\dev\hello&gt; dir hello.exe
+
+    Directory: C:\dev\hello
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          2026/07/05    10:00        2201600 hello.exe
+
+PS C:\dev\hello&gt; .\hello.exe
+Hello, World!</code></pre>
+
+<p>今できた <code>hello.exe</code> を、Goが入っていない別のWindowsマシンにコピーしてみてください。<strong>そのまま動きます。</strong>ランタイムのインストールも、DLLの同梱も、レジストリ登録も要りません。この「単一exeがポンとできる」体験こそ、Goのデプロイ哲学の体現です。</p>
+
+<h3 id="setup-vscode">3.3 VS Code + Go拡張(gopls)</h3>
+
+<p>GoのIDE環境の定番は <strong>VS Code + Go拡張機能</strong>です(JetBrains製の有償IDE「GoLand」も人気)。</p>
+
+<ol>
+  <li>VS Codeの拡張機能ビューで「<strong>Go</strong>」(発行元: Go Team at Google)をインストール</li>
+  <li>Goファイルを開くと、言語サーバ <strong>gopls</strong>(ゴープルス:公式のLanguage Server)ほか必要ツールのインストールを促されるので「Install All」をクリック</li>
+</ol>
+
+<p>これだけで、コード補完・定義ジャンプ・リアルタイムエラー表示・リファクタリング・<strong>保存時の自動フォーマット&import整理</strong>が有効になります。デバッグも <code>F5</code> キーで開始でき、ブレークポイント・変数ウォッチ・goroutine一覧の確認が可能です(内部ではGo用デバッガ <strong>delve</strong> が動きます)。</p>
+
+<div class="compare">
+Visual Studioに慣れていると「ソリューション(.sln)やプロジェクトファイル(.csproj)はどこ?」と戸惑いますが、Goには<strong>プロジェクトファイルという概念自体がありません</strong>。フォルダ=パッケージ、<code>go.mod</code> のあるフォルダ=モジュール(プロジェクト)です。ビルド構成XMLも、NuGet復元も、MSBuildもなく、<code>go build</code> がフォルダ内の <code>.go</code> ファイルを規約に従って自動発見します。「設定より規約」を突き詰めた構成です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="syntax-basic">
+<h2>4. 基本文法</h2>
+
+<h3 id="syntax-package">4.1 パッケージと main 関数</h3>
+
+<p>Goのソースファイルは、必ず先頭で自分の所属する<strong>パッケージ(package:コードの構成単位)</strong>を宣言します。</p>
+
+<p class="code-caption">Goプログラムの基本骨格</p>
+<pre><code>// パッケージ宣言(ファイル先頭に必須)
+package main
+
+// 他パッケージの取り込み。複数はこの「因数分解」形式でまとめるのが慣習
+import (
+    "fmt"     // 書式付き入出力(標準ライブラリ)
+    "strings" // 文字列操作(標準ライブラリ)
+)
+
+// エントリポイント: package main の func main() から実行が始まる
+func main() {
+    fmt.Println(strings.ToUpper("hello go"))  // 出力: HELLO GO
+}</code></pre>
+
+<p>重要な規則をまとめます。</p>
+
+<ul>
+  <li><strong><code>package main</code> + <code>func main()</code> がプログラムの開始点</strong>。C#の <code>Main</code> メソッドに相当します。実行ファイルを作るには必ずこの組が必要です</li>
+  <li><code>main</code> 以外の名前のパッケージは<strong>ライブラリ</strong>となり、単独では実行できません</li>
+  <li>同じフォルダの <code>.go</code> ファイルはすべて同じパッケージに属します(フォルダ=パッケージ)</li>
+  <li>importしたパッケージの機能は <code>パッケージ名.関数名</code> で使います(<code>fmt.Println</code> など)</li>
+  <li><strong>未使用のimport・未使用のローカル変数はコンパイルエラー</strong>になります(警告ではなくエラー!)</li>
+</ul>
+
+<div class="warning">
+「後で使うかもしれないから」と書いた未使用のimportや変数があると、Goは<strong>コンパイルを拒否</strong>します。最初は厳しすぎると感じますが、これは「デッドコードの無い、常に引き締まったコードベース」を強制するGoの設計です。一時的に変数を残したい場合は、<strong>ブランク識別子 <code>_</code></strong>(値の破棄専用の変数)に代入します: <code>_ = tmpValue</code>
+</div>
+
+<h3 id="syntax-gofmt">4.2 gofmt — 議論を終わらせるフォーマッタ</h3>
+
+<p><strong>gofmt</strong>(ゴーフォーマット)は、Go公式のコード整形ツールです。インデント、空白、括弧位置などを<strong>唯一の公式スタイル</strong>に自動整形します。<code>go fmt ./...</code> で実行でき、VS Codeでは保存時に自動実行されます。</p>
+
+<ul>
+  <li>インデントは<strong>タブ</strong>(スペース派とタブ派の論争は存在しない)</li>
+  <li>開き中括弧 <code>{</code> は<strong>行末に置く</strong>(次行に書くとコンパイルエラーになる — 後述のセミコロン自動挿入のため)</li>
+  <li>設定オプションは<strong>存在しない</strong>。カスタマイズ不可</li>
+</ul>
+
+<div class="note">
+<strong>「gofmtのスタイルは誰のお気に入りでもない。しかしgofmtは皆のお気に入りである」</strong>という有名な格言があります。C#の .editorconfig やコードレビューでの「中括弧の位置」「インデント幅」論争が、Goでは<strong>原理的に発生しません</strong>。世界中のGoコードが同じ見た目なので、初めて読むOSSのコードもスラスラ読めます。この「決定権を言語が没収する」文化はGo全体を貫いており、チーム開発の摩擦を劇的に減らします。
+</div>
+
+<h3 id="syntax-comment">4.3 コメントとセミコロン自動挿入</h3>
+
+<p class="code-caption">コメントの書き方</p>
+<pre><code>// 行コメント(こちらが主流)
+
+/*
+   ブロックコメント(複数行)
+   一時的なコード無効化などに使う
+*/
+
+// Doc comment(ドキュメンテーションコメント):
+// 公開要素の直前に「その名前で始まる」文を書くと、
+// go doc コマンドや pkg.go.dev に表示されるAPIドキュメントになる。
+
+// CalcTax は税込価格を計算する。
+func CalcTax(price int) int {
+    return price * 110 / 100
+}</code></pre>
+
+<p>Goの文末には、C#と同様に本来セミコロンが必要ですが、<strong>コンパイラの字句解析器が行末に自動挿入する</strong>ため、ソースコード上には書きません。この仕組みの副作用として、<strong>開き中括弧 <code>{</code> を次の行に書けません</strong>。</p>
+
+<p class="code-caption">中括弧の位置は言語仕様で固定</p>
+<pre><code>// 正しい(Allmanスタイル禁止、K&amp;Rスタイル強制)
+if x &gt; 0 {
+    fmt.Println("positive")
+}
+
+// コンパイルエラー! if x &gt; 0 の後に ; が自動挿入され、
+// 「if文に本体が無い」ことになる
+// if x &gt; 0
+// {
+//     fmt.Println("positive")
+// }</code></pre>
+
+<div class="compare">
+C#では中括弧を次行に置くAllmanスタイルが標準ですが、Goでは<strong>行末スタイル(K&amp;R)が言語仕様レベルで強制</strong>です。「好みの問題」ではなくコンパイルエラーになる、という徹底ぶりです。慣れの問題なので1週間で気にならなくなります。
+</div>
+
+<h3 id="syntax-identifier">4.4 識別子 — 大文字始まり=公開の規則</h3>
+
+<p>Goには <code>public</code> / <code>private</code> / <code>internal</code> といった<strong>アクセス修飾子がありません</strong>。代わりに、識別子(関数名・型名・変数名・フィールド名)の<strong>先頭文字の大小文字</strong>で公開範囲が決まります。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>先頭文字</th><th>公開範囲</th><th>C#相当</th><th>例</th></tr>
+  <tr><td><strong>大文字</strong></td><td><strong>エクスポート(exported)</strong>: 他パッケージから参照可能</td><td><code>public</code></td><td><code>fmt.Println</code>、<code>http.Get</code></td></tr>
+  <tr><td><strong>小文字</strong></td><td><strong>非公開(unexported)</strong>: 同一パッケージ内のみ</td><td><code>internal</code> に近い</td><td><code>parseHeader</code>、<code>buf</code></td></tr>
+</table>
+</div>
+
+<p class="code-caption">大文字/小文字による公開制御</p>
+<pre><code>package inventory
+
+// Item は他パッケージから使える(エクスポートされた型)
+type Item struct {
+    Name  string // 公開フィールド
+    Price int    // 公開フィールド
+    memo  string // 非公開フィールド(パッケージ外から見えない)
+}
+
+// NewItem は公開コンストラクタ関数(Goの慣習: New + 型名)
+func NewItem(name string, price int) *Item {
+    return &amp;Item{Name: name, Price: price, memo: defaultMemo()}
+}
+
+// defaultMemo はパッケージ内部専用のヘルパー関数
+func defaultMemo() string { return "n/a" }</code></pre>
+
+<div class="note">
+この規則により、コードを読むとき<strong>名前を見た瞬間に「これは公開APIか、内部実装か」が分かります</strong>。<code>json.Marshal(item)</code> のような標準ライブラリの呼び出しでフィールドが出力されない事故の多くは「フィールド名を小文字にしていた(=外部ライブラリから見えない)」が原因です(→<a href="#std-json">15.4節</a>)。この規則は最初に必ず頭に入れてください。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="types">
+<h2>5. 変数と型</h2>
+
+<h3 id="types-var">5.1 var 宣言と := (短縮変数宣言)</h3>
+
+<p>変数宣言には2つの書き方があります。<strong>型名が変数名の後ろに来る</strong>点がC系言語と逆なので注意してください(「名前 → 型」の順は読みやすさのための設計です)。</p>
+
+<p class="code-caption">変数宣言の全パターン</p>
+<pre><code>package main
+
+import "fmt"
+
+// パッケージレベル変数は var のみ使用可
+var appName string = "MyApp"
+
+func main() {
+    // (1) 完全形: var 変数名 型 = 初期値
+    var count int = 10
+
+    // (2) 型推論: 初期値から型が明らかなら型を省略できる
+    var message = "hello" // string と推論される
+
+    // (3) ゼロ値初期化: 初期値を省略すると「ゼロ値」になる(次節)
+    var total int // 0 になる
+
+    // (4) 短縮変数宣言 := (関数内のみ、最頻出!)
+    //     「宣言+型推論+代入」を一度に行う
+    name := "Tanaka"        // string
+    pi := 3.14159           // float64
+    ok := true              // bool
+    x, y := 10, 20          // 複数同時宣言も可能
+
+    fmt.Println(appName, count, message, total, name, pi, ok, x, y)
+    // 出力: MyApp 10 hello 0 Tanaka 3.14159 true 10 20
+}</code></pre>
+
+<ul>
+  <li>関数内では <code>:=</code> が圧倒的に多用されます。<code>var</code> は「ゼロ値で初期化したい」「パッケージレベル」「型を明示したい」場合に使います</li>
+  <li><code>:=</code> は<strong>宣言</strong>、<code>=</code> は<strong>代入</strong>。既存変数に <code>:=</code> を使うと「再宣言」エラーになります(多値のうち1つでも新変数なら許容)</li>
+</ul>
+
+<h3 id="types-zero">5.2 ゼロ値の概念</h3>
+
+<p>Goでは、初期化されていない変数は「未定義」や「null」ではなく、型ごとに定められた<strong>ゼロ値(zero value)</strong>を持ちます。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>型</th><th>ゼロ値</th></tr>
+  <tr><td>数値型(int, float64 など)</td><td><code>0</code></td></tr>
+  <tr><td>bool</td><td><code>false</code></td></tr>
+  <tr><td>string</td><td><code>""</code>(空文字列。nullではない!)</td></tr>
+  <tr><td>ポインタ、スライス、map、channel、関数、インターフェース</td><td><code>nil</code>(ニル:参照先が無いことを表す値)</td></tr>
+  <tr><td>struct</td><td>全フィールドがそれぞれのゼロ値</td></tr>
+</table>
+</div>
+
+<p class="code-caption">ゼロ値は「そのまま使える」よう設計されている</p>
+<pre><code>var sb strings.Builder // ゼロ値のまま
+sb.WriteString("すぐ使える")  // 初期化不要で動作する
+
+var mu sync.Mutex // ゼロ値のミューテックスはロック解放状態
+mu.Lock()         // そのまま使える</code></pre>
+
+<div class="compare">
+C#の <code>default</code> に似ていますが、思想が違います。C#では参照型のdefaultは <code>null</code> で、触れば <code>NullReferenceException</code> の危険があります。Goでは <code>string</code> は値型で空文字列がゼロ値なので、<strong>文字列のnull参照例外に相当する事故がそもそも起きません</strong>。標準ライブラリも「ゼロ値のまま使える(useful zero value)」よう設計するのが美徳とされます。ただし map と ポインタの nil には注意が必要です(→<a href="#composite-map">8.3節</a>)。
+</div>
+
+<h3 id="types-basic">5.3 基本型一覧</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>分類</th><th>型</th><th>説明</th></tr>
+  <tr><td rowspan="4">整数</td><td><code>int</code> / <code>uint</code></td><td>環境依存サイズ(現代の64bit環境では64bit)。<strong>迷ったら int</strong></td></tr>
+  <tr><td><code>int8</code> <code>int16</code> <code>int32</code> <code>int64</code></td><td>サイズ明示の符号付き整数</td></tr>
+  <tr><td><code>uint8</code> <code>uint16</code> <code>uint32</code> <code>uint64</code></td><td>サイズ明示の符号なし整数</td></tr>
+  <tr><td><code>uintptr</code></td><td>ポインタ値を保持できる整数(通常使わない)</td></tr>
+  <tr><td rowspan="2">浮動小数点</td><td><code>float64</code></td><td>倍精度。<strong>浮動小数点は基本これ</strong>(mathパッケージもfloat64前提)</td></tr>
+  <tr><td><code>float32</code></td><td>単精度(省メモリが必要な場合のみ)</td></tr>
+  <tr><td>複素数</td><td><code>complex64</code> / <code>complex128</code></td><td>科学計算用(業務では稀)</td></tr>
+  <tr><td>真偽値</td><td><code>bool</code></td><td><code>true</code> / <code>false</code>。<strong>数値との互換なし</strong>(1をtrue扱いできない)</td></tr>
+  <tr><td>文字列</td><td><code>string</code></td><td>UTF-8バイト列。<strong>不変(immutable)</strong>。値型的に振る舞う</td></tr>
+  <tr><td>バイト</td><td><code>byte</code></td><td><code>uint8</code> の別名。バイナリデータの単位</td></tr>
+  <tr><td>文字</td><td><code>rune</code></td><td><code>int32</code> の別名。<strong>Unicodeコードポイント1文字</strong>を表す</td></tr>
+</table>
+</div>
+
+<p class="code-caption">文字列・byte・rune の関係(日本語処理で重要)</p>
+<pre><code>s := "Go言語"
+
+// len() はバイト数を返す(文字数ではない!)
+fmt.Println(len(s)) // 出力: 8 ("Go"=2バイト + 漢字2文字×3バイト)
+
+// 文字数(コードポイント数)が欲しい場合
+fmt.Println(utf8.RuneCountInString(s)) // 出力: 4
+
+// range でループすると rune 単位で取り出される(→7.2節)
+for i, r := range s {
+    fmt.Printf("%d: %c\n", i, r)
+}
+// 出力:
+// 0: G
+// 1: o
+// 2: 言
+// 5: 語   ← インデックスはバイト位置なので飛ぶことに注意
+
+// リテラル
+b := 'A'      // rune リテラルはシングルクォート
+raw := `C:\dev\go
+複数行もOK` // バッククォートは raw文字列(エスケープ無効・改行可)
+_ = b
+_ = raw</code></pre>
+
+<div class="warning">
+日本語を扱うシステムでは <code>len(s)</code> がバイト数である点に必ず注意してください。「先頭10文字」を <code>s[:10]</code> と書くと、マルチバイト文字の途中でちぎれて文字化けします。文字単位の処理には <code>[]rune(s)</code> への変換か <code>range</code> ループを使います。なお <code>s[i]</code> のインデックスアクセスも「i番目のバイト(byte型)」を返します。
+</div>
+
+<h3 id="types-const">5.4 定数と iota</h3>
+
+<p class="code-caption">定数宣言と iota による連番生成</p>
+<pre><code>const Pi = 3.14159            // 型なし定数(untyped constant): 柔軟に振る舞う
+const MaxRetry int = 3        // 型付き定数
+
+// iota: constブロック内で 0, 1, 2... と増える連番生成器
+type Weekday int
+
+const (
+    Sunday Weekday = iota // 0
+    Monday                // 1(右辺を省略すると直前の式が繰り返される)
+    Tuesday               // 2
+    Wednesday             // 3
+)
+
+// ビットフラグやサイズ定数のイディオム
+const (
+    _  = iota             // 0 を捨てる
+    KB = 1 &lt;&lt; (10 * iota) // 1 &lt;&lt; 10 = 1024
+    MB                    // 1 &lt;&lt; 20
+    GB                    // 1 &lt;&lt; 30
+)</code></pre>
+
+<div class="note">
+Goには <code>enum</code> キーワードがありません。「独自型 + const + iota」の組み合わせがenumの代替イディオムです。C#のenumのような網羅性チェックはありませんが、<code>go vet</code> や静的解析ツールが補完します。また「型なし定数」は特殊な存在で、<code>const x = 100</code> は int にも float64 にも文脈に応じて溶け込めます(変数には無い柔軟性)。
+</div>
+
+<h3 id="types-conv">5.5 型変換は常に明示的</h3>
+
+<p>Goには<strong>暗黙の型変換が一切ありません</strong>。int→int64、int→float64のような「安全そうな」変換すら、明示的に書く必要があります。</p>
+
+<p class="code-caption">型変換は T(値) の形式</p>
+<pre><code>var i int = 42
+var f float64 = float64(i)  // 明示変換必須。var f float64 = i はコンパイルエラー
+var u uint = uint(f)
+_ = u
+
+// 数値と文字列の変換は strconv パッケージ(→15.2節)
+s := strconv.Itoa(123)        // int → string : "123"
+n, err := strconv.Atoi("456") // string → int : 456(失敗しうるのでerrも返る)
+_ = s
+_ = n
+_ = err
+
+// string(65) は "65" にならず "A" になる(コードポイント変換)ので注意!
+fmt.Println(string(rune(65))) // 出力: A</code></pre>
+
+<div class="compare">
+<strong>T-SQLの型との対応表</strong>(SQL Serverのデータを扱う際の目安。→<a href="#ex-mssql">16章(c)</a>で実際に使います):
+<div class="table-wrap">
+<table>
+  <tr><th>T-SQL型</th><th>Goでの受け皿</th><th>備考</th></tr>
+  <tr><td><code>INT</code></td><td><code>int</code> / <code>int32</code></td><td></td></tr>
+  <tr><td><code>BIGINT</code></td><td><code>int64</code></td><td></td></tr>
+  <tr><td><code>SMALLINT</code> / <code>TINYINT</code></td><td><code>int16</code> / <code>uint8</code></td><td>T-SQLのTINYINTは符号なし</td></tr>
+  <tr><td><code>BIT</code></td><td><code>bool</code></td><td></td></tr>
+  <tr><td><code>DECIMAL</code> / <code>MONEY</code></td><td><code>string</code> で受けるか外部ライブラリ(shopspring/decimal)</td><td>float64は丸め誤差があるため金額に使わない!</td></tr>
+  <tr><td><code>FLOAT</code></td><td><code>float64</code></td><td></td></tr>
+  <tr><td><code>NVARCHAR</code> / <code>VARCHAR</code></td><td><code>string</code></td><td>Goのstringは常にUTF-8</td></tr>
+  <tr><td><code>DATETIME2</code> / <code>DATE</code></td><td><code>time.Time</code></td><td></td></tr>
+  <tr><td><code>VARBINARY</code></td><td><code>[]byte</code></td><td></td></tr>
+  <tr><td><code>UNIQUEIDENTIFIER</code></td><td><code>mssql.UniqueIdentifier</code>(ドライバ提供型)</td><td></td></tr>
+  <tr><td>NULL許容列</td><td><code>sql.NullString</code>、<code>sql.NullInt64</code> 等、またはポインタ型</td><td>Goの基本型はNULLを表現できないため専用型を使う</td></tr>
+</table>
+</div>
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="operators">
+<h2>6. 演算子</h2>
+
+<div class="table-wrap">
+<table>
+  <tr><th>分類</th><th>演算子</th><th>備考</th></tr>
+  <tr><td>算術</td><td><code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>%</code></td><td>整数同士の <code>/</code> は整数除算(<code>7/2</code> は <code>3</code>)。<code>+</code> は文字列連結にも使用</td></tr>
+  <tr><td>比較</td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td>結果は bool。<strong>異なる型同士の比較はコンパイルエラー</strong></td></tr>
+  <tr><td>論理</td><td><code>&amp;&amp;</code> <code>||</code> <code>!</code></td><td>短絡評価(short-circuit)あり</td></tr>
+  <tr><td>ビット</td><td><code>&amp;</code> <code>|</code> <code>^</code> <code>&amp;^</code> <code>&lt;&lt;</code> <code>&gt;&gt;</code></td><td><code>^</code> はXOR(単項ではビット反転)。<code>&amp;^</code> はビットクリア(AND NOT)</td></tr>
+  <tr><td>代入</td><td><code>=</code> <code>+=</code> <code>-=</code> <code>*=</code> <code>/=</code> <code>%=</code> など</td><td>複合代入あり</td></tr>
+  <tr><td>アドレス</td><td><code>&amp;</code>(アドレス取得) <code>*</code>(参照剥がし)</td><td>→<a href="#composite-pointer">8.5節</a></td></tr>
+  <tr><td>チャネル</td><td><code>&lt;-</code></td><td>チャネルへの送受信 →<a href="#conc-channel">13.2節</a></td></tr>
+</table>
+</div>
+
+<h3>6.1 ++ / -- は「文」である</h3>
+
+<p class="code-caption">インクリメントは式の中で使えない</p>
+<pre><code>i := 0
+i++            // OK: 単独の文として使う
+// x := i++    // コンパイルエラー! ++は値を返さない「文」
+// ++i         // コンパイルエラー! 前置形は存在しない</code></pre>
+
+<p>C言語の <code>a[i++] = b[--j]</code> のような「1行に副作用を詰め込んだトリッキーなコード」を書けなくするための意図的な制限です。</p>
+
+<h3>6.2 三項演算子は存在しない</h3>
+
+<p class="code-caption">条件式 ? A : B は無い。if-else で書く</p>
+<pre><code>// C# なら: var status = score &gt;= 60 ? "合格" : "不合格";
+
+// Go ではこう書く
+status := "不合格"
+if score &gt;= 60 {
+    status = "合格"
+}</code></pre>
+
+<div class="note">
+<strong>なぜ三項演算子が無いのか</strong> — 公式FAQの回答は「言語設計者たちは、三項演算子が入れ子にされて不可解な複雑な式が作られる例をあまりに多く見てきた。if-else文で書くほうが長くとも、疑いなく明快である」。Goは「書く手数の少なさ」より「読んだときの誤解のなさ」を常に優先します。3行の素直なif-elseは、確かに退屈ですが、絶対に読み間違えません。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="control">
+<h2>7. 制御構文</h2>
+
+<h3 id="control-if">7.1 if — 初期化文付き条件分岐</h3>
+
+<p>Goの <code>if</code> は条件式に<strong>丸括弧を付けません</strong>(付けるとgofmtが外します)。中括弧は省略不可です。</p>
+
+<p class="code-caption">if / else if / else の基本と「初期化文」</p>
+<pre><code>score := 75
+
+if score &gt;= 80 {
+    fmt.Println("優")
+} else if score &gt;= 60 {
+    fmt.Println("良")   // ← これが出力される
+} else {
+    fmt.Println("不可")
+}
+
+// ★初期化文付きif: 「文; 条件」の形。変数のスコープをifブロック内に限定できる
+if v, err := strconv.Atoi("123"); err == nil {
+    fmt.Println("変換成功:", v) // v と err はこの if-else の中でだけ有効
+} else {
+    fmt.Println("変換失敗:", err)
+}
+// ここでは v も err も見えない(スコープ汚染を防げる)</code></pre>
+
+<div class="note">
+この「初期化文付きif」は、エラー処理(→<a href="#errors">11章</a>)と組み合わさってGoの最頻出パターンになります: <code>if err := doSomething(); err != nil { ... }</code>。使い捨ての変数のスコープを最小化する、Goらしい設計です。
+</div>
+
+<h3 id="control-for">7.2 for — ループはこれ一つ</h3>
+
+<p>Goのループ構文は <code>for</code> <strong>ただ一つ</strong>です。<code>while</code> も <code>do-while</code> も <code>foreach</code> も存在せず、すべて <code>for</code> の変形で表現します。</p>
+
+<p class="code-caption">for の4形態</p>
+<pre><code>// (1) C系の3要素形式
+for i := 0; i &lt; 5; i++ {
+    fmt.Print(i, " ") // 出力: 0 1 2 3 4
+}
+
+// (2) 条件のみ = while 相当
+n := 1
+for n &lt; 100 {
+    n *= 2
+}
+fmt.Println(n) // 出力: 128
+
+// (3) 条件なし = 無限ループ(break で脱出)
+for {
+    fmt.Println("Ctrl+Cで止めるまで無限…")
+    break // 実際はここで抜ける
+}
+
+// (4) range 形式 = foreach 相当(コレクション走査)
+fruits := []string{"apple", "banana", "cherry"}
+for i, f := range fruits {
+    fmt.Println(i, f)
+}
+// 出力:
+// 0 apple
+// 1 banana
+// 2 cherry</code></pre>
+
+<p class="code-caption">range の対象別の挙動まとめ</p>
+<pre><code>// スライス/配列: インデックス, 要素値
+for i, v := range slice { _ = i; _ = v }
+
+// インデックスだけ欲しい: 2つ目を省略
+for i := range slice { _ = i }
+
+// 要素だけ欲しい: インデックスを _ で捨てる
+for _, v := range slice { _ = v }
+
+// map: キー, 値(★順序は毎回ランダム! 意図的に順序を撹拌する仕様)
+for k, v := range m { _ = k; _ = v }
+
+// 文字列: バイト位置, rune(1文字ずつ。→5.3節)
+for i, r := range "あいう" { _ = i; _ = r }
+
+// チャネル: closeされるまで受信し続ける(→13.2節)
+for v := range ch { _ = v }
+
+// 整数(Go 1.22〜): 0 から n-1 まで
+for i := range 5 { fmt.Print(i, " ") } // 出力: 0 1 2 3 4
+
+// 関数(Go 1.23〜のイテレータ、range over func):
+// 標準ライブラリの iter.Seq を range で回せる
+for k := range maps.Keys(m) { _ = k }</code></pre>
+
+<div class="warning">
+<strong>Go 1.22でループ変数の罠が修正されました。</strong>1.21以前は「ループ変数はループ全体で1個」だったため、goroutineやクロージャにループ変数を渡すと全部同じ値になるバグが頻発しました(Goの二大初心者トラップの一つ)。1.22以降は<strong>反復ごとに新しい変数</strong>が作られるため安全です。古い記事の「ループ内で <code>v := v</code> とコピーせよ」という回避策は、現在は不要です。
+</div>
+
+<h3 id="control-switch">7.3 switch — fallthrough と型switch</h3>
+
+<p>Goの <code>switch</code> はC#より強力かつ安全です。最大の違いは<strong>自動的にbreakする</strong>(フォールスルーしない)ことです。</p>
+
+<p class="code-caption">switch の各形態</p>
+<pre><code>// (1) 基本形: break不要。caseに複数値を書ける
+switch day {
+case "Sat", "Sun":
+    fmt.Println("週末")
+case "Wed":
+    fmt.Println("週の真ん中")
+default:
+    fmt.Println("平日")
+}
+
+// (2) 意図的に下のcaseへ流したいときだけ fallthrough を書く(稀)
+switch n := 1; n {
+case 1:
+    fmt.Println("1です")
+    fallthrough // 次のcaseも実行される
+case 2:
+    fmt.Println("2(1からの継続でも出る)")
+}
+
+// (3) 式なしswitch: if-else if チェーンの読みやすい代替
+switch {
+case score &gt;= 80:
+    grade = "A"
+case score &gt;= 60:
+    grade = "B"
+default:
+    grade = "C"
+}
+
+// (4) 型switch: インターフェース値の動的な型で分岐(→10.4節)
+func describe(v any) string {
+    switch x := v.(type) {
+    case int:
+        return fmt.Sprintf("整数: %d", x)
+    case string:
+        return fmt.Sprintf("文字列: %q", x)
+    case nil:
+        return "nil"
+    default:
+        return fmt.Sprintf("不明な型: %T", x)
+    }
+}</code></pre>
+
+<div class="compare">
+T-SQLの <code>CASE WHEN 条件1 THEN ... WHEN 条件2 THEN ... END</code>(検索CASE式)に相当するのが「式なしswitch」です。またC#のswitchは(古い形式では)caseごとに <code>break;</code> を書き忘れるとエラーでしたが、Goは<strong>逆にbreakが既定</strong>で、流したいときだけ <code>fallthrough</code> を明示します。安全側に倒した設計です。
+</div>
+
+<h3 id="control-defer">7.4 defer — 後始末の予約</h3>
+
+<p><code>defer</code>(ディファー:延期する)は、<strong>「この関数を抜けるとき(returnの直後)に実行してほしい処理」を予約する</strong>文です。リソース解放の書き忘れを防ぐ、Goの重要イディオムです。</p>
+
+<p class="code-caption">defer の基本 — 開いたら直後に閉じる予約</p>
+<pre><code>func readConfig() error {
+    f, err := os.Open("config.txt")
+    if err != nil {
+        return err
+    }
+    defer f.Close() // ★Openの成功直後にCloseを「予約」。以降どこでreturnしても必ず実行される
+
+    // ... f を使う長い処理。途中に return がいくつあってもOK ...
+    return nil
+} // ← ここで f.Close() が自動実行される</code></pre>
+
+<p class="code-caption">defer の3つの規則</p>
+<pre><code>func rules() {
+    // 規則1: 複数のdeferは LIFO(後入れ先出し)順に実行される
+    defer fmt.Println("1番目に登録")
+    defer fmt.Println("2番目に登録")
+    defer fmt.Println("3番目に登録")
+
+    // 規則2: 引数は defer を書いた時点で評価(固定)される
+    x := 10
+    defer fmt.Println("deferに渡したx:", x) // 10 で固定
+    x = 99
+
+    fmt.Println("関数本体の最後。現在のx:", x)
+}
+// 出力:
+// 関数本体の最後。現在のx: 99
+// deferに渡したx: 10
+// 3番目に登録
+// 2番目に登録
+// 1番目に登録
+
+// 規則3: deferされた関数は「名前付き戻り値」を書き換えられる(→9.2節)</code></pre>
+
+<div class="compare">
+C#の <code>using</code> 文 / <code>try-finally</code> に相当します。C#の <code>using var f = File.Open(...)</code> は「スコープを抜けたらDispose」ですが、Goの <code>defer</code> は「<strong>関数を</strong>抜けたら実行」であり、ブロックスコープではなく関数スコープです。したがって、forループ内で <code>defer</code> を書くとループのたびに積み上がり、関数を抜けるまで解放されない点に注意してください(ループ内では明示的にCloseするか、処理を別関数に切り出します)。
+</div>
+
+<h3 id="control-goto">7.5 goto・ラベル付きbreak/continue</h3>
+
+<p class="code-caption">多重ループからの一括脱出はラベル付きbreakで</p>
+<pre><code>outer:
+for i := 0; i &lt; 3; i++ {
+    for j := 0; j &lt; 3; j++ {
+        if i*j &gt;= 4 {
+            break outer // 内側だけでなく外側のループごと脱出
+        }
+        fmt.Println(i, j)
+    }
+}</code></pre>
+
+<p><code>goto</code> も存在しますが、実務コードで使うことはまずありません(生成コードや特殊な最適化用)。多重ループの脱出には上記のラベル付き <code>break</code> / <code>continue</code> を使います。</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="composite">
+<h2>8. 複合型</h2>
+
+<p>この章はGoのデータ構造の核心です。特に<strong>「配列とスライスの区別」はGo理解の最重要ポイント</strong>なので、内部構造まで丁寧に解説します。</p>
+
+<h3 id="composite-array">8.1 配列 — 固定長・値型</h3>
+
+<p>Goの<strong>配列(array)</strong>は「<strong>長さが型の一部</strong>」である固定長のデータ構造です。<code>[3]int</code> と <code>[4]int</code> は別の型です。</p>
+
+<p class="code-caption">配列の宣言と「値型」としての振る舞い</p>
+<pre><code>var a [3]int               // [0 0 0] ゼロ値で初期化
+b := [3]int{10, 20, 30}    // リテラル初期化
+c := [...]int{1, 2, 3, 4}  // 長さをコンパイラに数えさせる → [4]int
+
+// ★配列は値型: 代入すると全要素がコピーされる
+d := b
+d[0] = 999
+fmt.Println(b) // 出力: [10 20 30] ← 元は変わらない!
+fmt.Println(d) // 出力: [999 20 30]
+_ = a; _ = c</code></pre>
+
+<p>関数に渡すときも丸ごとコピーされます。この性質のため、<strong>日常のコードで配列を直接使うことはほとんどなく</strong>、次のスライスを使います。配列はスライスの土台となる存在です。</p>
+
+<h3 id="composite-slice">8.2 スライス — Go最重要データ構造</h3>
+
+<p><strong>スライス(slice)</strong>は可変長のシーケンスで、Goで「リスト」といえばこれです。実体は<strong>配列の一部分を指し示す小さな管理情報(ヘッダ)</strong>で、次の3つのフィールドを持ちます。</p>
+
+<p class="code-caption">スライスの内部構造(概念図)</p>
+<pre><code>スライスヘッダ(24バイトの小さな値)
+┌─────────┬─────────┬─────────┐
+│ ptr     │ len     │ cap     │
+│ 先頭要素へ │ 長さ     │ 容量     │
+│ のポインタ │ (要素数) │ (器の大きさ)│
+└────┬────┴─────────┴─────────┘
+     │
+     ▼
+基底配列(backing array): 実データの置き場所
+┌────┬────┬────┬────┬────┬────┐
+│ 10 │ 20 │ 30 │ 40 │ ?? │ ?? │
+└────┴────┴────┴────┴────┴────┘
+  ←──── len=4 ────→
+  ←──────── cap=6 ──────────→</code></pre>
+
+<ul>
+  <li><strong>ptr</strong> — 基底配列のどこを指しているか</li>
+  <li><strong>len(長さ)</strong> — 今使っている要素数。<code>len(s)</code> で取得</li>
+  <li><strong>cap(容量)</strong> — 基底配列に確保済みの器の大きさ。<code>cap(s)</code> で取得</li>
+</ul>
+
+<p class="code-caption">スライスの基本操作</p>
+<pre><code>// 作成
+s := []int{1, 2, 3}           // リテラル([]の中に長さを書かなければスライス)
+t := make([]int, 3)           // make: 長さ3(ゼロ値埋め) [0 0 0]
+u := make([]int, 0, 10)       // 長さ0・容量10(追加予定数が分かるときの最適化)
+var nilSlice []int            // nilスライス(len=0として安全に使える)
+
+// 追加: append(必ず戻り値を受け取る!)
+s = append(s, 4)              // [1 2 3 4]
+s = append(s, 5, 6)           // 複数追加
+s = append(s, t...)           // 別スライスの全要素を追加(...で展開)
+
+// 切り出し: s[開始:終了](終了は含まない。T-SQLと違い0始まり)
+x := []int{0, 1, 2, 3, 4, 5}
+fmt.Println(x[1:4])           // 出力: [1 2 3]
+fmt.Println(x[:3])            // 出力: [0 1 2](先頭から)
+fmt.Println(x[3:])            // 出力: [3 4 5](末尾まで)
+
+// コピー
+dst := make([]int, len(x))
+copy(dst, x)                  // 実データを複製(これで初めて独立する)
+
+// 便利パッケージ slices(Go 1.21〜)
+slices.Sort(s)                       // 昇順ソート
+idx, found := slices.BinarySearch(s, 3) // 二分探索
+fmt.Println(slices.Contains(s, 2))   // 含むか
+fmt.Println(slices.Max(s))           // 最大値
+_ = idx; _ = found; _ = u; _ = nilSlice</code></pre>
+
+<div class="warning">
+<strong>appendの罠 — Goで最も有名な落とし穴です。</strong><code>append</code> は「容量(cap)に余裕があれば基底配列をそのまま使い、足りなければ<strong>より大きい新しい配列を確保してコピー</strong>する」という動作をします。つまり:
+<ul>
+<li><strong>戻り値を必ず受け取る</strong>こと(<code>s = append(s, v)</code>)。新配列に引っ越した場合、古い <code>s</code> は古い配列を指したままだからです</li>
+<li>切り出しで作った2つのスライスは<strong>基底配列を共有</strong>しています。一方の要素を書き換えると、もう一方にも見えます(コピーではなく「窓」)。そして共有中に <code>append</code> すると、容量次第で「相手の領域を上書きする/しない」が変わり、極めて発見しにくいバグになります</li>
+<li>独立したコピーが必要なら <code>slices.Clone(s)</code> か <code>copy</code> を使ってください</li>
+</ul>
+</div>
+
+<p class="code-caption">共有の実例 — 見えないところで値が変わる</p>
+<pre><code>base := []int{1, 2, 3, 4, 5}
+part := base[1:3]     // [2 3] — baseと同じ基底配列を見る「窓」
+
+part[0] = 99          // 窓越しに書き換えると…
+fmt.Println(base)     // 出力: [1 99 3 4 5] ← 元スライスも変わった!
+
+clone := slices.Clone(base[1:3]) // 独立コピーなら安全
+clone[0] = -1
+fmt.Println(base)     // 出力: [1 99 3 4 5] ← 影響なし</code></pre>
+
+<div class="compare">
+C#の <code>List&lt;T&gt;</code> に一番近い存在ですが、決定的な違いは<strong>スライスが「参照をくるんだ軽い値」であり、切り出し(スライシング)が基底配列を共有する</strong>点です。C#の <code>list.GetRange(1,2)</code> は新しいListへのコピーを返しますが、Goの <code>s[1:3]</code> はコピーゼロの「ビュー」です(C#でいえば <code>Span&lt;T&gt;</code> / <code>Memory&lt;T&gt;</code> の感覚が最も近い)。高速な半面、上記の共有の罠があります。
+</div>
+
+<h3 id="composite-map">8.3 map — 連想配列</h3>
+
+<p><strong>map</strong>(マップ)はキーと値のペアを格納するハッシュテーブルです。C#の <code>Dictionary&lt;TKey,TValue&gt;</code> に相当します。</p>
+
+<p class="code-caption">mapの基本操作と comma-ok イディオム</p>
+<pre><code>// 作成(makeかリテラルで。★varのnilマップに書き込むとpanic!)
+ages := map[string]int{
+    "tanaka": 30,
+    "suzuki": 25,
+}
+scores := make(map[string]int) // 空mapを作る正しい方法
+
+// 追加・更新・削除
+ages["sato"] = 40
+delete(ages, "suzuki")
+fmt.Println(len(ages)) // 出力: 2
+
+// 読み取り: 存在しないキーは「ゼロ値」が返る(例外にならない!)
+fmt.Println(ages["nobody"]) // 出力: 0 ← 「0歳の人がいる」のと区別できない
+
+// ★comma-okイディオム: 2つ目の戻り値で存在チェック
+age, ok := ages["tanaka"]
+if ok {
+    fmt.Println("存在します:", age) // こちらが実行される
+} else {
+    fmt.Println("存在しません")
+}
+
+// ifと組み合わせた頻出形
+if age, ok := ages["sato"]; ok {
+    fmt.Println(age) // 出力: 40
+}
+_ = scores</code></pre>
+
+<div class="warning">
+mapに関する3つの重要注意:
+<ul>
+<li><strong>nilマップへの書き込みはpanic</strong>(実行時エラー)します。<code>var m map[string]int</code> のまま <code>m["a"]=1</code> はNGで、必ず <code>make</code> かリテラルで初期化します(読み取りだけならnilでも安全)</li>
+<li><strong>rangeでの反復順序は毎回ランダム</strong>です。順序依存のコードを書かせないため、意図的に撹拌されています。順序が必要ならキーをスライスに取り出してソートします</li>
+<li>mapは<strong>並行アクセスに対して安全ではありません</strong>。複数goroutineから同時に読み書きすると実行時に検出されクラッシュします(→<a href="#conc-sync">13.4節</a>のMutexで保護)</li>
+</ul>
+</div>
+
+<h3 id="composite-struct">8.4 struct — 構造体と埋め込み</h3>
+
+<p><strong>struct(構造体)</strong>は複数のフィールドをまとめた複合型で、<strong>Goにおけるデータモデリングの主役</strong>です。classはありません(→<a href="#interfaces">10章</a>)。</p>
+
+<p class="code-caption">structの定義と初期化</p>
+<pre><code>type Employee struct {
+    ID       int
+    Name     string
+    Dept     string
+    Salary   int
+}
+
+// 初期化(フィールド名指定リテラルが推奨。省略フィールドはゼロ値)
+e := Employee{ID: 1, Name: "Tanaka", Dept: "Sales"}
+fmt.Println(e.Salary) // 出力: 0(未指定なのでゼロ値)
+
+// フィールドアクセスはドット
+e.Salary = 300000
+
+// ポインタ経由でも同じ書き方(C++の -&gt; は不要。自動で解決)
+p := &amp;e
+p.Salary = 350000 // (*p).Salary の省略形
+
+// structは値型: 代入・関数渡しでコピーされる
+e2 := e
+e2.Name = "Copy"
+fmt.Println(e.Name)  // 出力: Tanaka(影響なし)
+
+// 比較: 全フィールドが比較可能なら == で比較できる
+fmt.Println(e == e2) // 出力: false
+
+// 無名struct(一時的なデータ構造に)
+point := struct{ X, Y int }{10, 20}
+_ = point</code></pre>
+
+<p class="code-caption">埋め込み(embedding) — 継承ではなくコンポジション</p>
+<pre><code>type Address struct {
+    Prefecture string
+    City       string
+}
+
+type Company struct {
+    Name    string
+    Address        // ★フィールド名なしで型だけ書く=「埋め込み」
+}
+
+c := Company{
+    Name:    "Example Inc.",
+    Address: Address{Prefecture: "Tokyo", City: "Chiyoda"},
+}
+
+// 埋め込んだ型のフィールドが「昇格」し、直接アクセスできる
+fmt.Println(c.City)         // 出力: Chiyoda(c.Address.City の省略形)
+fmt.Println(c.Address.City) // 明示的アクセスも可能</code></pre>
+
+<p>埋め込みはフィールドだけでなく<strong>メソッドも昇格</strong>させるため、「実装の再利用」を実現します。ただしこれは継承ではなく、あくまで「内包(has-a)+転送の自動化」です。詳細は<a href="#iface-composition">10.6節</a>で扱います。</p>
+
+<h3 id="composite-pointer">8.5 ポインタ — &amp; と *</h3>
+
+<p><strong>ポインタ(pointer)</strong>は「値が格納されているメモリ上の場所(アドレス)」を保持する型です。「ポインタ」と聞くとC言語の悪夢を想像するかもしれませんが、<strong>Goのポインタは安全</strong>です:ポインタ演算(アドレスの足し算)は存在せず、GCが生存期間を管理するため解放済みメモリを指す事故もありません。</p>
+
+<p class="code-caption">ポインタの基本 — 関数に「書き換える権利」を渡す</p>
+<pre><code>func addTax(price *int) {  // *int: 「intへのポインタ」型
+    *price = *price * 110 / 100 // *で参照先の値を読み書き(デリファレンス)
+}
+
+func main() {
+    price := 1000
+    addTax(&amp;price)         // &amp;で変数のアドレスを取得して渡す
+    fmt.Println(price)     // 出力: 1100 ← 呼び出し元の変数が書き換わった
+}</code></pre>
+
+<p class="code-caption">値渡しとポインタ渡しの違い</p>
+<pre><code>type Counter struct{ n int }
+
+func incByValue(c Counter)  { c.n++ }  // コピーが増えるだけ(無意味)
+func incByPtr(c *Counter)   { c.n++ }  // 本体が増える
+
+func main() {
+    c := Counter{}
+    incByValue(c)
+    fmt.Println(c.n) // 出力: 0
+    incByPtr(&amp;c)
+    fmt.Println(c.n) // 出力: 1
+
+    // new(T) はゼロ値のTを確保しポインタを返す
+    p := new(Counter)     // *Counter
+    // Go 1.26からは初期値付きも書ける: p := new(Counter{n: 5}) 相当の new(式)
+    p.n = 10
+
+    // 頻出: 構造体リテラルのアドレスを直接取る(こちらが主流)
+    q := &amp;Counter{n: 5}
+    _ = p; _ = q
+}</code></pre>
+
+<div class="compare">
+C#経験者への対応関係を整理します。C#では「クラス=常に参照渡し的、構造体=値渡し」と<strong>型の定義時</strong>に振る舞いが決まりますが、Goでは<strong>使う側がその都度選びます</strong>: <code>Employee</code>(値として=コピー)か <code>*Employee</code>(ポインタで=共有)か。C#の <code>ref</code> パラメータがGoのポインタ引数に相当します。null参照の危険はGoにも存在し、nilポインタのデリファレンスは実行時panic(<code>runtime error: invalid memory address or nil pointer dereference</code>)になります — これはC#の <code>NullReferenceException</code> と同種の事故なので、nilチェックの習慣は引き続き重要です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="functions">
+<h2>9. 関数</h2>
+
+<h3 id="func-multi">9.1 多値返却</h3>
+
+<p>Goの関数は<strong>複数の値を同時に返せます</strong>。これは単なる便利機能ではなく、<strong>Goのエラー処理(→11章)の土台</strong>となる中核機能です。</p>
+
+<p class="code-caption">多値返却の基本</p>
+<pre><code>// 戻り値が複数あるときは丸括弧で並べる
+func divmod(a, b int) (int, int) {
+    return a / b, a % b
+}
+
+// 最頻出パターン: 「結果とエラー」のペア
+func parsePort(s string) (int, error) {
+    n, err := strconv.Atoi(s)
+    if err != nil {
+        return 0, fmt.Errorf("ポート番号の解析に失敗: %w", err)
+    }
+    if n &lt; 1 || n &gt; 65535 {
+        return 0, fmt.Errorf("ポート番号が範囲外: %d", n)
+    }
+    return n, nil // 成功時はエラーとして nil を返す
+}
+
+func main() {
+    q, r := divmod(17, 5)
+    fmt.Println(q, r) // 出力: 3 2
+
+    // 要らない戻り値は _ で捨てる(捨てることを明示させる設計)
+    q2, _ := divmod(10, 3)
+    fmt.Println(q2)   // 出力: 3
+
+    port, err := parsePort("8080")
+    if err != nil {
+        fmt.Println("エラー:", err)
+        return
+    }
+    fmt.Println("ポート:", port) // 出力: ポート: 8080
+}</code></pre>
+
+<div class="compare">
+C#で複数の値を返すには <code>out</code> パラメータ(<code>int.TryParse(s, out var n)</code>)やタプル <code>(int, bool)</code> を使いますが、Goでは多値返却が<strong>言語の第一級機能</strong>で、標準ライブラリ全体が「値, error」の2値パターンで統一されています。C#の <code>TryParse</code> パターン(boolと結果outの組)は、Goの <code>値, ok</code> / <code>値, err</code> パターンとほぼ同じ発想です。
+</div>
+
+<h3 id="func-named">9.2 名前付き戻り値</h3>
+
+<p class="code-caption">戻り値に名前を付けると、関数冒頭で宣言済みの変数として使える</p>
+<pre><code>// width, height という名前付き戻り値(ゼロ値で初期化されている)
+func splitSize(size string) (width, height int, err error) {
+    parts := strings.Split(size, "x")
+    if len(parts) != 2 {
+        err = fmt.Errorf("不正な形式: %q", size)
+        return // ★「裸のreturn」: 現在の width, height, err の値が返る
+    }
+    width, err = strconv.Atoi(parts[0])
+    if err != nil {
+        return
+    }
+    height, err = strconv.Atoi(parts[1])
+    return
+}</code></pre>
+
+<p>名前付き戻り値は、①ドキュメントとして戻り値の意味を示せる、②deferの中から戻り値を書き換えられる(エラーの後付けラップ等)、という利点があります。ただし「裸のreturn」は長い関数では「何が返るのか」が見えず読みにくいため、<strong>短い関数以外では通常のreturnを使う</strong>のが現代の主流スタイルです。</p>
+
+<h3 id="func-variadic">9.3 可変長引数</h3>
+
+<p class="code-caption">...T で任意個数の引数を受け取る</p>
+<pre><code>func sum(nums ...int) int { // nums は関数内では []int(スライス)
+    total := 0
+    for _, n := range nums {
+        total += n
+    }
+    return total
+}
+
+fmt.Println(sum(1, 2, 3))       // 出力: 6
+fmt.Println(sum())              // 出力: 0(0個もOK)
+
+values := []int{10, 20, 30}
+fmt.Println(sum(values...))     // スライスを展開して渡す(...を後置)
+// 出力: 60</code></pre>
+
+<h3 id="func-first-class">9.4 関数型・高階関数・クロージャ</h3>
+
+<p>Goにおいて関数は<strong>第一級の値(first-class value)</strong>です。変数に代入し、引数として渡し、戻り値として返せます。</p>
+
+<p class="code-caption">関数を値として扱う</p>
+<pre><code>// 関数型の宣言(可読性のため型に名前を付ける慣習)
+type Validator func(string) bool
+
+// 高階関数(higher-order function): 関数を引数に取る関数
+func filter(items []string, keep Validator) []string {
+    var result []string
+    for _, it := range items {
+        if keep(it) {
+            result = append(result, it)
+        }
+    }
+    return result
+}
+
+func main() {
+    words := []string{"go", "golang", "gopher", "java"}
+
+    // 無名関数(anonymous function)をその場で渡す
+    long := filter(words, func(s string) bool {
+        return len(s) &gt;= 5
+    })
+    fmt.Println(long) // 出力: [golang gopher]
+}</code></pre>
+
+<p class="code-caption">クロージャ(closure): 外側の変数を「捕まえる」関数</p>
+<pre><code>// カウンタ生成器: 戻り値の関数が count を記憶し続ける
+func newCounter() func() int {
+    count := 0
+    return func() int {
+        count++      // 外側のローカル変数を参照・更新できる
+        return count
+    }
+}
+
+func main() {
+    next := newCounter()
+    fmt.Println(next()) // 出力: 1
+    fmt.Println(next()) // 出力: 2
+
+    other := newCounter() // 別のクロージャは別のcountを持つ
+    fmt.Println(other())  // 出力: 1
+}</code></pre>
+
+<div class="note">
+C#のラムダ式 <code>x =&gt; x * 2</code> のような短縮記法はGoにありません。無名関数は常に <code>func(x int) int { return x * 2 }</code> とフルに書きます。冗長に感じますが、これも「特別な短縮記法を覚えなくても読める」というGoの一貫した方針です。またGoにはLINQのようなメソッドチェーンAPIは無く、<code>for</code> ループで素直に書くのが慣習です(ジェネリクス導入後も、公式は安易なmap/filter/reduceライブラリ乱用に慎重です)。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="interfaces">
+<h2>10. メソッドとインターフェース</h2>
+
+<p><strong>Goにはclassがありません。</strong>その代わり「struct(データ)+メソッド(振る舞い)+インターフェース(抽象)」の3点セットで、オブジェクト指向的な設計を実現します。C#のOOPに慣れた人ほど、この章の「発想の転換」が重要です。</p>
+
+<h3 id="iface-method">10.1 メソッドとレシーバ</h3>
+
+<p><strong>メソッド(method)</strong>は「特定の型に関連付けられた関数」です。関数名の前に<strong>レシーバ(receiver:メソッドが呼ばれる対象)</strong>を書くことで定義します。</p>
+
+<p class="code-caption">メソッド定義 — funcとの違いはレシーバだけ</p>
+<pre><code>type Rectangle struct {
+    Width, Height float64
+}
+
+// (r Rectangle) がレシーバ。「Rectangle型にAreaメソッドを付ける」の意
+func (r Rectangle) Area() float64 {
+    return r.Width * r.Height
+}
+
+func (r Rectangle) String() string { // fmtパッケージが自動で使う特別なメソッド
+    return fmt.Sprintf("%.1f x %.1f の長方形", r.Width, r.Height)
+}
+
+func main() {
+    rect := Rectangle{Width: 3, Height: 4}
+    fmt.Println(rect.Area()) // 出力: 12
+    fmt.Println(rect)        // 出力: 3.0 x 4.0 の長方形(String()が呼ばれた)
+}</code></pre>
+
+<p>メソッドは<strong>structだけでなく、自分で定義した任意の型に付けられます</strong>。<code>type Celsius float64</code> のような独自型にもメソッドを持たせられるのはC#に無い柔軟性です。</p>
+
+<h3 id="iface-receiver">10.2 値レシーバ vs ポインタレシーバ</h3>
+
+<p>レシーバには<strong>値レシーバ</strong>と<strong>ポインタレシーバ</strong>の2種類があり、使い分けはGo設計の頻出論点です。</p>
+
+<p class="code-caption">2種類のレシーバの違い</p>
+<pre><code>type Account struct {
+    Owner   string
+    Balance int
+}
+
+// 値レシーバ: レシーバはコピー。読み取り専用の操作に
+func (a Account) Describe() string {
+    return fmt.Sprintf("%s: %d円", a.Owner, a.Balance)
+}
+
+// ポインタレシーバ: 本体を書き換えられる。変更を伴う操作に
+func (a *Account) Deposit(amount int) {
+    a.Balance += amount
+}
+
+func main() {
+    acc := Account{Owner: "tanaka", Balance: 1000}
+    acc.Deposit(500)            // 変数がアドレス可能なら (&amp;acc).Deposit の省略形として動く
+    fmt.Println(acc.Describe()) // 出力: tanaka: 1500円
+}</code></pre>
+
+<p>使い分けの指針:</p>
+<ul>
+  <li><strong>フィールドを変更するメソッドが1つでもあるなら、その型のメソッドはすべてポインタレシーバに統一</strong>(混在させない)</li>
+  <li>structが大きい(コピーコストが高い)場合もポインタレシーバ</li>
+  <li>小さくて不変な値的な型(座標、金額、時刻など)は値レシーバ</li>
+  <li>迷ったらポインタレシーバ</li>
+</ul>
+
+<div class="warning">
+値レシーバのメソッド内でフィールドを書き換えても、<strong>コピーが書き換わるだけで呼び出し元には反映されません</strong>。「Depositしたのに残高が増えない!」はGo初心者の定番バグです。コンパイルエラーにならないため気づきにくく、レビューでも頻出の指摘事項です。
+</div>
+
+<h3 id="iface-interface">10.3 インターフェース — 暗黙的実装</h3>
+
+<p><strong>インターフェース(interface)</strong>は「メソッドの集合」を定義する型です。ここにGoとC#の<strong>最も根本的な違い</strong>があります:Goのインターフェースは<strong>暗黙的に実装されます(structural typing:構造的型付け)</strong>。</p>
+
+<p class="code-caption">implementsキーワードは存在しない</p>
+<pre><code>// インターフェース定義: メソッドのシグネチャだけを列挙
+type Shape interface {
+    Area() float64
+}
+
+type Rectangle struct{ Width, Height float64 }
+type Circle struct{ Radius float64 }
+
+// それぞれ Area() を実装する。
+// ★「implements Shape」のような宣言はどこにも書かない!
+func (r Rectangle) Area() float64 { return r.Width * r.Height }
+func (c Circle) Area() float64    { return 3.14159 * c.Radius * c.Radius }
+
+// Shapeを受け取る関数は、Area()を持つ「あらゆる型」を受け取れる
+func printArea(s Shape) {
+    fmt.Printf("面積: %.2f\n", s.Area())
+}
+
+func main() {
+    printArea(Rectangle{3, 4}) // 出力: 面積: 12.00
+    printArea(Circle{5})       // 出力: 面積: 78.54
+}</code></pre>
+
+<p><strong>「必要なメソッドを全部持っていれば、その時点で自動的にインターフェースを満たしている」</strong> — これが構造的型付けです。宣言は不要で、コンパイラがメソッド集合を照合します。</p>
+
+<div class="compare">
+C#では <code>class Rectangle : IShape</code> と<strong>明示的に宣言</strong>しない限りインターフェースを実装したことになりません(名前的型付け:nominal typing)。Goの暗黙的実装がもたらす決定的な利点は、<strong>「他人のパッケージの型」に「自分のインターフェース」を後から満たさせられる</strong>ことです。例えば外部ライブラリの型がたまたま <code>Close() error</code> を持っていれば、あなたが定義した <code>io.Closer</code> 互換のインターフェースでそれを受け取れます。ライブラリ作者への変更依頼も、アダプタクラスも不要です。この性質により、Goでは「使う側が、必要な機能だけを切り出した小さなインターフェースを定義する」(<em>インターフェースは消費者側で定義する</em>)という、C#とは逆向きの設計文化が育ちました。依存性注入のためにインターフェースを事前に量産する必要はありません。
+</div>
+
+<div class="note">
+インターフェースを意図通り実装できているかコンパイル時に確認したい場合のイディオム: <code>var _ Shape = (*Rectangle)(nil)</code> をパッケージ内に書いておくと、実装漏れがコンパイルエラーで検出されます。
+</div>
+
+<h3 id="iface-any">10.4 空インターフェース any と型アサーション</h3>
+
+<p>メソッドを1つも要求しないインターフェース <code>interface{}</code> は、<strong>あらゆる型の値</strong>を保持できます。Go 1.18からは別名 <code>any</code> が使えます(C#の <code>object</code> に相当)。</p>
+
+<p class="code-caption">any と型アサーション(type assertion)</p>
+<pre><code>var v any = "hello"
+
+// 型アサーション: v.(T) で「中身はT型のはず」と主張して取り出す
+s := v.(string)        // 成功: s = "hello"
+fmt.Println(len(s))    // 出力: 5
+
+// n := v.(int)        // 中身と違う型を主張すると panic!
+
+// 安全な形: comma-ok(mapと同じパターン)
+n, ok := v.(int)
+fmt.Println(n, ok)     // 出力: 0 false(panicせず判定できる)
+
+// 複数の型で分岐するなら型switch(→7.3節)
+switch x := v.(type) {
+case string:
+    fmt.Println("文字列:", x)
+case int:
+    fmt.Println("整数:", x)
+}</code></pre>
+
+<p>ジェネリクス(→<a href="#generics">12章</a>)導入後は、「何でも入る箱」として <code>any</code> を使う場面は減りました。<code>any</code> は型安全性を放棄する最終手段であり、JSONの動的なデータ(<code>map[string]any</code>)など、本当に型が不定の場合に限定すべきです。</p>
+
+<h3 id="iface-reader">10.5 io.Reader / io.Writer の設計美学</h3>
+
+<p>Go標準ライブラリで最も重要なインターフェースが、この2つです。</p>
+
+<p class="code-caption">たった1メソッドの、宇宙一再利用されているインターフェース</p>
+<pre><code>type Reader interface {
+    Read(p []byte) (n int, err error)  // バイト列を読み出す
+}
+
+type Writer interface {
+    Write(p []byte) (n int, err error) // バイト列を書き込む
+}</code></pre>
+
+<p>「データを読める/書ける」という抽象がこの1メソッドに凝縮されており、標準ライブラリ全体がこれを軸に組み立てられています。ファイル、ネットワーク接続、メモリバッファ、圧縮ストリーム、暗号化ストリーム…すべてが <code>io.Reader</code>/<code>io.Writer</code> です。</p>
+
+<p class="code-caption">部品の自由な組み合わせ — レゴブロックのように</p>
+<pre><code>// ファイルから読む・HTTPレスポンスから読む・文字列から読む——全部同じ関数で処理できる
+func countLines(r io.Reader) (int, error) {
+    sc := bufio.NewScanner(r)
+    count := 0
+    for sc.Scan() {
+        count++
+    }
+    return count, sc.Err()
+}
+
+f, _ := os.Open("data.txt")          // *os.File は io.Reader
+countLines(f)
+
+resp, _ := http.Get("https://example.com") // resp.Body も io.Reader
+countLines(resp.Body)
+
+countLines(strings.NewReader("a\nb\nc"))   // 文字列も io.Reader 化できる
+
+// io.Copy はReaderからWriterへ流すだけの汎用関数
+// 「HTTPレスポンスをファイルに保存」もこの1行
+io.Copy(f, resp.Body)</code></pre>
+
+<div class="note">
+Goのインターフェース設計の格言: <strong>「インターフェースは小さいほど強い(The bigger the interface, the weaker the abstraction)」</strong>(Rob Pike)。C#で数十メソッドのインターフェースを見慣れていると、Goの標準インターフェースがほぼ1〜3メソッドであることに驚くはずです。小さいからこそ実装が容易で、あらゆる型が満たせて、組み合わせが爆発的に効きます。
+</div>
+
+<h3 id="iface-composition">10.6 継承なし — コンポジション(埋め込み)の思想</h3>
+
+<p>Goには<strong>クラス継承がありません</strong>。「is-a(〜は〜の一種)」の階層でモデリングする代わりに、<strong>コンポジション(composition:合成、has-a)</strong>と<strong>インターフェース</strong>で振る舞いを組み立てます。</p>
+
+<p class="code-caption">struct埋め込みによる実装の再利用</p>
+<pre><code>// 共通機能を持つ部品
+type Logger struct {
+    Prefix string
+}
+
+func (l Logger) Log(msg string) {
+    fmt.Println(l.Prefix, msg)
+}
+
+// Serverは Logger を「埋め込む」(継承ではなく内包)
+type Server struct {
+    Logger        // 埋め込み: Logメソッドが昇格して使える
+    Addr   string
+}
+
+func main() {
+    s := Server{Logger: Logger{Prefix: "[web]"}, Addr: ":8080"}
+    s.Log("起動しました") // 出力: [web] 起動しました
+    // 実体は s.Logger.Log(...) への自動転送
+}</code></pre>
+
+<p>インターフェースも埋め込みで合成できます。標準ライブラリの実例:</p>
+
+<p class="code-caption">小さなインターフェースを合成して大きなものを作る</p>
+<pre><code>// 標準ライブラリ io パッケージの実際の定義
+type ReadWriter interface {
+    Reader // インターフェースの埋め込み
+    Writer
+}</code></pre>
+
+<div class="note">
+<strong>なぜ継承が無いのか</strong> — 深い継承階層は「このメソッドを呼ぶと実際どのクラスのコードが動くのか」を追いにくくし(fragile base class問題)、基底クラスの変更が全子孫を壊します。GoF本の時代から「継承よりコンポジション」は原則でしたが、Goはこれを<strong>言語仕様で強制</strong>しました。埋め込みは見た目が継承に似ていますが、ポリモーフィズム(仮想メソッドのオーバーライド)は起きません。「親のメソッドが子の実装を呼ぶ」テンプレートメソッドパターンは書けず、代わりにインターフェースを引数で受け取る設計になります。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="errors">
+<h2>11. エラー処理</h2>
+
+<h3 id="err-basic">11.1 error 型と if err != nil</h3>
+
+<p><strong>Goには例外(exception)がありません。</strong>try/catch/throwは存在せず、エラーは<strong>関数の戻り値として返される普通の値</strong>です。</p>
+
+<p class="code-caption">Goのエラー処理の基本形 — 数千回書くことになるパターン</p>
+<pre><code>// error は組み込みのインターフェース型:
+// type error interface {
+//     Error() string
+// }
+
+func loadUser(id int) (*User, error) {
+    row, err := db.Query("...")   // 失敗しうる操作は (結果, error) を返す
+    if err != nil {
+        return nil, err           // エラーなら即return(早期リターン)
+    }
+    // ... 正常系の処理は「まっすぐ下に」続く ...
+    return user, nil              // 成功時、エラーは nil
+}
+
+func main() {
+    user, err := loadUser(42)
+    if err != nil {
+        fmt.Println("読み込み失敗:", err)
+        os.Exit(1)
+    }
+    fmt.Println("ようこそ", user.Name)
+}</code></pre>
+
+<p>Goのコードには <code>if err != nil</code> が大量に登場します。これは冗長に見えますが、Goの意図した姿です:</p>
+
+<ul>
+  <li><strong>エラーが起きうる箇所がコード上にすべて可視化される</strong>(例外のように「どこから飛んでくるか分からない」ことがない)</li>
+  <li>エラーの<strong>握りつぶしには <code>_</code> への代入という明示的な行為</strong>が必要(うっかり無視できない)</li>
+  <li>正常系が左端をまっすぐ流れ、異常系が字下げの中に入る「<strong>ハッピーパスは左端</strong>」の読みやすい構造になる</li>
+</ul>
+
+<div class="compare">
+C#のtry/catchとの哲学の違いは根本的です。<strong>C#(例外)</strong>: エラーは「例外的な出来事」であり、通常の制御フローから分離して一括処理する。呼び出し側はcatchを書かなければ勝手に上へ伝播する。<strong>Go(エラー値)</strong>: エラーは「ファイルが無い」「接続が切れた」など<strong>日常的に起きる正常な結果の一種</strong>であり、その場で戻り値として受け取り、判断する。Goの設計者は「例外は制御フローを見えなくし、"とりあえずcatchして無視"を誘発する」と考えました。有名なエッセイ <a target="_blank" rel="noopener" href="https://go.dev/blog/errors-are-values">"Errors are values"</a>(Rob Pike)がこの思想の原典です。慣れると「この関数は失敗しうるか」がシグネチャを見るだけで分かる安心感があります。
+</div>
+
+<h3 id="err-create">11.2 エラーの生成とラップ(%w)</h3>
+
+<p class="code-caption">エラーの作り方3種</p>
+<pre><code>// (1) 固定メッセージ: errors.New
+var ErrNotFound = errors.New("record not found") // パッケージ変数にする慣習(センチネルエラー)
+
+// (2) 書式付き: fmt.Errorf
+err := fmt.Errorf("ユーザーID %d が見つかりません", id)
+
+// (3) ★ラップ: %w 動詞で「原因エラーを包んで」文脈を足す(Go 1.13〜)
+f, err := os.Open(path)
+if err != nil {
+    return fmt.Errorf("設定ファイルの読み込みに失敗: %w", err)
+    // メッセージは "設定ファイルの読み込みに失敗: open config.txt: The system
+    // cannot find the file specified." のように連結され、
+    // かつ元のエラーがプログラムから取り出せる形で保持される
+}</code></pre>
+
+<p>エラーは呼び出し階層を上がるたびに <code>%w</code> で文脈を積み重ねるのが現代Goの流儀です。最終的なログには「何をしようとして → 何が原因で失敗したか」の因果チェーンが残ります。</p>
+
+<h3 id="err-is-as">11.3 errors.Is / errors.As</h3>
+
+<p>ラップされたエラーの「中身」を調べるための標準関数です。</p>
+
+<p class="code-caption">エラーの種類による分岐</p>
+<pre><code>// errors.Is: ラップの奥に「特定のエラー値」が含まれるか(== の連鎖版)
+_, err := os.Open("missing.txt")
+if errors.Is(err, os.ErrNotExist) {
+    fmt.Println("ファイルが存在しません(新規作成します)")
+}
+
+// errors.As: ラップの奥に「特定のエラー型」があれば取り出す(型アサーションの連鎖版)
+var pathErr *os.PathError
+if errors.As(err, &amp;pathErr) {
+    fmt.Println("問題のパス:", pathErr.Path) // 型固有の情報にアクセスできる
+}
+
+// sql.ErrNoRows の判定は database/sql の定番(→16章(c))
+if errors.Is(err, sql.ErrNoRows) {
+    fmt.Println("該当行なし")
+}</code></pre>
+
+<div class="warning">
+ラップされている可能性のあるエラーを <code>err == os.ErrNotExist</code> や型アサーションで直接比較してはいけません。ラップの層があると一致しなくなります。<strong>比較は常に <code>errors.Is</code> / <code>errors.As</code> を使う</strong>のが現代の鉄則です。
+</div>
+
+<h3 id="err-panic">11.4 panic と recover</h3>
+
+<p><strong>panic(パニック)</strong>は、プログラムを続行不能にする実行時エラーです。発生すると、deferを実行しながら呼び出しスタックを遡り、最終的にプログラム全体がスタックトレース付きで異常終了します。nilポインタ参照や配列の範囲外アクセスでも発生します。</p>
+
+<p class="code-caption">panic / recover(deferの中でのみpanicを捕捉できる)</p>
+<pre><code>func safeCall(f func()) (err error) {
+    defer func() {
+        if r := recover(); r != nil { // recover: panicを捕まえ、通常フローに復帰
+            err = fmt.Errorf("panicから回復: %v", r)
+        }
+    }()
+    f()
+    return nil
+}
+
+func main() {
+    err := safeCall(func() {
+        var s []int
+        _ = s[10] // 範囲外アクセス → panic!
+    })
+    fmt.Println(err) // 出力: panicから回復: runtime error: index out of range [10] with length 0
+}</code></pre>
+
+<p><strong>使うべき場面・使うべきでない場面</strong>を明確に区別してください。</p>
+
+<ul>
+  <li><strong>panicを使ってよい</strong>: プログラミングエラー(満たされるべき前提条件の破れ)、初期化時の続行不能な失敗(必須設定の欠如など)</li>
+  <li><strong>panicを使ってはいけない</strong>: 「ファイルが無い」「入力が不正」「通信失敗」など<strong>予期される失敗すべて</strong> → error を返す</li>
+  <li><strong>recoverの正当な用途はごく限定的</strong>: HTTPサーバが1リクエストのpanicでプロセス全体を道連れにしないための境界(標準の <code>net/http</code> は組み込み済み)など</li>
+</ul>
+
+<p>C#の「業務エラーも例外で表現し、上位でまとめてcatch」という設計をGoに持ち込み、panic/recoverをtry/catchの代用にするのは<strong>明確なアンチパターン</strong>です。</p>
+
+<h3 id="err-debate">11.5 エラー処理構文論争の顛末</h3>
+
+<p><code>if err != nil</code> の冗長さは、Goコミュニティ最大の論争テーマでした。Goチームは7年間で3度、新構文を提案しています。</p>
+
+<ul>
+  <li><strong>2018年</strong>: <code>check</code>/<code>handle</code> 構文の設計案 → 不評で撤回</li>
+  <li><strong>2019年</strong>: <code>try()</code> 組み込み関数の提案 → コミュニティの強い反発で撤回</li>
+  <li><strong>2024年</strong>: <code>?</code> 演算子(Rust風)の議論 → 合意に至らず</li>
+</ul>
+
+<p>そして<strong>2025年6月、Goチームは公式ブログ「[ On | No ] syntactic support for error handling」で、エラー処理の新構文の追求を打ち切ると宣言しました</strong>。理由は「どの案もコミュニティの合意に遠く及ばなかった。そもそも問題の共通認識すらない(現状で良いと考える開発者も多い)」。以後、エラー構文だけを扱う提案はクローズされます。つまり <code>if err != nil</code> は<strong>今後も長くGoの公式な姿</strong>です。これを冗長と見るか、「エラーと向き合うことを強制する誠実さ」と見るか — Goを書くうちに後者に傾く開発者が多いのも事実です。</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="generics">
+<h2>12. ジェネリクス</h2>
+
+<h3>12.1 型パラメータの構文</h3>
+
+<p><strong>ジェネリクス(generics:型パラメータ)</strong>は、Go 1.18(2022年)で導入された「型を後から差し込める」仕組みです。C#のジェネリクスと目的は同じですが、山括弧ではなく<strong>角括弧 <code>[T any]</code></strong> を使います。</p>
+
+<p class="code-caption">ジェネリック関数の基本</p>
+<pre><code>// T は型パラメータ。any は「どんな型でもよい」という制約
+func First[T any](s []T) (T, bool) {
+    var zero T          // 型パラメータのゼロ値はこう書く
+    if len(s) == 0 {
+        return zero, false
+    }
+    return s[0], true
+}
+
+func main() {
+    v1, _ := First([]int{10, 20})        // T=int と自動推論される
+    v2, _ := First([]string{"a", "b"})   // T=string
+    fmt.Println(v1, v2)                  // 出力: 10 a
+
+    // 明示指定も可能(推論できない場合)
+    v3, _ := First[float64](nil)
+    fmt.Println(v3)                      // 出力: 0
+}</code></pre>
+
+<p class="code-caption">ジェネリック型(データ構造)</p>
+<pre><code>// 型パラメータを持つstruct: 型安全なスタック
+type Stack[T any] struct {
+    items []T
+}
+
+func (s *Stack[T]) Push(v T) { s.items = append(s.items, v) }
+
+func (s *Stack[T]) Pop() (T, bool) {
+    var zero T
+    if len(s.items) == 0 {
+        return zero, false
+    }
+    v := s.items[len(s.items)-1]
+    s.items = s.items[:len(s.items)-1]
+    return v, true
+}
+
+func main() {
+    var s Stack[string]        // string専用スタックとして具体化
+    s.Push("a")
+    s.Push("b")
+    v, _ := s.Pop()
+    fmt.Println(v)             // 出力: b
+}</code></pre>
+
+<h3>12.2 制約(constraints)</h3>
+
+<p><strong>制約(constraint)</strong>は「型パラメータに許す型の範囲」を定めるインターフェースです。C#の <code>where T : IComparable</code> に相当します。</p>
+
+<p class="code-caption">制約の書き方</p>
+<pre><code>// comparable: == と != が使える型(mapのキーにできる型)。組み込みの制約
+func IndexOf[T comparable](s []T, target T) int {
+    for i, v := range s {
+        if v == target {
+            return i
+        }
+    }
+    return -1
+}
+
+// 型の集合をユニオン(|)で指定する制約
+type Number interface {
+    ~int | ~int64 | ~float64   // ~は「基底型がこれである独自型も含む」の意
+}
+
+func Sum[T Number](values []T) T {
+    var total T
+    for _, v := range values {
+        total += v             // Number制約のおかげで + が使える
+    }
+    return total
+}
+
+func main() {
+    fmt.Println(IndexOf([]string{"a", "b"}, "b")) // 出力: 1
+    fmt.Println(Sum([]int{1, 2, 3}))              // 出力: 6
+    fmt.Println(Sum([]float64{1.5, 2.5}))         // 出力: 4
+}</code></pre>
+
+<p>順序比較(<code>&lt;</code> など)ができる型の制約としては、標準の <code>cmp.Ordered</code>(Go 1.21〜)が使えます。<code>slices.Sort</code> や <code>maps.Keys</code> など、標準ライブラリの汎用関数群もすべてジェネリクスで実装されています。</p>
+
+<h3>12.3 いつ使うべきか — Go文化では控えめに</h3>
+
+<div class="note">
+ジェネリクスが来るまでの13年間、Goは <code>interface{}</code> と実行時型アサーション(型安全性を犠牲)か、コード生成(go generate)で凌いできました。1.18でようやく型安全な汎用コードが書けるようになりましたが、<strong>Goコミュニティの使用姿勢はC#よりずっと抑制的</strong>です。公式ガイドラインの要旨: 「まず具体的な型で書け。同じコードを複数の型に対して書いていると気づいたときに初めてジェネリクスを検討せよ」。データ構造(スタック、キュー、キャッシュ)やスライス/map操作ユーティリティは好例、ビジネスロジックへの多用はアンチパターンです。またGo 1.24でジェネリック型エイリアス、Go 1.26で型パラメータの自己参照が許可されるなど、細かな制限は継続的に緩和されています。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="concurrency">
+<h2>13. goroutineとチャネル(並行処理)</h2>
+
+<p>いよいよ<strong>Goの最大の目玉</strong>です。Goという名前の由来にもなった <code>go</code> 文は、並行処理を「言語の一部」にしました。この章は最重要のため、最も厚く解説します。</p>
+
+<h3 id="conc-goroutine">13.1 goroutine — 超軽量な実行単位</h3>
+
+<p><strong>goroutine(ゴルーチン)</strong>は、Goランタイムが管理する軽量な実行の流れです。関数呼び出しの前に <code>go</code> と書くだけで、その関数が<strong>並行に(concurrently)</strong>実行されます。</p>
+
+<p class="code-caption">go文 — 並行実行はこれだけ</p>
+<pre><code>func say(name string) {
+    for i := 0; i &lt; 3; i++ {
+        fmt.Println(name, i)
+        time.Sleep(10 * time.Millisecond)
+    }
+}
+
+func main() {
+    go say("goroutine-A") // 新しいgoroutineで実行開始(待たずに次へ進む)
+    go say("goroutine-B")
+    say("main")           // mainも自分のgoroutine上で実行
+
+    // 出力例(3つの実行が交互に混ざる):
+    // main 0
+    // goroutine-A 0
+    // goroutine-B 0
+    // main 1
+    // ...
+}</code></pre>
+
+<div class="warning">
+<strong>main関数が終了すると、他のgoroutineは実行途中でも全員強制終了します。</strong>上の例でmainの <code>say("main")</code> を消すと、goroutine-AもBも1行も出力せずにプログラムが終わる可能性が高いです。「起動したgoroutineの完了を待つ」には後述の <code>sync.WaitGroup</code> かチャネルを使います。<code>time.Sleep</code> で待つのはデモ専用の悪手です。
+</div>
+
+<p><strong>なぜ数百万個も起動できるのか</strong> — OSスレッドとの違い:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>項目</th><th>OSスレッド</th><th>goroutine</th></tr>
+  <tr><td>初期スタックサイズ</td><td>1〜2MB(固定的)</td><td>約8KB(必要に応じ自動伸縮)</td></tr>
+  <tr><td>作成・破棄コスト</td><td>システムコール(重い)</td><td>ランタイム内の操作(極めて軽い)</td></tr>
+  <tr><td>切り替え(コンテキストスイッチ)</td><td>カーネル介入</td><td>ユーザ空間で完結(数十ns)</td></tr>
+  <tr><td>現実的な同時数</td><td>数千</td><td><strong>数百万</strong></td></tr>
+  <tr><td>管理者</td><td>OS</td><td>Goランタイムのスケジューラ(GMPモデル →2.4節)</td></tr>
+</table>
+</div>
+
+<p>この軽さのおかげで、「クライアント1接続につき1 goroutine」「処理対象1件につき1 goroutine」という<strong>素朴で追いやすい設計</strong>をそのまま本番投入できます。</p>
+
+<h3 id="conc-channel">13.2 channel — 通信によるメモリ共有</h3>
+
+<p><strong>チャネル(channel)</strong>は、goroutine間で値を安全に受け渡す「型付きのパイプ」です。Goの並行処理の合言葉:</p>
+
+<div class="note">
+<strong>“Don't communicate by sharing memory; share memory by communicating.”</strong><br>
+(メモリを共有して通信するな。通信によってメモリを共有せよ)<br>
+— 複数のスレッドが同じ変数をロックで守りながら触る(C#の <code>lock</code> 文の世界)のではなく、データそのものをチャネルで手渡しし、<strong>所有権を移す</strong>ことで競合を設計から消す、という思想です。
+</div>
+
+<p class="code-caption">チャネルの基本操作(&lt;- 演算子)</p>
+<pre><code>func main() {
+    // 作成: make(chan 型)
+    ch := make(chan string)
+
+    // 別goroutineで送信
+    go func() {
+        time.Sleep(100 * time.Millisecond)
+        ch &lt;- "処理完了!"   // 送信: ch &lt;- 値
+    }()
+
+    fmt.Println("待機中...")
+    msg := &lt;-ch             // 受信: &lt;-ch (値が来るまでブロックして待つ)
+    fmt.Println(msg)
+    // 出力:
+    // 待機中...
+    // 処理完了!
+}</code></pre>
+
+<p><strong>バッファなし/バッファ付き</strong>の違いは重要です。</p>
+
+<p class="code-caption">2種類のチャネル</p>
+<pre><code>// バッファなし(容量0): 送信側と受信側が「同時にそろう」まで両方ブロック
+// = 同期ポイントとして機能(ランデブー)
+sync := make(chan int)
+
+// バッファ付き(容量N): バッファに空きがあれば送信は待たない
+// 満杯になると送信がブロック、空だと受信がブロック
+queue := make(chan int, 3)
+queue &lt;- 1
+queue &lt;- 2
+queue &lt;- 3      // まだブロックしない(容量3)
+// queue &lt;- 4   // ここで送信すると受信されるまでブロック
+
+fmt.Println(&lt;-queue) // 出力: 1(FIFO順)
+_ = sync</code></pre>
+
+<p class="code-caption">close と range — 「もう送らない」の伝達</p>
+<pre><code>func produce(ch chan&lt;- int) { // chan&lt;- int : 送信専用チャネル型(誤用をコンパイル時に防ぐ)
+    for i := 1; i &lt;= 3; i++ {
+        ch &lt;- i * 100
+    }
+    close(ch) // 送信側がクローズ(★受信側でcloseしてはいけない)
+}
+
+func main() {
+    ch := make(chan int)
+    go produce(ch)
+
+    // range: closeされるまで受信し続ける
+    for v := range ch {
+        fmt.Println(v)
+    }
+    // 出力: 100 200 300(順に)
+
+    // closeされたチャネルからの受信はゼロ値が即座に返る。
+    // 「閉じたのか、ゼロ値が送られたのか」は comma-ok で区別:
+    v, ok := &lt;-ch
+    fmt.Println(v, ok) // 出力: 0 false(closed)
+}</code></pre>
+
+<div class="warning">
+チャネルの3大事故: ①<strong>クローズ済みチャネルへの送信はpanic</strong>、②<strong>二重closeはpanic</strong>、③誰も受信しないチャネルへの送信は<strong>永久ブロック(goroutineリーク)</strong>。原則「<strong>closeするのは送信側、かつ送信者が1人のとき</strong>」を守り、複数送信者の完了通知には後述のWaitGroupを併用します。
+</div>
+
+<h3 id="conc-select">13.3 select 文</h3>
+
+<p><code>select</code> は「<strong>複数のチャネル操作のうち、準備ができたものを1つ実行する</strong>」文です。switchに似た見た目ですが、通信専用です。</p>
+
+<p class="code-caption">select — 複数チャネルの同時待ち・タイムアウト</p>
+<pre><code>func main() {
+    ch1 := make(chan string)
+    ch2 := make(chan string)
+
+    go func() { time.Sleep(50 * time.Millisecond); ch1 &lt;- "DB応答" }()
+    go func() { time.Sleep(30 * time.Millisecond); ch2 &lt;- "API応答" }()
+
+    for i := 0; i &lt; 2; i++ {
+        select {
+        case msg1 := &lt;-ch1:
+            fmt.Println("ch1から:", msg1)
+        case msg2 := &lt;-ch2:
+            fmt.Println("ch2から:", msg2)
+        case &lt;-time.After(1 * time.Second): // タイムアウトの定番イディオム
+            fmt.Println("タイムアウト!")
+            return
+        }
+    }
+    // 出力:
+    // ch2から: API応答   ← 早い方から処理される
+    // ch1から: DB応答
+}</code></pre>
+
+<ul>
+  <li>複数のcaseが同時に準備できたら<strong>ランダムに1つ</strong>選ばれる(飢餓防止)</li>
+  <li><code>default</code> 節を書くと「どれも準備できていなければ待たずに実行」(ノンブロッキング化)</li>
+  <li>キャンセル対応の <code>case &lt;-ctx.Done():</code> と組み合わせるのが実務の定番(→13.5節)</li>
+</ul>
+
+<h3 id="conc-sync">13.4 sync パッケージ</h3>
+
+<p>チャネルがすべてではありません。単純な「完了待ち」「排他制御」には <code>sync</code> パッケージの道具を使うほうが簡潔です。</p>
+
+<p class="code-caption">sync.WaitGroup — 全goroutineの完了を待つ</p>
+<pre><code>func main() {
+    var wg sync.WaitGroup
+
+    for i := 1; i &lt;= 3; i++ {
+        wg.Add(1)              // カウンタを+1(goroutine起動の前に!)
+        go func() {
+            defer wg.Done()    // 完了時に-1(deferで確実に)
+            fmt.Println("worker", i, "完了")
+        }()
+    }
+
+    wg.Wait() // カウンタが0になるまでブロック
+    fmt.Println("全員完了")
+    // Go 1.25からは wg.Go(func(){...}) で Add/Done を自動化する簡潔な書き方も追加された
+}</code></pre>
+
+<p class="code-caption">sync.Mutex — 共有データの排他制御</p>
+<pre><code>type SafeCounter struct {
+    mu sync.Mutex
+    n  int
+}
+
+func (c *SafeCounter) Inc() {
+    c.mu.Lock()         // ロック獲得(他のgoroutineはここで待つ)
+    defer c.mu.Unlock() // 関数を抜けるとき確実に解放
+    c.n++
+}
+
+func main() {
+    var c SafeCounter
+    var wg sync.WaitGroup
+    for i := 0; i &lt; 1000; i++ {
+        wg.Add(1)
+        go func() { defer wg.Done(); c.Inc() }()
+    }
+    wg.Wait()
+    fmt.Println(c.n) // 出力: 1000(Mutexなしだと1000未満になりうる)
+}</code></pre>
+
+<p>その他の主要な道具: <code>sync.RWMutex</code>(読み取り多数・書き込み少数を最適化)、<code>sync.Once</code>(初期化を確実に1回だけ実行)、<code>sync.Map</code>(特定パターン向けの並行安全map)。<strong>使い分けの目安</strong>: データの受け渡し・パイプライン=チャネル、単なる共有状態の保護=Mutex、完了待ち=WaitGroup。「チャネル原理主義」は不要で、適材適所が公式の推奨です。</p>
+
+<h3 id="conc-context">13.5 context パッケージ — キャンセル伝播</h3>
+
+<p><code>context.Context</code>(コンテキスト)は、<strong>「処理の締め切り・キャンセル信号・リクエスト単位の値」を呼び出しの連鎖全体に伝える</strong>ための標準の仕組みです。サーバ開発では事実上必須で、Goの関数シグネチャの慣習として<strong>第1引数に <code>ctx context.Context</code></strong> を置きます。</p>
+
+<p class="code-caption">contextの基本 — タイムアウトの伝播</p>
+<pre><code>func slowQuery(ctx context.Context) (string, error) {
+    select {
+    case &lt;-time.After(3 * time.Second):     // 3秒かかる処理のシミュレーション
+        return "結果データ", nil
+    case &lt;-ctx.Done():                      // キャンセル/タイムアウト信号
+        return "", ctx.Err()                // context.DeadlineExceeded 等が返る
+    }
+}
+
+func main() {
+    // 1秒でタイムアウトするcontextを作る
+    ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
+    defer cancel() // リソース解放のため必ずdefer cancel()
+
+    result, err := slowQuery(ctx)
+    if err != nil {
+        fmt.Println("失敗:", err) // 出力: 失敗: context deadline exceeded
+        return
+    }
+    fmt.Println(result)
+}</code></pre>
+
+<p class="code-caption">contextの生成と派生</p>
+<pre><code>ctx := context.Background()                       // ルート(mainやテストの起点)
+
+ctx2, cancel := context.WithCancel(ctx)           // 手動キャンセル可能に
+ctx3, cancel3 := context.WithTimeout(ctx, 5*time.Second)  // 相対時間で締め切り
+ctx4, cancel4 := context.WithDeadline(ctx, someTime)      // 絶対時刻で締め切り
+ctx5 := context.WithValue(ctx, traceIDKey, "abc-123")     // リクエスト単位の値(乱用注意)
+
+// 親をキャンセルすると、そこから派生した子・孫すべてに伝播する(ツリー構造)
+cancel()
+_ = ctx2; _ = ctx3; _ = ctx4; _ = ctx5; _ = cancel3; _ = cancel4</code></pre>
+
+<p>HTTPサーバでは各リクエストに自動でcontextが付与され(<code>r.Context()</code>)、クライアントが接続を切ると自動的にキャンセルされます。それをDBクエリ(<code>db.QueryContext(ctx, ...)</code>)やHTTP呼び出しに渡していくことで、<strong>「不要になった処理の連鎖全体が自動で止まる」</strong>システムが構築できます。</p>
+
+<div class="compare">
+C#の <code>CancellationToken</code> とほぼ同じ役割です(メソッドの引数として受け渡し、<code>token.IsCancellationRequested</code> で確認する点も似ています)。違いは、Goのcontextが<strong>①タイムアウト・デッドライン管理を内蔵</strong>していること(C#では <code>CancellationTokenSource.CancelAfter</code> で似たことをする)、<strong>②リクエストスコープの値も運べる</strong>こと、③エコシステム全体(DBドライバ、HTTPクライアント、gRPC等)が<strong>例外なく第1引数のctxを受け取る統一規約</strong>になっていることです。「ctxを受け取って下流に渡す」を機械的に守れば、キャンセル安全なコードになります。
+</div>
+
+<h3 id="conc-race">13.6 データ競合と -race フラグ</h3>
+
+<p><strong>データ競合(data race)</strong>とは、複数のgoroutineが同期なしに同じメモリに同時アクセスし、少なくとも一方が書き込みである状態です。結果は未定義で、「たまにしか起きない」「再現しない」最悪級のバグになります。</p>
+
+<p class="code-caption">レース検出器(race detector)の使い方</p>
+<pre><code># -race フラグ付きでビルド/実行/テストすると、実行時にデータ競合を検出して報告する
+go run -race .
+go test -race ./...
+
+# 検出時の出力例:
+# WARNING: DATA RACE
+# Write at 0x00c000014098 by goroutine 7:
+#   main.main.func1()  main.go:12 +0x44
+# Previous read at 0x00c000014098 by main goroutine:
+#   main.main()        main.go:15 +0x88</code></pre>
+
+<div class="note">
+レース検出器は実行速度・メモリを数倍消費しますが、<strong>CIのテストでは常に <code>-race</code> を有効にする</strong>のがGoコミュニティの標準プラクティスです。「コンパイラが守ってくれるRust」ほどの保証はありませんが、「実行すれば高精度で見つかる」道具が標準装備されているのはGoの大きな強みです。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="modules">
+<h2>14. モジュールとパッケージ</h2>
+
+<h3 id="mod-gomod">14.1 go.mod と go.sum</h3>
+
+<p><strong>モジュール(module)</strong>は、バージョン管理・配布の単位で、<code>go.mod</code> ファイルを持つディレクトリツリーです。1モジュール=複数パッケージ(フォルダ)の集まりです。</p>
+
+<p class="code-caption">go.mod の実例</p>
+<pre><code>module github.com/yourname/inventory-api  // モジュールパス(=import時の接頭辞)
+
+go 1.26                                    // 想定するGo言語バージョン
+
+require (
+    github.com/microsoft/go-mssqldb v1.10.0  // 直接依存
+    github.com/google/uuid v1.6.0
+)
+
+require (
+    golang.org/x/crypto v0.33.0 // indirect   ← 間接依存(依存の依存)
+)</code></pre>
+
+<ul>
+  <li><strong>モジュールパス</strong>は通常、コードのホスティング場所(GitHubリポジトリ等)と一致させます。<code>go get</code> はこのパスを頼りにソースを取得します</li>
+  <li><strong><code>go.sum</code></strong> は依存パッケージの暗号学的ハッシュの記録で、<strong>改竄・すり替えを検出</strong>します。go.modとgo.sumは両方バージョン管理(Git)にコミットします</li>
+  <li>公開モジュールは既定でGoogle運営の<strong>モジュールプロキシ(proxy.golang.org)</strong>経由で取得され、チェックサムDBで検証されます。一度公開されたバージョンは削除されても取得可能(ビルドの再現性)</li>
+</ul>
+
+<h3 id="mod-get">14.2 go get と依存管理</h3>
+
+<p class="code-caption">依存管理の日常コマンド</p>
+<pre><code>go get github.com/google/uuid          # 依存を追加(最新の安定版)
+go get github.com/google/uuid@v1.5.0   # バージョン指定
+go get -u ./...                        # 依存をまとめて更新
+go mod tidy                            # 未使用の依存を削除・不足を追加(整理整頓の定番)
+go list -m all                         # 依存ツリーの一覧
+go mod why github.com/some/pkg         # 「なぜこの依存が入っているか」を表示</code></pre>
+
+<p>Goモジュールは<strong>セマンティックバージョニング(semver: v メジャー.マイナー.パッチ)</strong>を前提とします。特徴的なのは<strong>「メジャーバージョンが2以上になったら、モジュールパス自体に /v2 を含める」</strong>という規則(Semantic Import Versioning)で、同一プログラム内にv1とv2を共存させられます。また依存解決は「要求された中で最小のバージョンを選ぶ」<strong>MVS(Minimal Version Selection)</strong>方式で、lockファイルなしに決定的なビルドを実現しています。</p>
+
+<div class="compare">
+NuGetとの対応: <code>go.mod</code> ≒ <code>.csproj</code> の PackageReference、<code>go.sum</code> ≒ <code>packages.lock.json</code>、<code>go get</code> ≒ <code>dotnet add package</code>。大きな違いは、Goには<strong>中央レジストリに「パッケージを登録する」手続きが無い</strong>ことです。GitHubにタグ(v1.2.3)を打ってpushすれば、それだけで全世界から <code>go get</code> できます。プライベートリポジトリも <code>GOPRIVATE</code> 環境変数の設定だけで扱えます。またバイナリではなく<strong>常にソースから</strong>ビルドされる点も異なります。
+</div>
+
+<h3 id="mod-layout">14.3 プロジェクト構成の慣習</h3>
+
+<p class="code-caption">中規模プロジェクトの典型的なレイアウト</p>
+<pre><code>inventory-api/
+├── go.mod
+├── go.sum
+├── cmd/                    # エントリポイント群(実行ファイルごとにフォルダ)
+│   ├── server/
+│   │   └── main.go         # go build ./cmd/server で server.exe ができる
+│   └── migrate/
+│       └── main.go         # DBマイグレーション用CLIなど
+├── internal/               # ★特別なフォルダ: このモジュール外からimport不可
+│   ├── handler/            # HTTPハンドラ
+│   ├── store/              # DBアクセス層
+│   └── config/
+├── pkg/                    # 外部公開してよいライブラリ(任意。使わない流儀も多い)
+└── testdata/               # ★特別なフォルダ: goツールが無視するテスト用データ</code></pre>
+
+<ul>
+  <li><strong><code>internal/</code></strong> はコンパイラが特別扱いする予約名で、<strong>モジュール外部からのimportをコンパイルエラー</strong>にします。C#の <code>internal</code> アクセス修飾子のモジュール版です。「公開APIを最小に保つ」ために多用されます</li>
+  <li>小さなツールなら <code>main.go</code> 一枚をルートに置くだけで十分。<strong>最初から深い階層を掘らない</strong>のがGo流(公式ガイド「Organizing a Go module」参照)</li>
+  <li>パッケージ名は「短く・小文字・単数形」(<code>store</code>、<code>handler</code>)。<code>util</code>、<code>common</code>、<code>helpers</code> のような「ゴミ箱パッケージ」は避けるのが慣習</li>
+</ul>
+
+<p>パッケージ検索は <a target="_blank" rel="noopener" href="https://pkg.go.dev/">pkg.go.dev</a> で行います。標準ライブラリ・サードパーティすべてのAPIドキュメントが自動生成・掲載されています(Docコメント →4.3節 がそのまま反映されます)。</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="stdlib">
+<h2>15. 標準ライブラリ主要API</h2>
+
+<p>Goは<strong>「標準ライブラリ第一主義」</strong>の言語です。HTTPサーバ、JSON、暗号、テストまで標準で揃い、「まず標準ライブラリでできないか考える」のが文化です。ここでは業務で使用頻度の高いものを厳選します。</p>
+
+<h3 id="std-fmt">15.1 fmt — 書式付き入出力</h3>
+
+<p class="code-caption">Print系関数の使い分け</p>
+<pre><code>fmt.Println("a", 1, true)         // スペース区切り+改行
+fmt.Printf("%s は %d 歳\n", "田中", 30) // 書式指定
+s := fmt.Sprintf("ID-%04d", 42)    // 文字列を返す(出力しない): "ID-0042"
+fmt.Fprintf(os.Stderr, "エラー: %v\n", err) // 任意のio.Writerへ出力</code></pre>
+
+<div class="table-wrap">
+<table>
+  <tr><th>動詞</th><th>意味</th><th>例</th></tr>
+  <tr><td><code>%v</code></td><td>デフォルト形式(迷ったらこれ)</td><td><code>{Tanaka 30}</code></td></tr>
+  <tr><td><code>%+v</code></td><td>structのフィールド名付き</td><td><code>{Name:Tanaka Age:30}</code></td></tr>
+  <tr><td><code>%#v</code></td><td>Go構文形式(デバッグ用)</td><td><code>main.User{Name:"Tanaka", Age:30}</code></td></tr>
+  <tr><td><code>%T</code></td><td>値の型を表示</td><td><code>main.User</code></td></tr>
+  <tr><td><code>%d</code> <code>%f</code> <code>%t</code> <code>%s</code></td><td>整数 / 小数 / 真偽値 / 文字列</td><td><code>%.2f</code> で小数2桁</td></tr>
+  <tr><td><code>%q</code></td><td>クォート付き文字列</td><td><code>"hello"</code></td></tr>
+  <tr><td><code>%x</code> <code>%b</code> <code>%o</code></td><td>16進 / 2進 / 8進</td><td><code>ff</code></td></tr>
+  <tr><td><code>%p</code></td><td>ポインタのアドレス</td><td><code>0xc000010000</code></td></tr>
+  <tr><td><code>%w</code></td><td>エラーのラップ(fmt.Errorf専用 →11.2節)</td><td></td></tr>
+</table>
+</div>
+
+<div class="compare">
+C#の <code>string.Format("{0}", x)</code> や文字列補間 <code>$"{name}は{age}歳"</code> に相当します。Goには文字列補間が無いため、<code>fmt.Sprintf</code> が日常の道具になります。printf形式はT-SQLの <code>FORMATMESSAGE</code> やC言語由来なので、<code>%d</code> <code>%s</code> の感覚はすぐ馴染むはずです。
+</div>
+
+<h3 id="std-strings">15.2 strings / strconv</h3>
+
+<p class="code-caption">strings — 文字列操作(stringは不変なので、すべて新しい文字列を返す)</p>
+<pre><code>s := "Hello, Go World"
+fmt.Println(strings.Contains(s, "Go"))        // true
+fmt.Println(strings.HasPrefix(s, "Hello"))    // true(≒ T-SQL: LIKE 'Hello%')
+fmt.Println(strings.Index(s, "Go"))           // 7(≒ CHARINDEX。見つからないと -1)
+fmt.Println(strings.Replace(s, "o", "0", 1))  // Hell0, Go World(回数指定。-1で全部)
+fmt.Println(strings.ReplaceAll(s, "o", "0"))  // Hell0, G0 W0rld
+fmt.Println(strings.Split("a,b,c", ","))      // [a b c](≒ STRING_SPLIT)
+fmt.Println(strings.Join([]string{"a","b"}, "-")) // a-b(≒ STRING_AGG)
+fmt.Println(strings.TrimSpace("  hi  "))      // "hi"(≒ TRIM)
+fmt.Println(strings.ToUpper("go"))            // GO(≒ UPPER)
+fmt.Println(strings.Repeat("ab", 3))          // ababab(≒ REPLICATE)
+
+// 大量連結は + でなく strings.Builder(StringBuilder相当)で
+var b strings.Builder
+for i := 0; i &lt; 3; i++ {
+    fmt.Fprintf(&amp;b, "row%d;", i)
+}
+fmt.Println(b.String()) // row0;row1;row2;</code></pre>
+
+<p class="code-caption">strconv — 文字列⇔数値の変換</p>
+<pre><code>n, err := strconv.Atoi("42")            // string → int
+s2 := strconv.Itoa(42)                  // int → string
+f, err2 := strconv.ParseFloat("3.14", 64) // string → float64
+b2, err3 := strconv.ParseBool("true")   // string → bool
+fmt.Println(n, s2, f, b2, err, err2, err3)</code></pre>
+
+<h3 id="std-file">15.3 os / io / bufio — ファイルIO</h3>
+
+<p class="code-caption">小さいファイル: 一括読み書き(最も簡単)</p>
+<pre><code>// 全文読み込み
+data, err := os.ReadFile("input.txt") // []byte が返る
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(string(data))
+
+// 一括書き込み(ファイルは上書き作成される。0644はパーミッション—Windowsではほぼ無視)
+err = os.WriteFile("output.txt", []byte("こんにちは\n"), 0644)</code></pre>
+
+<p class="code-caption">大きいファイル: bufio.Scannerで1行ずつ(メモリ効率が良い)</p>
+<pre><code>f, err := os.Open("large.log")
+if err != nil {
+    log.Fatal(err)
+}
+defer f.Close()
+
+sc := bufio.NewScanner(f)
+lineNo := 0
+for sc.Scan() {                    // 1行ずつ読む(改行は除去済み)
+    lineNo++
+    line := sc.Text()
+    if strings.Contains(line, "ERROR") {
+        fmt.Printf("%d: %s\n", lineNo, line)
+    }
+}
+if err := sc.Err(); err != nil {   // ループ後にエラー確認(イディオム)
+    log.Fatal(err)
+}</code></pre>
+
+<p class="code-caption">その他のファイル操作(osパッケージ)</p>
+<pre><code>os.Mkdir("logs", 0755)             // フォルダ作成
+os.MkdirAll("a/b/c", 0755)         // 階層ごと作成(≒ mkdir -p)
+os.Remove("tmp.txt")               // 削除
+os.Rename("old.txt", "new.txt")    // 移動/リネーム
+info, _ := os.Stat("data.txt")     // 存在確認・サイズ・更新日時
+fmt.Println(info.Size(), info.ModTime())
+
+entries, _ := os.ReadDir(".")      // フォルダ一覧
+for _, e := range entries {
+    fmt.Println(e.Name(), e.IsDir())
+}
+
+// パス結合は filepath.Join(OSに応じた区切り文字を使ってくれる)
+p := filepath.Join("data", "2026", "report.csv") // Windowsでは data\2026\report.csv</code></pre>
+
+<h3 id="std-json">15.4 encoding/json — 構造体タグ</h3>
+
+<p>JSONとstructの相互変換は<strong>構造体タグ(struct tag)</strong>で制御します。タグはフィールドに付けるバッククォート囲みのメタデータです。</p>
+
+<p class="code-caption">Marshal(Go→JSON)/ Unmarshal(JSON→Go)</p>
+<pre><code>type Product struct {
+    ID        int       `json:"id"`                  // JSONでのキー名を指定
+    Name      string    `json:"name"`
+    Price     int       `json:"price,omitempty"`     // ゼロ値なら出力を省略
+    Secret    string    `json:"-"`                   // JSONに含めない
+    CreatedAt time.Time `json:"created_at"`
+}
+
+func main() {
+    p := Product{ID: 1, Name: "エアコン用フィルタ", Secret: "内部メモ"}
+
+    // Go → JSON
+    data, err := json.Marshal(p)
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Println(string(data))
+    // 出力: {"id":1,"name":"エアコン用フィルタ","created_at":"0001-01-01T00:00:00Z"}
+    // (priceはomitemptyで消え、Secretは出力されない)
+
+    // JSON → Go
+    jsonStr := `{"id":2,"name":"リモコン","price":1500}`
+    var q Product
+    if err := json.Unmarshal([]byte(jsonStr), &amp;q); err != nil { // ポインタを渡す!
+        log.Fatal(err)
+    }
+    fmt.Printf("%+v\n", q) // 出力: {ID:2 Name:リモコン Price:1500 ...}
+
+    // 整形出力
+    pretty, _ := json.MarshalIndent(p, "", "  ")
+    fmt.Println(string(pretty))
+}</code></pre>
+
+<div class="warning">
+<strong>JSONに出したいフィールドは必ず大文字始まりにしてください。</strong>小文字始まりのフィールドはパッケージ外(=jsonパッケージ)から見えないため、エラーも出ずに<strong>黙って無視されます</strong>(→4.4節)。「JSONが空になる」トラブルの原因第1位です。構造が不定のJSONは <code>map[string]any</code> で受けられますが、型安全性を失うので最終手段です。なおGo 1.25から高速化・仕様改善された <code>encoding/json/v2</code> が実験導入されており、将来の標準となる見込みです。
+</div>
+
+<h3 id="std-csv">15.5 encoding/csv</h3>
+
+<p class="code-caption">CSVの読み書き</p>
+<pre><code>// 読み込み
+f, _ := os.Open("sales.csv")
+defer f.Close()
+r := csv.NewReader(f)
+records, err := r.ReadAll() // [][]string(全行×全列)
+if err != nil {
+    log.Fatal(err)
+}
+for _, rec := range records {
+    fmt.Println(rec[0], rec[1])
+}
+
+// 書き込み
+out, _ := os.Create("result.csv")
+defer out.Close()
+w := csv.NewWriter(out)
+w.Write([]string{"id", "name", "price"})       // ヘッダ行
+w.Write([]string{"1", "フィルタ", "2400"})
+w.Flush()                                       // ★忘れずに(バッファ書き出し)
+if err := w.Error(); err != nil {
+    log.Fatal(err)
+}</code></pre>
+
+<div class="note">
+ExcelがCSVをShift_JIS(CP932)で吐く問題には、準公式の拡張パッケージ <code>golang.org/x/text/encoding/japanese</code> で対応します: <code>transform.NewReader(f, japanese.ShiftJIS.NewDecoder())</code> を <code>csv.NewReader</code> に渡せばUTF-8として読めます。
+</div>
+
+<h3 id="std-time">15.6 time</h3>
+
+<p class="code-caption">timeパッケージ — 独特な「参照時刻」による書式指定</p>
+<pre><code>now := time.Now()
+fmt.Println(now) // 2026-07-05 10:30:00.123456 +0900 JST
+
+// ★Goの日付書式は "2006-01-02 15:04:05" という固定の見本時刻で指定する!
+//  (yyyy-MM-ddではない。1月2日午後3時4分5秒2006年=米国式で1,2,3,4,5,6と並ぶ覚え方)
+fmt.Println(now.Format("2006-01-02 15:04:05")) // 2026-07-05 10:30:00
+fmt.Println(now.Format("2006年01月02日"))       // 2026年07月05日
+
+// 解析
+t, err := time.Parse("2006-01-02", "2026-12-31")
+if err != nil {
+    log.Fatal(err)
+}
+
+// 計算
+tomorrow := now.Add(24 * time.Hour)          // Duration型を加算
+diff := tomorrow.Sub(now)                    // 差はDuration
+fmt.Println(diff.Hours())                    // 24
+fmt.Println(now.Before(tomorrow))            // true
+deadline := now.AddDate(0, 3, 0)             // 3ヶ月後(年,月,日)
+
+// タイムゾーン
+jst, _ := time.LoadLocation("Asia/Tokyo")
+fmt.Println(now.In(jst))
+_ = t; _ = deadline</code></pre>
+
+<div class="warning">
+C#の <code>"yyyy-MM-dd"</code> の感覚で <code>now.Format("YYYY-MM-DD")</code> と書くと、そのまま「YYYY-MM-DD」という文字列が出てきます。Goの書式は<strong>必ず 2006-01-02 15:04:05 という特定の日時</strong>で表現します。Go最大の「初見殺し」仕様ですが、定数 <code>time.RFC3339</code> など定義済み書式も使えます。
+</div>
+
+<h3 id="std-regexp">15.7 regexp</h3>
+
+<p class="code-caption">正規表現(RE2エンジン: 安全だが後方参照・先読みは非対応)</p>
+<pre><code>re := regexp.MustCompile(`(\d{3})-(\d{4})`)   // コンパイル(パッケージ変数で使い回すのが定石)
+
+fmt.Println(re.MatchString("郵便番号 123-4567"))          // true
+fmt.Println(re.FindString("123-4567 と 987-6543"))       // 123-4567(最初の一致)
+fmt.Println(re.FindAllString("123-4567 と 987-6543", -1)) // [123-4567 987-6543]
+
+m := re.FindStringSubmatch("123-4567")  // グループ捕捉
+fmt.Println(m[1], m[2])                 // 123 4567
+
+fmt.Println(re.ReplaceAllString("123-4567", "$1-XXXX")) // 123-XXXX</code></pre>
+
+<h3 id="std-http">15.8 net/http — クライアントもサーバも標準で</h3>
+
+<p><code>net/http</code> はGo標準ライブラリの華です。<strong>本番投入可能なHTTPサーバとクライアントが、外部ライブラリなしで手に入ります</strong>。詳細な実装例は<a href="#ex-client">16章(d)(e)</a>に譲り、ここでは骨格だけ示します。</p>
+
+<p class="code-caption">最小のWebサーバ — これだけで動く</p>
+<pre><code>package main
+
+import (
+    "fmt"
+    "net/http"
+)
+
+func main() {
+    // ルーティング登録(Go 1.22からメソッドとパス変数を書ける)
+    http.HandleFunc("GET /hello/{name}", func(w http.ResponseWriter, r *http.Request) {
+        fmt.Fprintf(w, "こんにちは、%sさん!", r.PathValue("name"))
+    })
+
+    fmt.Println("http://localhost:8080 で起動中...")
+    http.ListenAndServe(":8080", nil) // ブロックして待ち受け
+}
+// 実行して http://localhost:8080/hello/田中 にアクセスすると
+// 「こんにちは、田中さん!」が表示される。
+// リクエストごとに自動でgoroutineが割り当てられ、並行処理される。</code></pre>
+
+<div class="compare">
+C#でいえば「ASP.NET Core のKestrelサーバとMinimal APIが、フレームワークのNuGetパッケージなしに言語標準で入っている」状態です。IIS構成も不要、発行プロファイルも不要、<code>go build</code> で出来たexeを起動すればWebサーバがそこに立ちます。Windowsサービス化するときは <code>sc create</code> で登録するか、NSSMや <code>golang.org/x/sys/windows/svc</code> を使います。
+</div>
+
+<h3 id="std-slog">15.9 log / log/slog</h3>
+
+<p class="code-caption">log(手軽)と slog(構造化ログ、Go 1.21〜)</p>
+<pre><code>// log: 素朴なログ。Fatalは出力後に os.Exit(1)
+log.Println("処理を開始します")
+log.Fatalf("致命的エラー: %v", err) // これ以降は実行されない
+
+// slog: 構造化ログ(JSON等で属性付き出力。本番システムはこちら)
+logger := slog.New(slog.NewJSONHandler(os.Stdout, &amp;slog.HandlerOptions{
+    Level: slog.LevelInfo,
+}))
+slog.SetDefault(logger)
+
+slog.Info("注文を受信", "order_id", 12345, "amount", 98000)
+// 出力: {"time":"2026-07-05T10:30:00+09:00","level":"INFO","msg":"注文を受信","order_id":12345,"amount":98000}
+
+slog.Error("DB接続失敗", "err", err, "retry", 3)</code></pre>
+
+<h3>15.10 testing ほか</h3>
+
+<p>テスト用の <code>testing</code> パッケージは<a href="#testing">18章</a>で詳説します。ほかに覚えておきたい標準パッケージ: <code>flag</code>(コマンドライン引数)、<code>math/rand/v2</code>(乱数)、<code>crypto/*</code>(ハッシュ・暗号)、<code>database/sql</code>(→16章(c))、<code>html/template</code> / <code>text/template</code>(テンプレート)、<code>embed</code>(ファイルをバイナリに埋め込み)、<code>slices</code> / <code>maps</code> / <code>cmp</code>(汎用操作)、<code>iter</code>(イテレータ)。</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="examples">
+<h2>16. 実装例集</h2>
+
+<p>ここまでの知識を総動員した、<strong>完全に動作するプログラム</strong>集です。各例は新しいフォルダで <code>go mod init example.com/アプリ名</code> してから <code>main.go</code> に貼り付ければ動きます。</p>
+
+<h3 id="ex-calc">16.1 (a) コンソール電卓</h3>
+
+<p>標準入力の読み取り、文字列解析、エラー処理、switch、無限ループ — 基礎文法の総合演習です。</p>
+
+<p class="code-caption">main.go — 対話型電卓(quitで終了)</p>
+<pre><code>package main
+
+import (
+    "bufio"
+    "fmt"
+    "os"
+    "strconv"
+    "strings"
+)
+
+// calculate は "10 + 3" 形式の式を計算する
+func calculate(expr string) (float64, error) {
+    fields := strings.Fields(expr) // 空白で分割
+    if len(fields) != 3 {
+        return 0, fmt.Errorf("形式が不正です(例: 10 + 3): %q", expr)
+    }
+
+    left, err := strconv.ParseFloat(fields[0], 64)
+    if err != nil {
+        return 0, fmt.Errorf("左辺が数値ではありません: %w", err)
+    }
+    right, err := strconv.ParseFloat(fields[2], 64)
+    if err != nil {
+        return 0, fmt.Errorf("右辺が数値ではありません: %w", err)
+    }
+
+    switch fields[1] {
+    case "+":
+        return left + right, nil
+    case "-":
+        return left - right, nil
+    case "*":
+        return left * right, nil
+    case "/":
+        if right == 0 {
+            return 0, fmt.Errorf("ゼロ除算はできません")
+        }
+        return left / right, nil
+    default:
+        return 0, fmt.Errorf("未対応の演算子: %q", fields[1])
+    }
+}
+
+func main() {
+    fmt.Println("電卓です。「10 + 3」のように入力してください(quitで終了)")
+    sc := bufio.NewScanner(os.Stdin)
+
+    for {
+        fmt.Print("&gt; ")
+        if !sc.Scan() { // Ctrl+Z(EOF)でも終了
+            break
+        }
+        line := strings.TrimSpace(sc.Text())
+        if line == "quit" || line == "exit" {
+            break
+        }
+        if line == "" {
+            continue
+        }
+
+        result, err := calculate(line)
+        if err != nil {
+            fmt.Println("エラー:", err)
+            continue
+        }
+        fmt.Println("=", result)
+    }
+    fmt.Println("終了します")
+}
+
+// 実行例:
+// &gt; 10 + 3
+// = 13
+// &gt; 7 / 0
+// エラー: ゼロ除算はできません
+// &gt; quit
+// 終了します</code></pre>
+
+<h3 id="ex-csv">16.2 (b) ファイル/CSV処理 — 売上集計</h3>
+
+<p>「CSVを読み、structに詰め、集計し、結果CSVを書く」— 業務バッチの縮図です。</p>
+
+<p class="code-caption">main.go — sales.csv を部署別に集計して summary.csv に出力</p>
+<pre><code>package main
+
+import (
+    "encoding/csv"
+    "fmt"
+    "log"
+    "os"
+    "slices"
+    "strconv"
+)
+
+type Sale struct {
+    Dept   string
+    Amount int
+}
+
+func readSales(path string) ([]Sale, error) {
+    f, err := os.Open(path)
+    if err != nil {
+        return nil, fmt.Errorf("CSVを開けません: %w", err)
+    }
+    defer f.Close()
+
+    records, err := csv.NewReader(f).ReadAll()
+    if err != nil {
+        return nil, fmt.Errorf("CSVの解析に失敗: %w", err)
+    }
+
+    var sales []Sale
+    for i, rec := range records {
+        if i == 0 { // ヘッダ行(dept,amount)を飛ばす
+            continue
+        }
+        amount, err := strconv.Atoi(rec[1])
+        if err != nil {
+            return nil, fmt.Errorf("%d行目の金額が不正: %w", i+1, err)
+        }
+        sales = append(sales, Sale{Dept: rec[0], Amount: amount})
+    }
+    return sales, nil
+}
+
+func writeSummary(path string, totals map[string]int) error {
+    f, err := os.Create(path)
+    if err != nil {
+        return err
+    }
+    defer f.Close()
+
+    w := csv.NewWriter(f)
+    defer w.Flush()
+
+    w.Write([]string{"dept", "total"})
+
+    // mapの順序はランダムなので、キーをソートして出力を安定させる
+    depts := make([]string, 0, len(totals))
+    for d := range totals {
+        depts = append(depts, d)
+    }
+    slices.Sort(depts)
+
+    for _, d := range depts {
+        w.Write([]string{d, strconv.Itoa(totals[d])})
+    }
+    return w.Error()
+}
+
+func main() {
+    sales, err := readSales("sales.csv")
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    // 部署別合計(T-SQLの GROUP BY dept SUM(amount) 相当)
+    totals := make(map[string]int)
+    for _, s := range sales {
+        totals[s.Dept] += s.Amount
+    }
+
+    if err := writeSummary("summary.csv", totals); err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("%d件を集計し、summary.csv に出力しました\n", len(sales))
+}
+
+// sales.csv の例:
+//   dept,amount
+//   保守,120000
+//   工事,340000
+//   保守,80000
+// 実行後の summary.csv:
+//   dept,total
+//   保守,200000
+//   工事,340000</code></pre>
+
+<h3 id="ex-mssql">16.3 (c) microsoft/go-mssqldb で SQL Server に接続してCRUD ★最重要</h3>
+
+<p>GoからのDB接続は、標準ライブラリの <code>database/sql</code> パッケージ+DBごとの<strong>ドライバ</strong>という2層構造です。</p>
+
+<ul>
+  <li><strong><code>database/sql</code></strong> — DB非依存の共通API(接続プール、クエリ、トランザクション)。ADO.NETの <code>DbConnection</code>/<code>DbCommand</code> 抽象層に相当</li>
+  <li><strong>ドライバ</strong> — 各DBのプロトコル実装。SQL Serverには<strong>Microsoft公式の <code>github.com/microsoft/go-mssqldb</code></strong>(2026年7月時点 v1.10.0)を使います。かつての <code>denisenkom/go-mssqldb</code> をMicrosoftが引き継いだもので、現在はこちらが推奨です。Azure AD(Entra ID)認証、Always Encrypted等にも対応しています</li>
+</ul>
+
+<p class="code-caption">準備: 依存の追加とテーブル作成</p>
+<pre><code># プロジェクト作成
+mkdir C:\dev\mssql-demo; cd C:\dev\mssql-demo
+go mod init example.com/mssql-demo
+go get github.com/microsoft/go-mssqldb   # ドライバ取得
+
+# SQL Server側(SSMS等で実行)
+CREATE DATABASE demo;
+GO
+USE demo;
+CREATE TABLE dbo.Products (
+    ID        INT IDENTITY(1,1) PRIMARY KEY,
+    Name      NVARCHAR(100) NOT NULL,
+    Price     INT           NOT NULL,
+    Note      NVARCHAR(200) NULL,          -- NULL許容列の扱いも例示する
+    CreatedAt DATETIME2     NOT NULL DEFAULT SYSDATETIME()
+);</code></pre>
+
+<p class="code-caption">main.go — 接続とCRUD一式(完全版)</p>
+<pre><code>package main
+
+import (
+    "context"
+    "database/sql"
+    "errors"
+    "fmt"
+    "log"
+    "time"
+
+    // ブランクimport: ドライバを直接は使わず、database/sqlへの
+    // 自己登録(init関数)のためだけに読み込む、Goの定番イディオム
+    _ "github.com/microsoft/go-mssqldb"
+)
+
+type Product struct {
+    ID        int
+    Name      string
+    Price     int
+    Note      sql.NullString // NULL許容列は sql.Null系の型で受ける
+    CreatedAt time.Time
+}
+
+func main() {
+    // 接続文字列(ADO.NETとほぼ同じ形式。URL形式も可)
+    // Windows認証(統合認証)ならユーザ/パスワード不要でこう書く:
+    //   "server=localhost;database=demo;trusted_connection=yes;encrypt=disable"
+    dsn := "server=localhost;user id=sa;password=YourStrong!Pass;database=demo;encrypt=disable"
+
+    // Open は接続情報の検証のみで、まだ接続しない(遅延接続)
+    db, err := sql.Open("sqlserver", dsn)
+    if err != nil {
+        log.Fatal("接続設定エラー:", err)
+    }
+    defer db.Close()
+
+    // 接続プールの設定(dbオブジェクトはプールであり、アプリ全体で1つを共有する)
+    db.SetMaxOpenConns(10)
+    db.SetMaxIdleConns(5)
+    db.SetConnMaxLifetime(30 * time.Minute)
+
+    ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+    defer cancel()
+
+    // Ping で実際に疎通確認
+    if err := db.PingContext(ctx); err != nil {
+        log.Fatal("SQL Serverに接続できません:", err)
+    }
+    fmt.Println("接続成功!")
+
+    // ---------- CREATE(INSERT) ----------
+    // プレースホルダは @p1, @p2...(または名前付き @Name)。文字列連結は絶対にしない(SQLインジェクション対策)
+    var newID int
+    err = db.QueryRowContext(ctx,
+        `INSERT INTO dbo.Products (Name, Price, Note)
+         OUTPUT INSERTED.ID
+         VALUES (@p1, @p2, @p3)`,
+        "業務用エアフィルタ", 2400, nil, // nil を渡すとNULLになる
+    ).Scan(&amp;newID)
+    if err != nil {
+        log.Fatal("INSERT失敗:", err)
+    }
+    fmt.Println("採番されたID:", newID)
+
+    // ---------- READ(1行) ----------
+    var p Product
+    err = db.QueryRowContext(ctx,
+        `SELECT ID, Name, Price, Note, CreatedAt FROM dbo.Products WHERE ID = @p1`,
+        newID,
+    ).Scan(&amp;p.ID, &amp;p.Name, &amp;p.Price, &amp;p.Note, &amp;p.CreatedAt) // 列の順にポインタを渡す
+    if errors.Is(err, sql.ErrNoRows) {
+        log.Fatal("該当行がありません")
+    } else if err != nil {
+        log.Fatal("SELECT失敗:", err)
+    }
+    fmt.Printf("取得: %+v\n", p)
+    if p.Note.Valid { // NULLチェック(Validがfalseなら値はNULL)
+        fmt.Println("Note:", p.Note.String)
+    } else {
+        fmt.Println("NoteはNULLです")
+    }
+
+    // ---------- UPDATE ----------
+    result, err := db.ExecContext(ctx,
+        `UPDATE dbo.Products SET Price = @p1 WHERE ID = @p2`,
+        2600, newID,
+    )
+    if err != nil {
+        log.Fatal("UPDATE失敗:", err)
+    }
+    affected, _ := result.RowsAffected()
+    fmt.Println("更新行数:", affected) // 出力: 更新行数: 1
+
+    // ---------- READ(複数行) ----------
+    rows, err := db.QueryContext(ctx,
+        `SELECT ID, Name, Price FROM dbo.Products WHERE Price &gt;= @p1 ORDER BY ID`,
+        1000,
+    )
+    if err != nil {
+        log.Fatal(err)
+    }
+    defer rows.Close() // ★必ずClose(deferで)
+
+    for rows.Next() { // 1行ずつカーソルを進める(SqlDataReader.Read()と同じ感覚)
+        var id, price int
+        var name string
+        if err := rows.Scan(&amp;id, &amp;name, &amp;price); err != nil {
+            log.Fatal(err)
+        }
+        fmt.Printf("  %d | %s | %d円\n", id, name, price)
+    }
+    if err := rows.Err(); err != nil { // ループ後のエラー確認(イディオム)
+        log.Fatal(err)
+    }
+
+    // ---------- トランザクション ----------
+    tx, err := db.BeginTx(ctx, nil)
+    if err != nil {
+        log.Fatal(err)
+    }
+    // 値下げと監査ログ書き込みを不可分に実行する例
+    _, err = tx.ExecContext(ctx,
+        `UPDATE dbo.Products SET Price = Price - 100 WHERE ID = @p1`, newID)
+    if err != nil {
+        tx.Rollback() // 失敗したら巻き戻し
+        log.Fatal("トランザクション失敗:", err)
+    }
+    if err := tx.Commit(); err != nil {
+        log.Fatal("コミット失敗:", err)
+    }
+    fmt.Println("トランザクション完了")
+
+    // ---------- DELETE ----------
+    _, err = db.ExecContext(ctx, `DELETE FROM dbo.Products WHERE ID = @p1`, newID)
+    if err != nil {
+        log.Fatal("DELETE失敗:", err)
+    }
+    fmt.Println("削除完了")
+}</code></pre>
+
+<div class="compare">
+ADO.NETとの対応で覚えると早いです: <code>sql.DB</code> ≒ 接続プール込みの <code>SqlConnection</code> ファクトリ(<strong>使い捨てず、アプリで1個を共有</strong>)、<code>QueryContext</code> ≒ <code>ExecuteReader</code>、<code>QueryRowContext</code> ≒ <code>ExecuteScalar</code>+1行分、<code>ExecContext</code> ≒ <code>ExecuteNonQuery</code>、<code>rows.Next()/Scan()</code> ≒ <code>SqlDataReader.Read()/GetXxx()</code>、<code>BeginTx/Commit/Rollback</code> ≒ <code>SqlTransaction</code>。パラメータが <code>@p1, @p2</code> の位置指定(または <code>sql.Named("Name", v)</code> で名前付き)になる点、NULLは <code>sql.NullString</code> 等で明示的に扱う点が主な違いです。Entity FrameworkのようなフルORMは標準にはなく、軽量なsqlxや、SQLからコードを生成するsqlc、ORMのGORM/entが人気ですが、<strong>まず database/sql の素の姿を理解するのが正道</strong>です。
+</div>
+
+<div class="warning">
+接続文字列の <code>encrypt=disable</code> は開発機のローカル検証専用です。本番では証明書を正しく構成し <code>encrypt=true</code>(v1.x系の既定は接続暗号化を試みる方向に強化されています)を使ってください。パスワードをソースに直書きせず、環境変数(<code>os.Getenv("DB_PASSWORD")</code>)や構成管理から読み込むこと。Azure SQL Databaseへは同じドライバで <code>fedauth=ActiveDirectoryDefault</code> 等のEntra ID認証オプションが使えます。
+</div>
+
+<h3 id="ex-client">16.4 (d) net/http で Web APIクライアント</h3>
+
+<p>外部REST APIを呼び、JSONをstructに落とし込む — システム連携の基本形です。</p>
+
+<p class="code-caption">main.go — 公開APIからユーザ情報を取得(タイムアウト・エラー処理込み)</p>
+<pre><code>package main
+
+import (
+    "context"
+    "encoding/json"
+    "fmt"
+    "io"
+    "log"
+    "net/http"
+    "time"
+)
+
+// APIレスポンスのJSONに対応するstruct(必要なフィールドだけ書けばよい)
+type User struct {
+    ID       int    `json:"id"`
+    Name     string `json:"name"`
+    Email    string `json:"email"`
+    Company  struct {
+        Name string `json:"name"`
+    } `json:"company"` // ネストしたJSONは無名structでも受けられる
+}
+
+func fetchUser(ctx context.Context, client *http.Client, id int) (*User, error) {
+    url := fmt.Sprintf("https://jsonplaceholder.typicode.com/users/%d", id)
+
+    // contextを紐付けたリクエストを作る(キャンセル・タイムアウト対応)
+    req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+    if err != nil {
+        return nil, fmt.Errorf("リクエスト作成失敗: %w", err)
+    }
+    req.Header.Set("Accept", "application/json")
+
+    resp, err := client.Do(req)
+    if err != nil {
+        return nil, fmt.Errorf("HTTP呼び出し失敗: %w", err)
+    }
+    defer resp.Body.Close() // ★Bodyは必ずClose(接続の再利用のため)
+
+    if resp.StatusCode != http.StatusOK {
+        // エラー時も本文を読み捨ててからエラーを返す
+        body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
+        return nil, fmt.Errorf("APIエラー: status=%d body=%s", resp.StatusCode, body)
+    }
+
+    var u User
+    if err := json.NewDecoder(resp.Body).Decode(&amp;u); err != nil {
+        return nil, fmt.Errorf("JSON解析失敗: %w", err)
+    }
+    return &amp;u, nil
+}
+
+func main() {
+    // http.Clientは使い回す(内部にコネクションプールを持つ)
+    client := &amp;http.Client{Timeout: 10 * time.Second}
+
+    ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+    defer cancel()
+
+    user, err := fetchUser(ctx, client, 1)
+    if err != nil {
+        log.Fatal(err)
+    }
+    fmt.Printf("ID: %d\n名前: %s\nメール: %s\n会社: %s\n",
+        user.ID, user.Name, user.Email, user.Company.Name)
+}
+
+// 出力例:
+// ID: 1
+// 名前: Leanne Graham
+// メール: Sincere@april.biz
+// 会社: Romaguera-Crona</code></pre>
+
+<h3 id="ex-server">16.5 (e) 標準ライブラリのみでREST APIサーバ</h3>
+
+<p>フレームワーク不使用・<strong>importはすべて標準ライブラリ</strong>のCRUD APIサーバです。Go 1.22で強化されたルーティング(メソッド指定・パス変数)を使います。</p>
+
+<p class="code-caption">main.go — 商品管理API(GET/POST/DELETE、並行安全)</p>
+<pre><code>package main
+
+import (
+    "encoding/json"
+    "fmt"
+    "log"
+    "net/http"
+    "strconv"
+    "sync"
+)
+
+type Product struct {
+    ID    int    `json:"id"`
+    Name  string `json:"name"`
+    Price int    `json:"price"`
+}
+
+// Store はメモリ上のデータストア。
+// HTTPハンドラは並行に呼ばれるため、Mutexでmapを保護する(→13.4節)
+type Store struct {
+    mu     sync.Mutex
+    seq    int
+    items  map[int]Product
+}
+
+func NewStore() *Store {
+    return &amp;Store{items: make(map[int]Product)}
+}
+
+func (s *Store) List() []Product {
+    s.mu.Lock()
+    defer s.mu.Unlock()
+    list := make([]Product, 0, len(s.items))
+    for _, p := range s.items {
+        list = append(list, p)
+    }
+    return list
+}
+
+func (s *Store) Add(p Product) Product {
+    s.mu.Lock()
+    defer s.mu.Unlock()
+    s.seq++
+    p.ID = s.seq
+    s.items[p.ID] = p
+    return p
+}
+
+func (s *Store) Get(id int) (Product, bool) {
+    s.mu.Lock()
+    defer s.mu.Unlock()
+    p, ok := s.items[id]
+    return p, ok
+}
+
+func (s *Store) Delete(id int) bool {
+    s.mu.Lock()
+    defer s.mu.Unlock()
+    if _, ok := s.items[id]; !ok {
+        return false
+    }
+    delete(s.items, id)
+    return true
+}
+
+// writeJSON はレスポンス出力の共通ヘルパー
+func writeJSON(w http.ResponseWriter, status int, v any) {
+    w.Header().Set("Content-Type", "application/json; charset=utf-8")
+    w.WriteHeader(status)
+    json.NewEncoder(w).Encode(v)
+}
+
+func main() {
+    store := NewStore()
+    mux := http.NewServeMux()
+
+    // GET /products — 一覧
+    mux.HandleFunc("GET /products", func(w http.ResponseWriter, r *http.Request) {
+        writeJSON(w, http.StatusOK, store.List())
+    })
+
+    // POST /products — 追加
+    mux.HandleFunc("POST /products", func(w http.ResponseWriter, r *http.Request) {
+        var p Product
+        if err := json.NewDecoder(r.Body).Decode(&amp;p); err != nil {
+            writeJSON(w, http.StatusBadRequest, map[string]string{"error": "不正なJSONです"})
+            return
+        }
+        if p.Name == "" || p.Price &lt; 0 {
+            writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": "nameは必須、priceは0以上"})
+            return
+        }
+        created := store.Add(p)
+        writeJSON(w, http.StatusCreated, created)
+    })
+
+    // GET /products/{id} — 1件取得(パス変数)
+    mux.HandleFunc("GET /products/{id}", func(w http.ResponseWriter, r *http.Request) {
+        id, err := strconv.Atoi(r.PathValue("id"))
+        if err != nil {
+            writeJSON(w, http.StatusBadRequest, map[string]string{"error": "idは数値で指定してください"})
+            return
+        }
+        p, ok := store.Get(id)
+        if !ok {
+            writeJSON(w, http.StatusNotFound, map[string]string{"error": "見つかりません"})
+            return
+        }
+        writeJSON(w, http.StatusOK, p)
+    })
+
+    // DELETE /products/{id}
+    mux.HandleFunc("DELETE /products/{id}", func(w http.ResponseWriter, r *http.Request) {
+        id, _ := strconv.Atoi(r.PathValue("id"))
+        if !store.Delete(id) {
+            writeJSON(w, http.StatusNotFound, map[string]string{"error": "見つかりません"})
+            return
+        }
+        w.WriteHeader(http.StatusNoContent)
+    })
+
+    // ロギングミドルウェア(ハンドラを包む高階関数 →9.4節の応用)
+    logged := func(next http.Handler) http.Handler {
+        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+            log.Printf("%s %s", r.Method, r.URL.Path)
+            next.ServeHTTP(w, r)
+        })
+    }
+
+    fmt.Println("http://localhost:8080 で待ち受け中...")
+    log.Fatal(http.ListenAndServe(":8080", logged(mux)))
+}
+
+// 動作確認(PowerShell):
+//   Invoke-RestMethod -Method Post -Uri http://localhost:8080/products `
+//     -ContentType "application/json" -Body '{"name":"フィルタ","price":2400}'
+//   Invoke-RestMethod http://localhost:8080/products
+//   Invoke-RestMethod -Method Delete -Uri http://localhost:8080/products/1</code></pre>
+
+<div class="note">
+これをSQL Server永続化に差し替えるには、<code>Store</code> の各メソッドの中身を16.3(c)の <code>database/sql</code> 呼び出しに置き換えるだけです。<code>Store</code> をインターフェースとして定義すれば(→10.3節)、「メモリ実装でテストし、本番はDB実装」という差し替えが自然に実現します。
+</div>
+
+<h3 id="ex-parallel">16.6 (f) goroutine並行処理の実践 — 複数URLの同時ヘルスチェック</h3>
+
+<p>逐次なら「サイト数×応答時間」かかる処理を、goroutineで<strong>一斉に</strong>実行します。WaitGroup・チャネル・contextの総合演習です。</p>
+
+<p class="code-caption">main.go — 複数サイトの死活監視を並行実行</p>
+<pre><code>package main
+
+import (
+    "context"
+    "fmt"
+    "net/http"
+    "sort"
+    "time"
+)
+
+type Result struct {
+    URL      string
+    Status   string
+    Elapsed  time.Duration
+    Err      error
+}
+
+func check(ctx context.Context, client *http.Client, url string) Result {
+    start := time.Now()
+
+    req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+    if err != nil {
+        return Result{URL: url, Err: err}
+    }
+    resp, err := client.Do(req)
+    if err != nil {
+        return Result{URL: url, Elapsed: time.Since(start), Err: err}
+    }
+    defer resp.Body.Close()
+
+    return Result{
+        URL:     url,
+        Status:  resp.Status,
+        Elapsed: time.Since(start),
+    }
+}
+
+func main() {
+    urls := []string{
+        "https://go.dev",
+        "https://pkg.go.dev",
+        "https://www.microsoft.com",
+        "https://example.com",
+        "https://httpstat.us/503",
+    }
+
+    client := &amp;http.Client{Timeout: 8 * time.Second}
+    ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+    defer cancel()
+
+    start := time.Now()
+
+    // 結果を集めるチャネル(サイト数分のバッファ = 送信側が待たされない)
+    results := make(chan Result, len(urls))
+
+    // 1URLにつき1goroutineを起動
+    for _, url := range urls {
+        go func() { // Go 1.22以降はループ変数をそのまま安全に参照できる
+            results &lt;- check(ctx, client, url)
+        }()
+    }
+
+    // 全件を受信(起動数が分かっているのでその回数だけ受け取る)
+    var all []Result
+    for range urls {
+        all = append(all, &lt;-results)
+    }
+
+    // 表示を安定させるためURL順にソート
+    sort.Slice(all, func(i, j int) bool { return all[i].URL &lt; all[j].URL })
+
+    for _, r := range all {
+        if r.Err != nil {
+            fmt.Printf("NG  %-35s error: %v\n", r.URL, r.Err)
+            continue
+        }
+        fmt.Printf("OK  %-35s %s (%v)\n", r.URL, r.Status, r.Elapsed.Round(time.Millisecond))
+    }
+
+    fmt.Printf("\n合計時間: %v(逐次実行なら各サイトの応答時間の合計になるところ)\n",
+        time.Since(start).Round(time.Millisecond))
+}
+
+// 出力例:
+// OK  https://example.com                 200 OK (180ms)
+// OK  https://go.dev                      200 OK (350ms)
+// NG  https://httpstat.us/503             ...
+// OK  https://pkg.go.dev                  200 OK (390ms)
+// OK  https://www.microsoft.com           200 OK (420ms)
+//
+// 合計時間: 425ms   ← 最も遅い1件分の時間で全部終わる!</code></pre>
+
+<div class="note">
+同時実行数を制限したい(例: 相手サーバへの負荷を配慮して最大5並列)場合は、容量Nのバッファ付きチャネルを「セマフォ」として使うイディオム、または準標準の <code>golang.org/x/sync/errgroup</code> の <code>SetLimit(n)</code> が定番です。errgroupは「最初のエラーで全体を中断してまとめて待つ」という実務パターンを数行で書けるため、実案件では最有力の選択肢です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="conventions">
+<h2>17. コーディング規約とツール</h2>
+
+<h3>17.1 標準ツールチェーン</h3>
+
+<p>Goは「言語」だけでなく「ツール一式」が本体です。すべて <code>go</code> コマンドに統合されています。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>ツール/コマンド</th><th>役割</th></tr>
+  <tr><td><code>gofmt</code> / <code>go fmt</code></td><td>公式フォーマッタ(→4.2節)。全コードがこれを通っている前提の文化</td></tr>
+  <tr><td><code>goimports</code></td><td>gofmt+import文の自動追加・削除・整列。エディタの保存時フックに設定するのが定番</td></tr>
+  <tr><td><code>go vet</code></td><td>公式静的解析。Printfの引数不一致、コピーしてはいけない型のコピー、到達不能コードなど「怪しいコード」を検出</td></tr>
+  <tr><td><code>staticcheck</code></td><td>コミュニティ標準の高精度リンター(honnef.co/go/tools)。go vetの強化版として併用が推奨</td></tr>
+  <tr><td><code>golangci-lint</code></td><td>多数のリンターをまとめて実行するランナー。CIでの定番</td></tr>
+  <tr><td><code>go doc</code> / <code>pkg.go.dev</code></td><td>Docコメント(→4.3節)からのドキュメント表示</td></tr>
+  <tr><td><code>go generate</code></td><td>コード生成の実行フック(sqlc、mockgen等と組み合わせる)</td></tr>
+  <tr><td><code>go tool pprof</code> / <code>trace</code></td><td>CPU・メモリプロファイリング、実行トレース(標準装備!)</td></tr>
+</table>
+</div>
+
+<h3>17.2 命名慣習 — 短い名前の文化</h3>
+
+<p>公式文書 <strong>Effective Go</strong> と <strong>Google Go Style Guide</strong> がスタイルの規範です。C#と大きく異なるのは命名です。</p>
+
+<ul>
+  <li><strong>MixedCaps(キャメルケース)を使い、アンダースコアは使わない</strong>: <code>maxRetryCount</code>、公開なら <code>MaxRetryCount</code></li>
+  <li><strong>スコープが狭いほど短い名前</strong>: ループ変数は <code>i</code>、Readerは <code>r</code>、バッファは <code>buf</code>。「2行しか生きない変数に説明的な長い名前は不要」という思想</li>
+  <li><strong>パッケージ名は名前の一部</strong>: <code>strings.Reader</code> があるので <code>strings.StringReader</code> とは名付けない。利用側から読んで自然な名前にする</li>
+  <li><strong>インターフェース名は「動詞+er」</strong>: <code>Reader</code>、<code>Writer</code>、<code>Closer</code>、<code>Stringer</code>。C#の <code>I</code> プレフィックス(<code>IReader</code>)は付けません</li>
+  <li><strong>Getterに Get は付けない</strong>: <code>user.Name()</code>(<code>GetName()</code> ではなく)。Setterは <code>SetName()</code></li>
+  <li>頭字語は大小を統一: <code>ServeHTTP</code>、<code>userID</code>(<code>Http</code>、<code>Id</code> とは書かない)</li>
+</ul>
+
+<h3>17.3 Goらしいコードの原則</h3>
+
+<ul>
+  <li><strong>早期リターン</strong>: エラーや境界条件を先に <code>return</code> し、正常系のネストを浅く保つ(「ハッピーパスは左端」)</li>
+  <li><strong>エラーは必ず処理するか、意図を持って <code>_</code> で捨てる</strong>(黙殺しない)</li>
+  <li><strong>インターフェースを受け取り、具体型を返す</strong>(Accept interfaces, return structs)</li>
+  <li><strong>依存は少なく</strong>: 小さな機能のために外部ライブラリを入れる前に標準ライブラリを確認(“A little copying is better than a little dependency”)</li>
+  <li><strong>並行性は呼び出し側に委ねる</strong>: ライブラリ関数は同期的に書き、goroutine化は使う側が決める</li>
+</ul>
+
+<div class="compare">
+C#の世界では「StyleCop/EditorConfig+チームごとの規約文書」で流儀が分かれがちですが、Goでは<strong>Effective Go・gofmt・go vetという「全世界共通の規約」が言語同梱</strong>です。コードレビューの議論が「スタイル」ではなく「設計とロジック」に集中できるのは、転職者・OSS貢献者にとっても大きな利点です。参考: <a target="_blank" rel="noopener" href="https://go.dev/doc/effective_go">Effective Go</a>、<a target="_blank" rel="noopener" href="https://go.dev/wiki/CodeReviewComments">Code Review Comments</a>、<a target="_blank" rel="noopener" href="https://google.github.io/styleguide/go/">Google Go Style Guide</a>。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="testing">
+<h2>18. テスト</h2>
+
+<h3>18.1 testingパッケージと go test</h3>
+
+<p>Goのテストは<strong>標準機能</strong>です。xUnit/NUnitのような外部フレームワークは不要で、規約は3つだけ:</p>
+
+<ol>
+  <li>テストファイルは <code>_test.go</code> で終わる名前にする(ビルド時には除外される)</li>
+  <li>テスト関数は <code>Test</code> で始まり、<code>*testing.T</code> を受け取る</li>
+  <li><code>go test</code> コマンドで実行する</li>
+</ol>
+
+<p class="code-caption">calc.go(テスト対象)と calc_test.go</p>
+<pre><code>// calc.go
+package calc
+
+func Add(a, b int) int { return a + b }
+
+// calc_test.go
+package calc
+
+import "testing"
+
+func TestAdd(t *testing.T) {
+    got := Add(2, 3)
+    want := 5
+    if got != want { // アサーション関数は無い。素のifで比較する
+        t.Errorf("Add(2, 3) = %d; want %d", got, want)
+    }
+}</code></pre>
+
+<p class="code-caption">実行</p>
+<pre><code>PS C:\dev\calc&gt; go test ./...        # モジュール内の全テストを実行
+ok      example.com/calc    0.15s
+
+PS C:\dev\calc&gt; go test -v -run TestAdd   # -v: 詳細表示、-run: 名前で絞り込み
+=== RUN   TestAdd
+--- PASS: TestAdd (0.00s)
+PASS
+
+PS C:\dev\calc&gt; go test -race -cover ./...  # レース検出+カバレッジ計測
+ok      example.com/calc    0.31s  coverage: 100.0% of statements</code></pre>
+
+<div class="note">
+<strong>アサーションライブラリが無い</strong>のも意図的な設計です(公式FAQ参照)。「<code>assert.Equal(t, want, got)</code> のような魔法より、素のifと丁寧なエラーメッセージのほうが、失敗時に何が起きたか分かる」という思想です。とはいえ実務では比較ヘルパー <code>google/go-cmp</code> や、テストユーティリティ <code>stretchr/testify</code> も広く使われています。
+</div>
+
+<h3>18.2 テーブル駆動テスト(Table-Driven Tests)</h3>
+
+<p>Goのテストの<strong>最重要イディオム</strong>です。「入力と期待値の表」をスライスで定義し、1つのループで全ケースを検証します。</p>
+
+<p class="code-caption">テーブル駆動テストの標準形(サブテスト付き)</p>
+<pre><code>func TestParsePort(t *testing.T) {
+    // テストケースの「表」: 無名structのスライス
+    tests := []struct {
+        name    string // ケースの説明
+        input   string
+        want    int
+        wantErr bool
+    }{
+        {name: "正常系", input: "8080", want: 8080, wantErr: false},
+        {name: "最小値", input: "1", want: 1, wantErr: false},
+        {name: "数値でない", input: "abc", want: 0, wantErr: true},
+        {name: "範囲外", input: "70000", want: 0, wantErr: true},
+        {name: "空文字", input: "", want: 0, wantErr: true},
+    }
+
+    for _, tt := range tests {
+        // t.Run: サブテストとして実行(個別に成否が報告され、-runで個別指定も可能)
+        t.Run(tt.name, func(t *testing.T) {
+            got, err := ParsePort(tt.input)
+            if (err != nil) != tt.wantErr {
+                t.Fatalf("エラー有無が期待と違う: err=%v, wantErr=%v", err, tt.wantErr)
+            }
+            if got != tt.want {
+                t.Errorf("ParsePort(%q) = %d; want %d", tt.input, got, tt.want)
+            }
+        })
+    }
+}
+
+// 実行結果:
+// --- PASS: TestParsePort (0.00s)
+//     --- PASS: TestParsePort/正常系 (0.00s)
+//     --- PASS: TestParsePort/最小値 (0.00s)
+//     --- PASS: TestParsePort/数値でない (0.00s)
+//     ...</code></pre>
+
+<p>ケース追加が「表に1行足すだけ」になり、テストコードの重複が消えます。C#の <code>[Theory]/[InlineData]</code>(xUnit)に相当しますが、属性ではなく普通のデータ構造なので、複雑な入力・期待値も自由に表現できます。</p>
+
+<h3>18.3 ベンチマーク</h3>
+
+<p>性能測定も標準機能です。<code>Benchmark</code> で始まる関数を書き、<code>go test -bench</code> で実行します。</p>
+
+<p class="code-caption">ベンチマーク関数と実行結果</p>
+<pre><code>func BenchmarkConcatPlus(b *testing.B) {
+    for b.Loop() { // Go 1.24からの推奨形式(それ以前は for i := 0; i &lt; b.N; i++)
+        s := ""
+        for j := 0; j &lt; 100; j++ {
+            s += "x"
+        }
+        _ = s
+    }
+}
+
+func BenchmarkConcatBuilder(b *testing.B) {
+    for b.Loop() {
+        var sb strings.Builder
+        for j := 0; j &lt; 100; j++ {
+            sb.WriteString("x")
+        }
+        _ = sb.String()
+    }
+}</code></pre>
+
+<pre><code>PS&gt; go test -bench . -benchmem
+BenchmarkConcatPlus-8       150000      7521 ns/op    5384 B/op    99 allocs/op
+BenchmarkConcatBuilder-8   2000000       601 ns/op     504 B/op     7 allocs/op
+# ns/op: 1回あたりの時間、B/op: メモリ確保量、allocs/op: 確保回数
+# → Builderが12倍速く、アロケーションも激減していることが数字で分かる</code></pre>
+
+<p>このほか、入力をランダム生成してバグを探す<strong>ファジング</strong>(<code>go test -fuzz</code>、Go 1.18〜)、ドキュメントを兼ねる<strong>Exampleテスト</strong>、並行コードの時刻を仮想化する <code>testing/synctest</code>(Go 1.25〜)も標準で使えます。</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="ecosystem">
+<h2>19. エコシステムと学習リソース</h2>
+
+<h3>19.1 フレームワーク事情 — 標準ライブラリ第一主義</h3>
+
+<p>Goのエコシステムを理解する鍵は、<strong>「フレームワークではなくライブラリを選ぶ」文化</strong>です。RailsやASP.NET Coreのような「全部入り」を避け、標準ライブラリを核に、必要な部品だけ足すのが主流です。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>分野</th><th>主要な選択肢</th><th>備考</th></tr>
+  <tr><td>Web API</td><td><strong>標準net/http</strong>、Gin、Echo、chi</td><td>Go 1.22のルーティング強化以降「標準で十分」の声がさらに拡大。Gin/Echoは高機能ルータ+ミドルウェア集</td></tr>
+  <tr><td>RPC/マイクロサービス</td><td><strong>gRPC</strong>(google.golang.org/grpc)、Connect</td><td>Protocol Buffersによる型安全なサービス間通信。Goはこの分野の第一言語</td></tr>
+  <tr><td>DBアクセス</td><td>標準database/sql、sqlx、<strong>sqlc</strong>、GORM、ent</td><td>sqlcは「SQLからGoコードを生成」する人気ツール。フルORM派はGORM/ent</td></tr>
+  <tr><td>CLI</td><td><strong>cobra</strong>、urfave/cli、標準flag</td><td>cobraはkubectl/gh等の採用実績</td></tr>
+  <tr><td>設定</td><td>標準os.Getenv、viper、caarlos0/env</td><td></td></tr>
+  <tr><td>ログ</td><td><strong>標準log/slog</strong>、zap、zerolog</td><td>slog登場(1.21)以降は標準回帰の流れ</td></tr>
+  <tr><td>テスト補助</td><td>testify、go-cmp、gomock/mockgen</td><td></td></tr>
+</table>
+</div>
+
+<h3>19.2 著名なGo製ソフトウェア</h3>
+
+<ul>
+  <li><strong>インフラ</strong>: Docker、Kubernetes、Terraform、Vault、Consul、etcd、containerd</li>
+  <li><strong>監視・運用</strong>: Prometheus、Grafana(バックエンド)、Loki、Jaeger</li>
+  <li><strong>ネットワーク</strong>: Caddy、Traefik、CoreDNS、Tailscale、frp</li>
+  <li><strong>データ</strong>: CockroachDB、InfluxDB、TiDB、MinIO(S3互換ストレージ)、NATS</li>
+  <li><strong>開発ツール</strong>: gh(GitHub CLI)、Hugo、esbuild、Delve、golangci-lint</li>
+  <li><strong>サービス</strong>: 国内でもメルカリ、LINEヤフー、サイバーエージェント、マネーフォワード等がバックエンドの主力言語として採用</li>
+</ul>
+
+<h3>19.3 学習リソース(公式中心)</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>リソース</th><th>URL</th><th>内容</th></tr>
+  <tr><td><strong>A Tour of Go</strong></td><td><a target="_blank" rel="noopener" href="https://go.dev/tour/">go.dev/tour</a></td><td>ブラウザ上で実行しながら学ぶ公式チュートリアル。<strong>最初の一歩はこれ一択</strong>(日本語版: go-tour-jp.appspot.com)</td></tr>
+  <tr><td>公式サイト</td><td><a target="_blank" rel="noopener" href="https://go.dev/">go.dev</a></td><td>ダウンロード、ブログ、ドキュメントの総本山</td></tr>
+  <tr><td>公式ドキュメント</td><td><a target="_blank" rel="noopener" href="https://go.dev/doc/">go.dev/doc</a></td><td>入門チュートリアル群(Web API、DB接続等の実践ガイドあり)</td></tr>
+  <tr><td>言語仕様</td><td><a target="_blank" rel="noopener" href="https://go.dev/ref/spec">go.dev/ref/spec</a></td><td>驚くほど短く読みやすい公式仕様書(1日で読める分量)</td></tr>
+  <tr><td>Effective Go</td><td><a target="_blank" rel="noopener" href="https://go.dev/doc/effective_go">go.dev/doc/effective_go</a></td><td>Goらしい書き方の公式ガイド。文法学習後の必読文書</td></tr>
+  <tr><td>標準ライブラリ検索</td><td><a target="_blank" rel="noopener" href="https://pkg.go.dev/std">pkg.go.dev/std</a></td><td>全パッケージのAPIリファレンス(サードパーティも同サイトで検索可)</td></tr>
+  <tr><td>Go by Example</td><td><a target="_blank" rel="noopener" href="https://gobyexample.com/">gobyexample.com</a></td><td>トピック別の簡潔な実例集(準公式の定番)</td></tr>
+  <tr><td>公式FAQ</td><td><a target="_blank" rel="noopener" href="https://go.dev/doc/faq">go.dev/doc/faq</a></td><td>「なぜ○○が無いのか」への公式回答集。設計思想の理解に最適</td></tr>
+  <tr><td>Playground</td><td><a target="_blank" rel="noopener" href="https://go.dev/play/">go.dev/play</a></td><td>ブラウザでGoコードを実行・共有(インストール不要)</td></tr>
+  <tr><td>SQL Serverドライバ</td><td><a target="_blank" rel="noopener" href="https://github.com/microsoft/go-mssqldb">github.com/microsoft/go-mssqldb</a></td><td>Microsoft公式ドライバのREADME(接続文字列の全オプション)</td></tr>
+</table>
+</div>
+
+<h3>19.4 学習の進め方(本ガイドの読者向け)</h3>
+
+<ol>
+  <li><strong>A Tour of Go</strong> を一巡(2〜3時間)— 手を動かして文法を体に入れる</li>
+  <li>本ガイド<a href="#examples">16章</a>の実装例を<strong>写経して改造</strong>する(特に(c)のSQL Server接続を自社環境向けに)</li>
+  <li>小さな実用ツールを1本作る — 「CSVをSQL Serverに取り込むツール」「日次バッチの死活監視」など、単一exe配布の強みが活きる題材が最適</li>
+  <li><strong>Effective Go</strong> と <strong>Go Code Review Comments</strong> を読み、Goらしさを整える</li>
+  <li>並行処理(13章)のパターンを実務データで練習し、<code>-race</code> を常用する習慣をつける</li>
+</ol>
+
+<div class="note">
+C#経験者がGoに移行するときの最大の壁は文法ではなく<strong>「機能の少なさへの不安」</strong>です。LINQが無い、例外が無い、継承が無い——最初の1週間は「不便」に感じます。しかし2週間後には「どのコードも同じ形をしていて、他人のコードが一瞬で読める」というGoの本当の価値が見えてきます。<strong>不安になったら公式FAQで「なぜ無いのか」を読む</strong>——これがGo学習の最短経路です。
+</div>
+
+</section>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+
+<footer>
+  <p><strong>Go 完全ガイド</strong> — プログラミング言語学習ガイド</p>
+  <p>作成日: 2026年7月 / 対象バージョン: Go 1.26(2026年2月10日リリース、確認済み)/ microsoft/go-mssqldb v1.10.0</p>
+  <p>主な情報源:
+    <a target="_blank" rel="noopener" href="https://go.dev/">go.dev(公式サイト)</a> /
+    <a target="_blank" rel="noopener" href="https://go.dev/doc/go1.26">Go 1.26 Release Notes</a> /
+    <a target="_blank" rel="noopener" href="https://go.dev/blog/go1.26">Go 1.26 is released(公式ブログ)</a> /
+    <a target="_blank" rel="noopener" href="https://go.dev/doc/devel/release">Release History</a> /
+    <a target="_blank" rel="noopener" href="https://go.dev/blog/error-syntax">[ On | No ] syntactic support for error handling(2025-06-03)</a> /
+    <a target="_blank" rel="noopener" href="https://go.dev/doc/effective_go">Effective Go</a> /
+    <a target="_blank" rel="noopener" href="https://go.dev/doc/faq">Go FAQ</a> /
+    <a target="_blank" rel="noopener" href="https://pkg.go.dev/github.com/microsoft/go-mssqldb">microsoft/go-mssqldb(pkg.go.dev)</a> /
+    <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/sql/connect/golang/microsoft-go-mssqldb-driver">Microsoft Learn: Golang driver for SQL Server</a>
+  </p>
+</footer>
+
+</div>
+</body>
+</html>

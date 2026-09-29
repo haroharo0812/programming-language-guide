@@ -1,0 +1,3056 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rust 完全ガイド | プログラミング言語学習ガイド</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="container">
+
+<nav class="site-nav" id="top">
+  <a href="index.html">🏠 総合インデックス</a>
+  <a href="fundamentals.html">共通基礎</a>
+  <a href="csharp.html">C#</a>
+  <a href="python.html">Python</a>
+  <a href="javascript.html">JavaScript</a>
+  <a href="typescript.html">TypeScript</a>
+  <a href="java.html">Java</a>
+  <a href="go.html">Go</a>
+  <a href="rust.html" class="current">Rust</a>
+</nav>
+
+<header class="lang-header">
+  <h1>Rust</h1>
+  <p class="subtitle">GCなしでメモリ安全を実現した唯一のメジャー言語 — OS・クラウド基盤・高性能サービスの新しい標準</p>
+  <div class="meta">
+    <span class="version-badge">最新: Rust 1.96.1 / Edition 2024（2026年7月確認）</span>
+    <span class="version-badge">リリース: 6週間ごと</span>
+    <span class="version-badge">用途: システム / CLI / Web / 組込み</span>
+    <span class="version-badge">難易度: ★★★★★（7言語中最難関）</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#sec1">Rustとは</a>
+      <ol>
+        <li><a href="#sec1-1">誕生の背景 — C/C++のメモリ安全性問題</a></li>
+        <li><a href="#sec1-2">「GCなしでメモリ安全」という発明</a></li>
+        <li><a href="#sec1-3">採用状況 — Windows/Linuxカーネルまで</a></li>
+        <li><a href="#sec1-4">エディション制度とリリーストレイン</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec2">実行モデル — ネイティブコンパイルとゼロコスト抽象化</a></li>
+    <li><a href="#sec3">環境構築（Windows）</a>
+      <ol>
+        <li><a href="#sec3-1">rustupとVisual Studio Build Tools</a></li>
+        <li><a href="#sec3-2">Hello, World!（cargo new / cargo run）</a></li>
+        <li><a href="#sec3-3">VS Code + rust-analyzer</a></li>
+        <li><a href="#sec3-4">cargo主要コマンド一覧</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec4">基本文法</a>
+      <ol>
+        <li><a href="#sec4-1">fn mainとlet束縛 — デフォルト不変</a></li>
+        <li><a href="#sec4-2">シャドーイング</a></li>
+        <li><a href="#sec4-3">文と式 — セミコロンの有無が意味を持つ</a></li>
+        <li><a href="#sec4-4">コメントとprintln!マクロ</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec5">型システム基礎</a>
+      <ol>
+        <li><a href="#sec5-1">スカラー型</a></li>
+        <li><a href="#sec5-2">整数オーバーフローの扱い</a></li>
+        <li><a href="#sec5-3">タプルと配列</a></li>
+        <li><a href="#sec5-4">型推論と明示的型変換</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec6">所有権（Ownership）— 本書の最重要章</a>
+      <ol>
+        <li><a href="#sec6-1">前提: スタックとヒープ</a></li>
+        <li><a href="#sec6-2">所有権の3ルール</a></li>
+        <li><a href="#sec6-3">ムーブセマンティクス詳説</a></li>
+        <li><a href="#sec6-4">Copy型とClone</a></li>
+        <li><a href="#sec6-5">関数呼び出しと所有権の移動</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec7">借用と参照</a>
+      <ol>
+        <li><a href="#sec7-1">不変借用（&amp;T）</a></li>
+        <li><a href="#sec7-2">可変借用（&amp;mut T）と借用規則</a></li>
+        <li><a href="#sec7-3">なぜデータ競合が防げるのか</a></li>
+        <li><a href="#sec7-4">ダングリング参照の防止</a></li>
+        <li><a href="#sec7-5">スライス — &amp;strとStringの関係</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec8">ライフタイム</a>
+      <ol>
+        <li><a href="#sec8-1">ライフタイムとは何か</a></li>
+        <li><a href="#sec8-2">省略規則 — 多くは書かなくてよい</a></li>
+        <li><a href="#sec8-3">明示が必要になる場面</a></li>
+        <li><a href="#sec8-4">構造体のライフタイム注釈と'static</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec9">構造体とメソッド</a></li>
+    <li><a href="#sec10">enumとパターンマッチング</a>
+      <ol>
+        <li><a href="#sec10-1">Rustのenumは代数的データ型</a></li>
+        <li><a href="#sec10-2">Option&lt;T&gt; — nullが無い言語</a></li>
+        <li><a href="#sec10-3">Result&lt;T, E&gt;</a></li>
+        <li><a href="#sec10-4">match詳説 — 網羅性チェック</a></li>
+        <li><a href="#sec10-5">if let / let else / while let</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec11">エラー処理</a>
+      <ol>
+        <li><a href="#sec11-1">panic!と回復可能エラー</a></li>
+        <li><a href="#sec11-2">?演算子 — エラー伝播の主役</a></li>
+        <li><a href="#sec11-3">anyhow / thiserrorの実務パターン</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec12">ジェネリクスとトレイト</a>
+      <ol>
+        <li><a href="#sec12-1">ジェネリック関数と構造体</a></li>
+        <li><a href="#sec12-2">トレイトの定義と実装</a></li>
+        <li><a href="#sec12-3">トレイト境界とデフォルト実装</a></li>
+        <li><a href="#sec12-4">標準トレイト網羅</a></li>
+        <li><a href="#sec12-5">静的/動的ディスパッチと単相化</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec13">コレクションとイテレータ</a>
+      <ol>
+        <li><a href="#sec13-1">Vec&lt;T&gt;</a></li>
+        <li><a href="#sec13-2">HashMap</a></li>
+        <li><a href="#sec13-3">String — UTF-8と添字アクセス不可の理由</a></li>
+        <li><a href="#sec13-4">イテレータ詳説（LINQ対応表つき）</a></li>
+        <li><a href="#sec13-5">クロージャ（Fn / FnMut / FnOnce）</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec14">スマートポインタと内部可変性</a></li>
+    <li><a href="#sec15">モジュールとクレート</a></li>
+    <li><a href="#sec16">並行処理 — Fearless Concurrency</a>
+      <ol>
+        <li><a href="#sec16-1">スレッドとmoveクロージャ</a></li>
+        <li><a href="#sec16-2">チャネル（mpsc）</a></li>
+        <li><a href="#sec16-3">Arc&lt;Mutex&lt;T&gt;&gt;パターン</a></li>
+        <li><a href="#sec16-4">Send / Syncマーカートレイト</a></li>
+        <li><a href="#sec16-5">async / await概説（tokio）</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec17">実装例集</a>
+      <ol>
+        <li><a href="#sec17-1">コンソール電卓</a></li>
+        <li><a href="#sec17-2">CSVファイル処理（csv + serde）</a></li>
+        <li><a href="#sec17-3">tiberiusでSQL Serverに接続してCRUD</a></li>
+        <li><a href="#sec17-4">reqwestでWeb API呼び出し</a></li>
+        <li><a href="#sec17-5">axumで最小REST API</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec18">コーディング規約とツール</a></li>
+    <li><a href="#sec19">テスト</a></li>
+    <li><a href="#sec20">エコシステムと学習リソース</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="sec1">
+<h2>1. Rustとは</h2>
+
+<p><strong>Rust（ラスト）</strong>は、「実行速度」「メモリ安全性」「並行性」の3つを同時に達成することを目標に設計されたシステムプログラミング言語です。Mozilla（Firefoxの開発元）の従業員だった<strong>Graydon Hoare（グレイドン・ホア）</strong>氏が2006年に個人プロジェクトとして開発を始め、2009年からMozillaが公式に支援、2015年5月にバージョン1.0が公開されました。</p>
+
+<p>Rustを一言で表すなら「<strong>C/C++と同等の実行速度を持ちながら、メモリ関連のバグをコンパイル時に排除する言語</strong>」です。この一見矛盾する2つの性質を「所有権システム」という発明で両立させた点が、Rustが世界的に注目される理由です。</p>
+
+<h3 id="sec1-1">1.1 誕生の背景 — C/C++のメモリ安全性問題</h3>
+
+<p>OSやデータベース、ブラウザといった基盤ソフトウェアは、伝統的にC/C++で書かれてきました。C/C++は高速ですが、メモリ管理をプログラマの手作業に委ねているため、次のようなバグを言語仕様として防げません。</p>
+
+<ul>
+  <li><strong>解放後使用（use-after-free）</strong>: 解放済みメモリへのアクセス。攻撃者による任意コード実行につながる代表的な脆弱性</li>
+  <li><strong>二重解放（double free）</strong>: 同じメモリを2回解放してヒープ管理を破壊する</li>
+  <li><strong>バッファオーバーフロー（buffer overflow）</strong>: 配列の範囲外への書き込み。史上最も悪用されてきた脆弱性クラス</li>
+  <li><strong>NULLポインタ参照</strong>: 無効なアドレスへのアクセスによるクラッシュ</li>
+  <li><strong>データ競合（data race）</strong>: 複数スレッドが同じメモリに同時アクセスして値が壊れる</li>
+</ul>
+
+<p>この問題の深刻さは統計で裏付けられています。<strong>Microsoft Security Response Center（MSRC）は2019年、「Microsoft製品のセキュリティ脆弱性（CVE）の約70%はメモリ安全性の問題に起因する」と発表</strong>しました。Googleも同時期にChromeブラウザの深刻なバグの約70%がメモリ起因であると報告しています。つまり、<strong>メモリ管理を言語レベルで安全にすれば、セキュリティ脆弱性の大半を設計段階で消せる</strong>——これがRustが解こうとした課題です。</p>
+
+<div class="compare">
+C#（.NET）はガベージコレクタ（GC）でこの問題をすでに解決しています。C#で書いている限りuse-after-freeもバッファオーバーフローも基本的に起きません。ではなぜRustが必要かというと、<strong>GCは実行時コスト（CPU・メモリ・一時停止）を伴う</strong>ためです。OSカーネル、デバイスドライバ、SQL Serverのようなデータベースエンジン本体、ゲームエンジンなど「GCの一時停止が許されない・ランタイムを積めない」領域では、これまでC/C++しか選択肢がありませんでした。Rustはこの領域を「安全に」書ける初めての実用言語です。
+</div>
+
+<h3 id="sec1-2">1.2 「GCなしでメモリ安全」という発明</h3>
+
+<p>Rustの核心的な発明は<strong>所有権（ownership）システム</strong>です。詳細は<a href="#sec6">第6章</a>で徹底的に解説しますが、要点は次の通りです。</p>
+
+<ul>
+  <li>すべての値に「所有者」となる変数がちょうど1つ存在する、というルールを<strong>コンパイラが静的に検査</strong>する</li>
+  <li>所有者がスコープを抜けた瞬間に、コンパイラが「ここでメモリを解放するコード」を自動挿入する（実行時のGCは不要）</li>
+  <li>不正なメモリアクセスになり得るコードは、<strong>実行する前にコンパイルエラーとして拒否</strong>される</li>
+</ul>
+
+<p>つまりRustは「メモリ管理をプログラマの注意力に頼る（C/C++）」でも「実行時にランタイムが面倒を見る（C#/Java/Go）」でもなく、「<strong>コンパイル時にコンパイラが証明する</strong>」という第3の道を切り開きました。この検査を行うコンパイラの仕組みを<strong>借用チェッカ（borrow checker）</strong>と呼びます。</p>
+
+<p>この設計の代償が「学習の難しさ」です。借用チェッカを納得させる書き方を身につけるまで、他言語なら通るコードが大量にコンパイルエラーになります。しかし裏を返せば、<strong>コンパイルが通ったRustプログラムは、メモリ安全性とデータ競合の不在がコンパイラによって保証されている</strong>ということです。Stack Overflowの年次開発者調査で、Rustは2016年から<strong>「最も愛される（most loved / most admired）言語」に9年連続で1位</strong>に選ばれ続けています。学習の壁を越えた開発者の満足度が極めて高い言語です。</p>
+
+<div class="note">
+「実行して初めてバグが見つかる」のではなく「コンパイル時にバグの可能性ごと排除する」のがRustの思想です。T-SQLで例えるなら、外部キー制約やCHECK制約が不正なデータの混入をINSERT時点で拒否するのに似ています。Rustのコンパイラは「不正なメモリ操作」をビルド時点で拒否する制約システムだと考えてください。
+</div>
+
+<h3 id="sec1-3">1.3 採用状況 — Windows/Linuxカーネルまで</h3>
+
+<p>Rustは「期待の新言語」の段階をとうに過ぎ、世界の基盤ソフトウェアに組み込まれています（2026年7月時点）。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>組織・プロダクト</th><th>採用内容</th></tr>
+  <tr><td><strong>Microsoft / Windows</strong></td><td>Windowsカーネル内部のGDI領域コード（win32kbase_rs.sys）をRustで書き換えて出荷済み。DirectWrite（フォント描画）は約15万行をRust化。カーネルの約3.6万行がRustに置き換え済みで、カーネルチームが体系的な書き換えを継続中</td></tr>
+  <tr><td><strong>Microsoft / Azure</strong></td><td>Mark Russinovich氏（Azure CTO→SVP)が「新規のシステムレベルコードはC/C++でなくRustで書くべき」と公言。Azure Boost、Caliptra（セキュリティチップのファームウェア）、仮想マシンマネージャ等でRustが稼働。MicrosoftはRust Foundationへ100万ドル規模の投資を行い、社内でRustを「第一級言語」と位置付け</td></tr>
+  <tr><td><strong>Linuxカーネル</strong></td><td>2022年12月のLinux 6.1でRustサポートがマージされ、2025年後半に「実験的」ラベルが外れて正式採用に。ドライバ開発を中心にRustコードが本流入りしている</td></tr>
+  <tr><td><strong>AWS</strong></td><td>Firecracker（Lambda/Fargateの基盤となるマイクロVM）、S3の一部、Bottlerocket OSなどをRustで開発。Rust Foundationの創設メンバー</td></tr>
+  <tr><td><strong>Google</strong></td><td>AndroidのOSコンポーネント（Bluetooth、Ultra-widebandスタック等）をRust化。「新規RustコードはC++に比べメモリ脆弱性が劇的に少ない」と報告</td></tr>
+  <tr><td><strong>Mozilla / Firefox</strong></td><td>CSSエンジン（Stylo）・レンダリング（WebRender）をRustで実装。Rust発祥の地</td></tr>
+  <tr><td><strong>Cloudflare / Discord / Dropbox</strong></td><td>CloudflareはHTTPプロキシPingoraをRustで自社開発（C言語のNGINXを置換）。DiscordはGoで書かれた読み取りサービスをRustに移行しGC起因のレイテンシスパイクを解消。Dropboxは同期エンジンをRustで書き直し</td></tr>
+  <tr><td><strong>米国政府</strong></td><td>ホワイトハウス（ONCD）・NSA・CISAが2023〜2024年にかけて「メモリ安全な言語（Rust等）への移行」を公式に推奨する報告書を発行</td></tr>
+</table>
+</div>
+
+<div class="compare">
+Windows管理者の視点では「ブルースクリーンの原因の大半はカーネル/ドライバのメモリバグ」という経験則があるはずです。Microsoftがカーネルやドライバ基盤をRustに書き換えているのはまさにその根絶が目的で、Windows Driver Kit（WDK）にもRust向けの取り組み（windows-drivers-rs）があります。「MicrosoftがC++の次に賭けている言語」と理解すると、MS技術者にとってのRust学習の位置付けが明確になります。
+</div>
+
+<h3 id="sec1-4">1.4 エディション制度とリリーストレイン</h3>
+
+<h4>6週間ごとのリリーストレイン</h4>
+<p>Rust本体は<strong>6週間ごと</strong>に新しい安定版（stable）をリリースします。これは「リリーストレイン（release train）」方式と呼ばれ、機能が完成した順に次の列車（リリース）に乗せる仕組みです。2026年7月時点の最新安定版は<strong>Rust 1.96.1</strong>で、次の1.97.0は2026年7月9日にリリース予定です。バージョンアップは<code>rustup update</code>一発で完了し、<strong>後方互換性が厳格に守られる</strong>ため「上げたら壊れた」がほぼ起きません。</p>
+
+<h4>エディション（Edition）制度</h4>
+<p>とはいえ言語を進化させるには、まれに互換性を破る変更（新しい予約語の追加など）が必要です。Rustはこれを<strong>エディション</strong>という仕組みで解決しました。</p>
+
+<ul>
+  <li>エディションは <strong>2015 → 2018 → 2021 → 2024</strong> と約3年ごとに発行されている</li>
+  <li>各クレート（ライブラリ/プロジェクト）は<code>Cargo.toml</code>に「自分はどのエディションで書かれているか」を宣言する</li>
+  <li><strong>異なるエディションのクレート同士は自由にリンクできる</strong>。古いコードは古いエディションのまま永久に動き続ける</li>
+  <li>最新の<strong>Edition 2024</strong>はRust 1.85（2025年2月）で安定化。<code>unsafe extern</code>の明示化、let-elseやasyncまわりの整備、予約語の追加などが行われた</li>
+</ul>
+
+<div class="compare">
+.NET Frameworkから.NET Core/.NET 5+への移行では「ターゲットフレームワークの変更＝大規模な互換性検証」が必要でした。Rustのエディションはそれよりはるかに軽量で、<code>cargo fix --edition</code>がコードの大半を自動書き換えしてくれます。また、C#の言語バージョン（LangVersion）が「新しい構文を有効にするが古いコードも動く」のに近い感覚ですが、Rustはエディション混在リンクを公式に保証している点がより強力です。
+</div>
+
+<h4>Rust Foundation</h4>
+<p>2021年、Mozillaから独立した非営利団体<strong>Rust Foundation</strong>が設立され、AWS・Google・Microsoft・Huawei・Mozillaが創設プラチナメンバーとなりました。言語の開発は特定企業に支配されず、コミュニティ（各種チーム制）とFoundationの支援で進みます。商標・インフラ・セキュリティ（例: crates.ioのサプライチェーン対策）をFoundationが担っています。</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec2">
+<h2>2. 実行モデル — ネイティブコンパイルとゼロコスト抽象化</h2>
+
+<h3>2.1 ネイティブコンパイル（LLVM）</h3>
+<p>Rustのコンパイラ<code>rustc</code>は、ソースコードを<strong>LLVM</strong>（C/C++コンパイラClangも使う業界標準のコンパイラ基盤）を通じて<strong>CPUが直接実行する機械語（ネイティブコード）</strong>に変換します。中間言語も仮想マシンもランタイムも介しません。</p>
+
+<div class="compare">
+C#のビルドフローは「C#ソース → IL（中間言語）→ 実行時にJITコンパイルで機械語化（.NETランタイム上）」でした。Rustは「Rustソース → （ビルド時に）機械語」で完結します。つまり:
+<ul>
+  <li>実行に.NETランタイムのような<strong>ランタイム環境のインストールが不要</strong></li>
+  <li>JITのウォームアップ（起動直後が遅い現象）が<strong>存在しない</strong></li>
+  <li>GCが<strong>存在しない</strong>ため、GC由来の一時停止（Stop-the-World）やメモリ使用量の膨張がない</li>
+</ul>
+C#にもNative AOTがありますが、RustはAOTネイティブコンパイルが唯一かつ標準の実行モデルです。
+</div>
+
+<h3>2.2 GCが無いことの意味</h3>
+<p>C#/.NETでは、<code>new</code>したオブジェクトの寿命をGCが実行時に追跡し、不要になった頃合いでまとめて回収します。Rustでは<strong>「どの時点でメモリを解放できるか」をコンパイラがコンパイル時に計算し、解放コードをその位置に埋め込みます</strong>。実行時には「決まった場所で決まった解放処理が走る」だけで、ヒープをスキャンする仕事は一切ありません。</p>
+
+<p class="code-caption">概念図: GC方式とRust方式の違い</p>
+<pre><code>【C# (GC方式)】
+  var s = new String(...);   // ヒープに確保
+  ...使う...
+  // 誰も参照しなくなった「いつか」の時点で
+  // GCスレッドがヒープを走査して回収 (タイミング非決定)
+
+【Rust (所有権方式)】
+  {
+      let s = String::from("hello");  // ヒープに確保
+      ...使う...
+  } // ← スコープ終了。コンパイラがこの位置に
+    //   解放処理(drop)を自動挿入 (タイミング決定的)</code></pre>
+
+<p>この「スコープを抜けたら決定的に解放される」性質は、メモリ以外の資源（ファイルハンドル、DB接続、ソケット等）にも適用されます。C++由来の<strong>RAII</strong>（Resource Acquisition Is Initialization: 資源の確保と寿命をオブジェクトの寿命に一致させる技法）が言語全体の原則です。C#の<code>using</code>文（<code>IDisposable</code>）を書き忘れる事故が、Rustでは構造的に起きません。</p>
+
+<h3>2.3 ゼロコスト抽象化</h3>
+<p><strong>ゼロコスト抽象化（zero-cost abstraction）</strong>とは、「便利な高級機能（イテレータ、ジェネリクス、クロージャ等）を使っても、手書きの低レベルコードと同じ機械語にコンパイルされ、実行時の追加コストがゼロ」という設計原則です。</p>
+
+<p class="code-caption">高級なイテレータチェーンが、手書きループと同速になる</p>
+<pre><code>// この宣言的なコードは…
+let total: i32 = (1..=100).filter(|n| n % 2 == 0).sum();
+
+// コンパイラの最適化後は、概ねこの手書きループと同等の機械語になる
+let mut total = 0;
+let mut n = 1;
+while n &lt;= 100 {
+    if n % 2 == 0 { total += n; }
+    n += 1;
+}
+// さらに定数畳み込みで「2550」という即値になることさえある</code></pre>
+
+<p>「抽象化を使うと遅くなるから低レベルに書く」というC/C++時代のジレンマ、「高級に書けるが実行時コストを払う」というC#/Java的なトレードオフの、どちらでもない位置を狙った言語です。</p>
+
+<h3>2.4 rustcとリリースプロファイル</h3>
+<p>cargo（後述のビルドツール）には主に2つのビルドプロファイルがあります。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>プロファイル</th><th>コマンド</th><th>最適化</th><th>用途</th></tr>
+  <tr><td>dev（デバッグ）</td><td><code>cargo build</code></td><td>なし（opt-level=0）。コンパイル高速・実行低速。デバッグ情報あり・整数オーバーフロー検査あり</td><td>開発中</td></tr>
+  <tr><td>release</td><td><code>cargo build --release</code></td><td>最大（opt-level=3）。コンパイル低速・実行高速</td><td>本番配布・ベンチマーク</td></tr>
+</table>
+</div>
+
+<div class="warning">
+Rustの性能を評価するときは必ず<code>--release</code>でビルドしてください。デバッグビルドは最適化ゼロのため、リリースビルドの10〜100倍遅いことも珍しくありません。「Rustを試したら遅かった」という報告の大半はデバッグビルドの計測です。
+</div>
+
+<h3>2.5 単一バイナリデプロイ</h3>
+<p>ビルド成果物は<strong>依存ライブラリをすべて静的リンクした単一の実行ファイル（.exe）</strong>です（既定ではOSのC runtime等を除く）。デプロイは「exeを1個コピーする」だけで、対象マシンに.NETランタイムやJREのような前提インストールは不要です。社内配布ツール、サーバーレス（AWS Lambda等）、コンテナ（超小型イメージが作れる）と非常に相性が良い特性です。</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec3">
+<h2>3. 環境構築（Windows）</h2>
+
+<h3 id="sec3-1">3.1 rustupとVisual Studio Build Tools</h3>
+
+<p>Rustの開発環境は<strong>rustup（ラストアップ）</strong>という公式ツールチェーン管理ツールで一括インストールします。関係するツールの役割分担を先に整理します。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>ツール</th><th>役割</th><th>例えるなら</th></tr>
+  <tr><td><code>rustup</code></td><td>ツールチェーン（rustc+cargo+標準ライブラリ一式）のインストール・更新・切替を管理</td><td>Visual Studio Installerに相当</td></tr>
+  <tr><td><code>rustc</code></td><td>コンパイラ本体。通常は直接叩かずcargo経由で使う</td><td>csc.exe（C#コンパイラ）に相当</td></tr>
+  <tr><td><code>cargo</code></td><td>ビルドツール兼パッケージマネージャ。プロジェクト作成・ビルド・実行・テスト・依存管理・公開まで全部担当</td><td>MSBuild + NuGet + dotnet CLIの合体に相当</td></tr>
+</table>
+</div>
+
+<h4>なぜVisual Studio Build Toolsが必要なのか</h4>
+<p>Windows版Rust（既定のMSVCターゲット <code>x86_64-pc-windows-msvc</code>）は、コンパイルの最終段階でオブジェクトファイルを実行ファイルに結合する<strong>リンカ（linker）</strong>として、Microsoftの<strong>MSVCリンカ（link.exe）とWindows SDKのライブラリ</strong>を使用します。Rust自身はリンカを同梱していないため、事前に<strong>Visual Studio Build Tools</strong>（もしくはVisual Studio本体）の「C++によるデスクトップ開発」ワークロード（MSVC v143ビルドツール + Windows SDK）が必要です。</p>
+
+<p>手順は次の通りです。</p>
+<ol>
+  <li><a target="_blank" rel="noopener" href="https://visualstudio.microsoft.com/ja/downloads/">Visual Studio Build Tools</a>をダウンロードし、「C++によるデスクトップ開発」にチェックを入れてインストール（MSVCコンパイラ・リンカとWindows SDKが入る）</li>
+  <li><a target="_blank" rel="noopener" href="https://rustup.rs/">https://rustup.rs/</a> から<code>rustup-init.exe</code>をダウンロードして実行</li>
+  <li>プロンプトで「1) Proceed with standard installation」を選択（既定でstableツールチェーン・MSVCターゲットが入る）</li>
+  <li>ターミナルを開き直して確認:</li>
+</ol>
+
+<p class="code-caption">インストール確認（PowerShell）</p>
+<pre><code>PS&gt; rustc --version
+rustc 1.96.1 (2026-XX-XX)          <span class="cm"># バージョンが表示されればOK</span>
+PS&gt; cargo --version
+cargo 1.96.1
+PS&gt; rustup --version
+rustup 1.28.x</code></pre>
+
+<div class="note">
+Build Toolsを入れずにrustup-init.exeを実行した場合も、rustupが自動検出して「Visual Studio（Community）の前提コンポーネントを自動インストールするか」を提案してくれます。ただし自動で入るのはVisual Studio Community本体であり、Communityエディションのライセンスは企業利用に制限があるため、<strong>業務PCでは自前でBuild Tools（ライセンス上IDEなしで使える）を先に入れる方が安全</strong>です。なお、更新は<code>rustup update</code>、アンインストールは<code>rustup self uninstall</code>で行えます。
+</div>
+
+<div class="compare">
+「開発言語を入れるのにC++ツールが要るの?」と戸惑うかもしれませんが、これは.NETアプリがCLR（共通言語ランタイム）に依存するのと対照的に、RustがWindowsの「ネイティブ開発の作法」（MSVCのABI・リンカ・SDK）にそのまま乗るためです。おかげでRust製DLLをC#から<code>DllImport</code>/P-Invokeで呼ぶ、といった相互運用が自然にできます。GNUリンカを使う<code>-gnu</code>ターゲットもありますが、Windowsでは素直にMSVC版を使うのが公式推奨です。
+</div>
+
+<h3 id="sec3-2">3.2 Hello, World!（cargo new / cargo run）</h3>
+
+<p class="code-caption">プロジェクト作成から実行まで</p>
+<pre><code>PS&gt; cargo new hello_rust        <span class="cm"># プロジェクト雛形を作成（gitリポジトリも初期化）</span>
+PS&gt; cd hello_rust
+PS&gt; cargo run                   <span class="cm"># ビルド＋実行を一発で</span>
+   Compiling hello_rust v0.1.0 (C:\...\hello_rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
+     Running `target\debug\hello_rust.exe`
+Hello, world!</code></pre>
+
+<p>生成されるファイル構成は次の通りです。</p>
+
+<pre><code>hello_rust/
+├── Cargo.toml      <span class="cm"># プロジェクト定義（.csprojに相当）</span>
+├── .gitignore
+└── src/
+    └── main.rs     <span class="cm"># エントリポイント</span>
+
+<span class="cm"># ビルドすると生成される:</span>
+├── Cargo.lock      <span class="cm"># 依存の正確なバージョンを固定（packages.lock.jsonに相当）</span>
+└── target/         <span class="cm"># ビルド成果物（bin/objに相当。gitignore対象）</span></code></pre>
+
+<p class="code-caption">Cargo.toml — プロジェクト定義ファイル</p>
+<pre><code>[package]
+name = "hello_rust"
+version = "0.1.0"
+edition = "2024"        <span class="cm"># ← エディション宣言（新規作成時は2024）</span>
+
+[dependencies]
+<span class="cm"># 依存クレートをここに書く（例: serde = "1"）</span></code></pre>
+
+<p class="code-caption">src/main.rs — 自動生成されるエントリポイント</p>
+<pre><code>fn main() {
+    println!("Hello, world!");
+}</code></pre>
+
+<h3 id="sec3-3">3.3 VS Code + rust-analyzer</h3>
+
+<p>エディタは<strong>VS Code + rust-analyzer拡張</strong>が事実上の標準です。</p>
+<ol>
+  <li>VS Codeの拡張機能で「<strong>rust-analyzer</strong>」（発行元: rust-lang）をインストール</li>
+  <li>デバッグ実行には「<strong>CodeLLDB</strong>」または「C/C++」拡張（Windowsではcppvsdbg）を追加</li>
+  <li>プロジェクトフォルダ（Cargo.tomlがある階層）を開くと、補完・型表示・エラー表示・リファクタリングが有効になる</li>
+</ol>
+
+<p>rust-analyzerは、変数にマウスを乗せると推論された型を表示し、コード中に「インレイヒント」として型やパラメータ名を薄く表示してくれます。<strong>所有権エラーの学習にはこの型表示が最高の教材</strong>なので、必ず導入してください。JetBrains製の専用IDE「RustRover」も人気があります（非商用無料）。</p>
+
+<h3 id="sec3-4">3.4 cargo主要コマンド一覧</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>コマンド</th><th>機能</th><th>補足</th></tr>
+  <tr><td><code>cargo new 名前</code></td><td>新規プロジェクト作成</td><td><code>--lib</code>でライブラリ用雛形</td></tr>
+  <tr><td><code>cargo build</code></td><td>ビルド（デバッグ）</td><td><code>--release</code>で最適化ビルド</td></tr>
+  <tr><td><code>cargo run</code></td><td>ビルド＋実行</td><td>引数は<code>cargo run -- 引数</code></td></tr>
+  <tr><td><code>cargo check</code></td><td>コンパイル検査のみ（実行ファイルを作らない）</td><td>buildより高速。<strong>開発中はこれを多用</strong></td></tr>
+  <tr><td><code>cargo test</code></td><td>テスト実行</td><td>第19章参照</td></tr>
+  <tr><td><code>cargo doc --open</code></td><td>依存込みのAPIドキュメント生成＋ブラウザ表示</td><td>オフラインで全ライブラリのリファレンスが読める</td></tr>
+  <tr><td><code>cargo clippy</code></td><td>静的解析（lint）</td><td>第18章参照。Roslynアナライザ相当</td></tr>
+  <tr><td><code>cargo fmt</code></td><td>コード整形</td><td><code>dotnet format</code>相当</td></tr>
+  <tr><td><code>cargo add クレート名</code></td><td>依存をCargo.tomlへ追加</td><td><code>dotnet add package</code>相当</td></tr>
+  <tr><td><code>cargo update</code></td><td>Cargo.lockの依存を更新</td><td></td></tr>
+  <tr><td><code>cargo clean</code></td><td>target/を削除</td><td></td></tr>
+</table>
+</div>
+
+</section>
+<!-- ============================================================ -->
+<section id="sec4">
+<h2>4. 基本文法</h2>
+
+<h3 id="sec4-1">4.1 fn mainとlet束縛 — デフォルト不変</h3>
+
+<p>関数は<code>fn</code>キーワードで定義し、プログラムは<code>fn main()</code>から始まります。変数の宣言は<code>let</code>で行い、これを<strong>束縛（binding）</strong>と呼びます。</p>
+
+<p class="code-caption">letの基本 — Rustの変数は既定で不変（immutable）</p>
+<pre><code>fn main() {
+    let x = 5;          <span class="cm">// 不変束縛。以後xは変更できない</span>
+    println!("x = {x}"); <span class="cm">// 出力: x = 5</span>
+
+    // x = 6;           <span class="cm">// コンパイルエラー: cannot assign twice to immutable variable</span>
+
+    let mut y = 10;     <span class="cm">// mutを付けて初めて可変（mutable）になる</span>
+    y += 1;
+    println!("y = {y}"); <span class="cm">// 出力: y = 11</span>
+}</code></pre>
+
+<div class="compare">
+C#では変数は既定で可変であり、不変にしたいときに<code>readonly</code>や<code>const</code>を付けます。<strong>Rustは真逆で、既定が不変・可変にしたい場合のみ<code>mut</code>を明示</strong>します。このデフォルトの逆転は思想の表れです。「値が変わらないこと」をコンパイラが把握できると、並行処理の安全性検査や最適化が強力になります。実務でも「<code>mut</code>が付いている変数だけ注意して読めばよい」ためコードレビューが楽になります。T-SQLの感覚では「全変数が既定でCHECK制約付き」のようなもので、最初は窮屈ですが、慣れるとむしろ<code>mut</code>だらけのコードが不安に見えてきます。
+</div>
+
+<p>定数は<code>const</code>で宣言します。<code>let</code>と違い、型注釈が必須で、コンパイル時に値が確定する式しか書けません。慣習として大文字スネークケースで命名します。</p>
+
+<p class="code-caption">定数</p>
+<pre><code>const MAX_RETRY: u32 = 3;               <span class="cm">// 型注釈は必須</span>
+const TIMEOUT_SECS: u64 = 60 * 5;       <span class="cm">// コンパイル時計算できる式はOK</span></code></pre>
+
+<h3 id="sec4-2">4.2 シャドーイング</h3>
+
+<p>Rustでは<strong>同じ名前で<code>let</code>を再宣言できます</strong>。これを<strong>シャドーイング（shadowing）</strong>と呼び、前の変数を「覆い隠す」動作をします。単なる再代入と異なり、<strong>型を変えられる</strong>のが特徴です。</p>
+
+<p class="code-caption">シャドーイング — 型を変えながら同じ名前を使い回す</p>
+<pre><code>fn main() {
+    let input = "42";                       <span class="cm">// &amp;str型（文字列）</span>
+    let input: i32 = input.parse().unwrap(); <span class="cm">// i32型（数値）に「変身」</span>
+    let input = input * 2;                  <span class="cm">// 計算結果でさらに上書き</span>
+    println!("{input}");                    <span class="cm">// 出力: 84</span>
+}</code></pre>
+
+<p>「文字列で受け取った値をパースして数値として使う」ような場面で、<code>input_str</code>・<code>input_num</code>のような変数名の乱立を防げます。<code>mut</code>との違いは、シャドーイングは毎回<strong>新しい不変変数を作っている</strong>点です（元の変数は隠れるだけ）。</p>
+
+<h3 id="sec4-3">4.3 文と式 — セミコロンの有無が意味を持つ（超重要）</h3>
+
+<p>Rust理解の初期の関門です。Rustは<strong>式指向言語（expression-oriented language）</strong>で、ほとんどの構文が「値を返す式（expression）」です。</p>
+
+<ul>
+  <li><strong>式（expression）</strong>: 評価すると値になるもの。<code>5 + 3</code>、関数呼び出し、<code>if</code>、<code>match</code>、ブロック<code>{}</code>まで式</li>
+  <li><strong>文（statement）</strong>: 値を返さないもの。<code>let x = 5;</code>など</li>
+  <li><strong>式の末尾にセミコロンを付けると、値を捨てて文になる</strong> — これが最重要ルール</li>
+</ul>
+
+<p class="code-caption">ブロックは最後の式の値を返す</p>
+<pre><code>fn main() {
+    // ブロック{}は式。最後の「セミコロンなしの式」がブロックの値になる
+    let y = {
+        let a = 3;
+        a * 10        <span class="cm">// ← セミコロンなし = この値がブロックの値</span>
+    };
+    println!("{y}");  <span class="cm">// 出力: 30</span>
+
+    // ifも式。三項演算子(?:)は不要
+    let grade = if y &gt;= 25 { "A" } else { "B" };
+    println!("{grade}"); <span class="cm">// 出力: A</span>
+}</code></pre>
+
+<p class="code-caption">関数の戻り値もこのルールに従う — returnは早期リターン専用</p>
+<pre><code>fn add(a: i32, b: i32) -&gt; i32 {   <span class="cm">// 戻り値の型は -&gt; で書く</span>
+    a + b                          <span class="cm">// 最後の式が戻り値。returnもセミコロンも書かない</span>
+}
+
+fn add_wrong(a: i32, b: i32) -&gt; i32 {
+    a + b;   <span class="cm">// コンパイルエラー: セミコロンで値が捨てられ、</span>
+             <span class="cm">// 関数は()（ユニット型=値なし）を返すことになり型不一致</span>
+}          <span class="cm">// error[E0308]: mismatched types — expected `i32`, found `()`</span></code></pre>
+
+<div class="warning">
+「セミコロンを1個付けただけでコンパイルエラー」はRust初心者の定番のつまずきです。エラーメッセージに<code>expected `i32`, found `()`</code>と出たら、まず関数末尾のセミコロンを疑ってください。<code>()</code>は<strong>ユニット型</strong>と読み、「値がない」ことを表す型です（C#の<code>void</code>に相当しますが、Rustでは()も第一級の「値」です）。
+</div>
+
+<h3 id="sec4-4">4.4 コメントとprintln!マクロ</h3>
+
+<p class="code-caption">コメントの種類</p>
+<pre><code>// 通常の行コメント
+
+/* ブロックコメント（ネスト可能） */
+
+/// ドキュメンテーションコメント。この直後の項目のAPIドキュメントになる。
+/// Markdownが書け、`cargo doc`でHTML化される。コード例はテストとして実行される（doctest）。
+fn documented_function() {}
+
+//! ファイル/モジュール先頭に書く「内側」ドキュメンテーションコメント
+//! （クレート全体の説明などに使う）</code></pre>
+
+<h4>println!の「!」はマクロの印</h4>
+<p><code>println!</code>の<strong><code>!</code>はマクロ（macro）呼び出しの目印</strong>です。マクロとは「コンパイル時にコードを生成する仕組み」で、関数と違って可変個の引数を取ったり、フォーマット文字列をコンパイル時に検査したりできます。<code>println!</code>で書式指定を間違えると<strong>実行時ではなくコンパイル時にエラー</strong>になります（C#の<code>string.Format</code>の実行時例外との違い）。</p>
+
+<p class="code-caption">println!の書式指定</p>
+<pre><code>fn main() {
+    let name = "佐藤";
+    let score = 95.5;
+
+    println!("こんにちは、{}さん", name);      <span class="cm">// 位置プレースホルダ</span>
+    println!("こんにちは、{name}さん");        <span class="cm">// 変数名の直接埋め込み（推奨）</span>
+    println!("スコア: {score:.1}");            <span class="cm">// 小数1桁 → スコア: 95.5</span>
+    println!("16進: {:X}, 幅8桁0埋め: {:08}", 255, 42);
+    <span class="cm">// 出力: 16進: FF, 幅8桁0埋め: 00000042</span>
+
+    let v = vec![1, 2, 3];
+    println!("{:?}", v);      <span class="cm">// デバッグ出力（Debugトレイト）→ [1, 2, 3]</span>
+    println!("{:#?}", v);     <span class="cm">// 整形付きデバッグ出力（改行インデント付き）</span>
+
+    print!("改行しない");     <span class="cm">// println!の改行なし版</span>
+    eprintln!("標準エラー出力へ");  <span class="cm">// stderr向け</span>
+}</code></pre>
+
+<div class="note">
+<code>{}</code>で表示できるのは<code>Display</code>トレイトを実装した型、<code>{:?}</code>で表示できるのは<code>Debug</code>トレイトを実装した型です（トレイトは第12章）。自作の構造体をとりあえず表示したいときは<code>#[derive(Debug)]</code>を付けて<code>{:?}</code>を使うのが定石です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec5">
+<h2>5. 型システム基礎</h2>
+
+<p>Rustは<strong>静的型付け（コンパイル時にすべての変数の型が確定する）</strong>で、暗黙の型変換を一切行わない厳格な型システムを持ちます。</p>
+
+<h3 id="sec5-1">5.1 スカラー型</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>分類</th><th>型</th><th>説明</th></tr>
+  <tr><td rowspan="3">符号付き整数</td><td><code>i8</code> / <code>i16</code> / <code>i32</code> / <code>i64</code> / <code>i128</code></td><td>ビット幅を型名で明示。<strong>整数リテラルの既定は<code>i32</code></strong></td></tr>
+  <tr><td colspan="2"><code>i32</code>の範囲: -2,147,483,648 〜 2,147,483,647</td></tr>
+  <tr><td><code>isize</code></td><td>ポインタ幅（64bit環境では64bit）。配列添字等に使用</td></tr>
+  <tr><td rowspan="2">符号なし整数</td><td><code>u8</code> / <code>u16</code> / <code>u32</code> / <code>u64</code> / <code>u128</code></td><td>0以上のみ。<code>u8</code>はバイト表現に多用</td></tr>
+  <tr><td><code>usize</code></td><td>ポインタ幅の符号なし。<strong>コレクションの長さ・添字はすべて<code>usize</code></strong></td></tr>
+  <tr><td>浮動小数点</td><td><code>f32</code> / <code>f64</code></td><td>IEEE 754。<strong>既定は<code>f64</code></strong></td></tr>
+  <tr><td>真偽値</td><td><code>bool</code></td><td><code>true</code> / <code>false</code>。数値との暗黙変換なし（<code>if 1 {}</code>はエラー）</td></tr>
+  <tr><td>文字</td><td><code>char</code></td><td><strong>4バイトのUnicodeスカラー値</strong>。'あ'も'🦀'も1つのchar</td></tr>
+</table>
+</div>
+
+<div class="compare">
+T-SQL/C#の型との対応表:
+<div class="table-wrap">
+<table>
+  <tr><th>T-SQL</th><th>C#</th><th>Rust</th></tr>
+  <tr><td>TINYINT</td><td>byte</td><td><code>u8</code></td></tr>
+  <tr><td>SMALLINT</td><td>short</td><td><code>i16</code></td></tr>
+  <tr><td>INT</td><td>int</td><td><code>i32</code></td></tr>
+  <tr><td>BIGINT</td><td>long</td><td><code>i64</code></td></tr>
+  <tr><td>REAL / FLOAT</td><td>float / double</td><td><code>f32</code> / <code>f64</code></td></tr>
+  <tr><td>BIT</td><td>bool</td><td><code>bool</code></td></tr>
+  <tr><td>NCHAR(1)</td><td>char (UTF-16)</td><td><code>char</code>（UTF-32相当・4バイト）</td></tr>
+  <tr><td>NVARCHAR</td><td>string</td><td><code>String</code> / <code>&amp;str</code>（UTF-8。第7章・13章）</td></tr>
+  <tr><td>DECIMAL / MONEY</td><td>decimal</td><td>標準には無し。<code>rust_decimal</code>クレートを使用</td></tr>
+  <tr><td>DATETIME2</td><td>DateTime</td><td>標準には最小限のみ。<code>chrono</code>クレートが定番</td></tr>
+  <tr><td>NULL</td><td>null / Nullable&lt;T&gt;</td><td><strong>存在しない</strong>。<code>Option&lt;T&gt;</code>で表現（第10章）</td></tr>
+</table>
+</div>
+金額計算に<code>f64</code>を使ってはいけない（2進浮動小数の誤差）のはC#/T-SQLと同じ注意点です。RustでMONEY/DECIMAL相当が必要なら<code>rust_decimal</code>クレートが定番です。
+</div>
+
+<p class="code-caption">数値リテラルの書き方</p>
+<pre><code>let a = 98_222;        <span class="cm">// アンダースコアで桁区切り可能</span>
+let b = 0xff;          <span class="cm">// 16進数 → 255</span>
+let c = 0o77;          <span class="cm">// 8進数 → 63</span>
+let d = 0b1111_0000;   <span class="cm">// 2進数 → 240</span>
+let e = b'A';          <span class="cm">// バイトリテラル（u8）→ 65</span>
+let f = 2.5f32;        <span class="cm">// 型サフィックスで型を指定</span>
+let g: u64 = 10;       <span class="cm">// 型注釈で指定</span></code></pre>
+
+<h3 id="sec5-2">5.2 整数オーバーフローの扱い</h3>
+
+<p>整数の演算結果が型の範囲を超えたとき、Rustの挙動はビルドプロファイルで異なります。</p>
+
+<ul>
+  <li><strong>デバッグビルド: panic（即時異常終了）する</strong>。バグを開発中に確実に検出</li>
+  <li><strong>リリースビルド: 2の補数でラップアラウンドする</strong>（255u8 + 1 → 0）。検査コストを省略</li>
+</ul>
+
+<p class="code-caption">オーバーフローを明示的に制御するメソッド群</p>
+<pre><code>let x: u8 = 250;
+let a = x.wrapping_add(10);    <span class="cm">// 4      : 意図的にラップ</span>
+let b = x.checked_add(10);     <span class="cm">// None   : Option&lt;u8&gt;で失敗を返す</span>
+let c = x.saturating_add(10);  <span class="cm">// 255    : 上限で飽和</span>
+let (d, of) = x.overflowing_add(10); <span class="cm">// (4, true) : 値とフラグ</span></code></pre>
+
+<div class="compare">
+C#の<code>checked</code>/<code>unchecked</code>ブロック、T-SQLの「Arithmetic overflow error」に相当する話題です。Rustは「既定でデバッグ時に検出、本番では明示メソッドで意図を宣言」という設計で、<strong>暗黙に間違った値で処理が続行される事態</strong>を嫌います。
+</div>
+
+<h3 id="sec5-3">5.3 タプルと配列</h3>
+
+<p class="code-caption">タプル — 異なる型をまとめる固定長の組</p>
+<pre><code>fn main() {
+    let person: (&amp;str, i32, f64) = ("田中", 42, 168.5);
+
+    let (name, age, height) = person;   <span class="cm">// 分配束縛（destructuring）</span>
+    println!("{name} {age}歳 {height}cm"); <span class="cm">// 出力: 田中 42歳 168.5cm</span>
+
+    println!("{}", person.0);           <span class="cm">// 添字アクセスは .0 .1 .2</span>
+
+    let unit = ();  <span class="cm">// 空タプル = ユニット型。「値なし」を表す</span>
+}</code></pre>
+
+<p class="code-caption">配列 — 同じ型・固定長・スタック上に確保</p>
+<pre><code>fn main() {
+    let a: [i32; 5] = [1, 2, 3, 4, 5];  <span class="cm">// 型は [要素型; 個数]</span>
+    let zeros = [0; 8];                  <span class="cm">// 0を8個 → [0,0,0,0,0,0,0,0]</span>
+
+    println!("{}", a[0]);                <span class="cm">// 出力: 1</span>
+    println!("長さ: {}", a.len());       <span class="cm">// 出力: 長さ: 5</span>
+
+    let i = 10;
+    // let x = a[i];  <span class="cm">// 実行時panic: index out of bounds</span>
+    <span class="cm">// ※範囲外アクセスは「未定義動作」ではなく必ず検出されpanicする。</span>
+    <span class="cm">//   これがC/C++との決定的な違い（バッファオーバーフローが起きない）</span>
+}</code></pre>
+
+<p>配列は<strong>長さが型の一部</strong>（<code>[i32; 5]</code>と<code>[i32; 6]</code>は別の型）で、コンパイル時に長さが決まります。実務で多用する可変長のリストは<code>Vec&lt;T&gt;</code>（第13章）です。</p>
+
+<h3 id="sec5-4">5.4 型推論と明示的型変換（as）</h3>
+
+<p>Rustの型推論は強力で、ローカル変数の型注釈はほとんど省略できます。ただし関数のシグネチャ（引数・戻り値）には必ず型を書きます（意図の明文化とエラーの局所化のため）。</p>
+
+<p class="code-caption">推論の例 — 後の使われ方からも型が決まる</p>
+<pre><code>fn main() {
+    let mut v = Vec::new();   <span class="cm">// この時点では Vec&lt;?&gt;</span>
+    v.push(3.14);             <span class="cm">// ← ここでVec&lt;f64&gt;に確定する</span>
+
+    let n: u8 = "42".parse().unwrap();  <span class="cm">// parseの戻り型が注釈から決まる</span>
+    let m = "42".parse::&lt;i64&gt;().unwrap(); <span class="cm">// ターボフィッシュ ::&lt;型&gt; で直接指定も可</span>
+}</code></pre>
+
+<p>Rustには<strong>暗黙の数値変換が一切ありません</strong>。<code>i32</code>と<code>i64</code>の足し算すらエラーです。変換は<code>as</code>または<code>From/Into</code>トレイトで明示します。</p>
+
+<p class="code-caption">明示的型変換</p>
+<pre><code>fn main() {
+    let a: i32 = 100;
+    let b: i64 = 200;
+    // let c = a + b;        <span class="cm">// コンパイルエラー: mismatched types（i32とi64は足せない）</span>
+    let c = a as i64 + b;    <span class="cm">// asでキャスト → 300</span>
+
+    let big: i64 = 300;
+    let small = big as u8;   <span class="cm">// 300は u8(0〜255)に収まらない → 44に切り捨てられる（危険!）</span>
+
+    // 安全な変換: TryFrom（失敗をResultで返す）
+    let safe = u8::try_from(big);    <span class="cm">// Err(TryFromIntError) — 失敗が検出できる</span>
+    let ok   = u8::try_from(200i64); <span class="cm">// Ok(200)</span>
+}</code></pre>
+
+<div class="warning">
+<code>as</code>は「黙って切り捨てる」C言語スタイルのキャストです。外部入力由来の値の縮小変換には<code>try_from</code>を使い、失敗を<code>Result</code>として扱うのが安全な作法です（T-SQLの<code>CAST</code>で発生するoverflowエラーを、Rustでは戻り値として受け取るイメージ）。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec6">
+<h2>6. 所有権（Ownership）— 本書の最重要章</h2>
+
+<p>ここからの3章（所有権・借用・ライフタイム）がRust学習の核心であり、最大の難所です。焦らず、1節ずつ「なぜそうなっているのか」を納得しながら進んでください。<strong>この3章を理解すれば、Rustの残りはC#経験者にとって十分に学びやすい言語です。</strong></p>
+
+<h3 id="sec6-1">6.1 前提: スタックとヒープ</h3>
+
+<p>所有権を理解するには、プログラムがメモリをどう使うかの復習が不可欠です。C#では意識しなくても書けましたが、Rustでは表舞台に出てきます。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>スタック（stack）</th><th>ヒープ（heap）</th></tr>
+  <tr><td>構造</td><td>積み上げ式（後入れ先出し）。関数呼び出しごとに領域が積まれ、戻ると自動で消える</td><td>広大な自由領域。必要なサイズを都度確保する</td></tr>
+  <tr><td>速度</td><td>非常に高速（ポインタを1つ動かすだけ）</td><td>相対的に低速（空き領域の管理が必要）</td></tr>
+  <tr><td>置けるもの</td><td><strong>コンパイル時にサイズが確定している値</strong>（i32、bool、固定長配列など）</td><td><strong>実行時までサイズが分からない・可変の値</strong>（Stringの中身、Vecの中身など）</td></tr>
+  <tr><td>解放</td><td>自動（スコープを抜ければ消える）</td><td><strong>誰かが解放しなければならない</strong> ← ここが問題の根源</td></tr>
+</table>
+</div>
+
+<p>「ヒープに確保したメモリを、誰が・いつ解放するか」——この問いへの答えが言語ごとに違います。</p>
+<ul>
+  <li><strong>C/C++</strong>: プログラマが手で<code>free/delete</code>する（忘れる・二重にやる・早すぎる、が脆弱性の温床）</li>
+  <li><strong>C#/Java/Go</strong>: GCが実行時に「もう誰も使っていない」ものを探して回収する（安全だが実行時コスト）</li>
+  <li><strong>Rust</strong>: <strong>「値の所有者」を言語ルールで一意に定め、所有者が消えた時点で解放する</strong>コードをコンパイラが自動挿入する（安全かつゼロコスト）</li>
+</ul>
+
+<h3 id="sec6-2">6.2 所有権の3ルール</h3>
+
+<p>Rustの所有権はたった3つのルールです。暗記してください。</p>
+
+<div class="note">
+<strong>所有権の3ルール</strong>
+<ol>
+  <li>Rustのすべての値は、<strong>所有者（owner）</strong>と呼ばれる変数をちょうど1つ持つ</li>
+  <li>所有者は<strong>同時に1つ</strong>しか存在できない</li>
+  <li>所有者がスコープを抜けたとき、値は<strong>破棄（drop）</strong>される</li>
+</ol>
+</div>
+
+<p class="code-caption">ルール3の確認 — スコープと破棄</p>
+<pre><code>fn main() {
+    {
+        let s = String::from("hello");  <span class="cm">// sが値の所有者になる（ヒープに"hello"を確保）</span>
+        println!("{s}");                <span class="cm">// sは有効</span>
+    }   <span class="cm">// ← sがスコープを抜ける。この瞬間にdrop（メモリ解放）が自動実行される</span>
+
+    // println!("{s}");  <span class="cm">// コンパイルエラー: cannot find value `s` — もう存在しない</span>
+}</code></pre>
+
+<p>ここで登場した<code>String</code>は「ヒープ上に確保される可変長文字列」です（C#のstringに近い立ち位置。文字列リテラル<code>&amp;str</code>との関係は第7章で詳説します）。以降、所有権の説明にはこの<code>String</code>を使います。<strong>ヒープを使う型だからこそ、所有権が問題になる</strong>からです。</p>
+
+<h3 id="sec6-3">6.3 ムーブセマンティクス詳説 — 代入で元の変数が使えなくなる</h3>
+
+<p>いよいよ核心です。次のコードを見てください。<strong>C#なら当然動くコードが、Rustではコンパイルエラーになります。</strong></p>
+
+<p class="code-caption">衝撃の一例 — 代入したら元の変数が「死ぬ」</p>
+<pre><code>fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1;                  <span class="cm">// 所有権がs1からs2へ「ムーブ（move）」する</span>
+
+    println!("{s2}");             <span class="cm">// OK: s2が新しい所有者</span>
+    println!("{s1}");             <span class="cm">// コンパイルエラー!</span>
+}
+<span class="cm">// error[E0382]: borrow of moved value: `s1`
+//   --&gt; s1の値はs2にムーブ済みなので、もう使えません
+//   note: move occurs because `s1` has type `String`,
+//         which does not implement the `Copy` trait</span></code></pre>
+
+<p>なぜこうなるのか、メモリの中身を図解します。<code>String</code>の実体は「スタック上の管理情報（ポインタ・長さ・容量）」と「ヒープ上の文字データ」の2階建てです。</p>
+
+<p class="code-caption">図解: let s2 = s1 の瞬間に起きること</p>
+<pre><code>   [スタック]                       [ヒープ]
+    s1                               +---+---+---+---+---+
+   +----------+------+------+       | h | e | l | l | o |
+   | ptr ─────┼──────┼──────┼──────&gt;+---+---+---+---+---+
+   | len: 5   |
+   | cap: 5   |
+   +----------+
+
+   let s2 = s1; を実行すると…
+
+    s1 (無効化される! ✖)
+   +----------+
+   | ~~ptr~~  |  ← コンパイラがs1を「ムーブ済み」として使用禁止にする
+   +----------+
+    s2                               +---+---+---+---+---+
+   +----------+                     | h | e | l | l | o |
+   | ptr ─────┼────────────────────&gt;+---+---+---+---+---+
+   | len: 5   |      ヒープのデータはコピーされない。
+   | cap: 5   |      「管理情報だけ」がs2へ移り、所有権も移る
+   +----------+</code></pre>
+
+<p>もしRustがs1もs2も有効なままにしたら何が起きるでしょうか。両方が同じヒープ領域を指すため、スコープ終了時に<strong>同じメモリを2回解放（double free）</strong>してしまいます。逆にヒープごと複製すれば安全ですが、暗黙の深いコピーは巨大データで性能事故を招きます。Rustの答えは「<strong>管理情報だけを移し、元の変数を無効化する</strong>」——これが<strong>ムーブセマンティクス（move semantics）</strong>です。</p>
+
+<div class="compare">
+<strong>C#との決定的な違い（必ず理解してください）</strong>: C#で<code>var s2 = s1;</code>（sは参照型）と書くと、<strong>参照がコピーされ、s1もs2も同じオブジェクトを指して両方使えます</strong>。寿命管理はGCに任せるので二重解放の心配がないからです。Rustにはそのお守り役（GC）がいないため、「同じヒープ領域の所有者は常に1人」というルールをコンパイル時に強制します。<br><br>
+まとめると:
+<ul>
+  <li>C#の代入（参照型）= 参照の複製。両方生きる。寿命はGC任せ</li>
+  <li>Rustの代入（非Copy型）= <strong>所有権の引っ越し。元の変数は死ぬ</strong>。寿命はコンパイラが静的に管理</li>
+</ul>
+「代入・引数渡し・戻り値はすべて所有権の引っ越し」という世界観の転換が、Rust習得の第一関門です。
+</div>
+
+<h3 id="sec6-4">6.4 Copy型とClone</h3>
+
+<p>「じゃあ<code>let y = x;</code>と書くたびにxが死ぬのか?」というと、そうではありません。<strong>i32のような単純な型は代入してもムーブせず、両方使えます。</strong></p>
+
+<p class="code-caption">整数はコピーされる — ムーブしない</p>
+<pre><code>fn main() {
+    let x = 5;
+    let y = x;              <span class="cm">// i32はCopy型: ビット単位の複製が起きる</span>
+    println!("{x} {y}");    <span class="cm">// 出力: 5 5 — 両方有効!</span>
+}</code></pre>
+
+<p>この違いを決めるのが<strong><code>Copy</code>トレイト</strong>です（トレイト=型の能力表明。第12章）。「スタックだけで完結し、ビットコピーで完全に複製できる型」には<code>Copy</code>が実装されており、代入時にムーブではなくコピーが起きます。</p>
+
+<ul>
+  <li><strong>Copy型の例</strong>: 全整数型・浮動小数点型・<code>bool</code>・<code>char</code>・Copy型のみからなるタプル/配列・共有参照<code>&amp;T</code></li>
+  <li><strong>非Copy型の例</strong>: <code>String</code>・<code>Vec&lt;T&gt;</code>・ヒープ資源を持つ型全般・可変参照<code>&amp;mut T</code></li>
+</ul>
+
+<p>非Copy型を「本当に複製したい」ときは、<strong><code>clone()</code>を明示的に呼びます</strong>。ヒープデータごと複製する（深いコピー）ため、コストが目に見える形になります。</p>
+
+<p class="code-caption">cloneによる明示的な複製</p>
+<pre><code>fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1.clone();     <span class="cm">// ヒープの"hello"ごと複製（コストを明示的に払う）</span>
+    println!("{s1} {s2}");   <span class="cm">// 出力: hello hello — 両方有効</span>
+}</code></pre>
+
+<div class="note">
+Rust設計の一貫した哲学:「<strong>コストのかかる操作は、コードに見える形でしか起きない</strong>」。暗黙に起きるのは高速な操作（ムーブ=ポインタ幅のコピー、Copy型のビットコピー）だけで、ヒープ複製のような重い操作は必ず<code>clone()</code>と書かせます。コードを見れば性能特性が分かる、という安心感につながっています。
+</div>
+
+<h3 id="sec6-5">6.5 関数呼び出しと所有権の移動</h3>
+
+<p>ムーブは代入だけでなく、<strong>関数への引数渡し・戻り値でも起きます</strong>。</p>
+
+<p class="code-caption">関数に渡すと所有権も渡る</p>
+<pre><code>fn take_ownership(s: String) {   <span class="cm">// sがこの関数の所有物になる</span>
+    println!("受け取った: {s}");
+}   <span class="cm">// ← ここでsがdropされ、ヒープが解放される</span>
+
+fn make_string() -&gt; String {
+    let s = String::from("生成した文字列");
+    s   <span class="cm">// 戻り値として所有権を呼び出し元へムーブ</span>
+}
+
+fn main() {
+    let s = String::from("hello");
+    take_ownership(s);           <span class="cm">// 所有権が関数へムーブ</span>
+    // println!("{s}");          <span class="cm">// コンパイルエラー: value borrowed here after move</span>
+
+    let t = make_string();       <span class="cm">// 戻り値の所有権を受け取る</span>
+    println!("{t}");             <span class="cm">// OK</span>
+
+    let n = 42;
+    print_number(n);             <span class="cm">// i32はCopy型なのでコピーが渡る</span>
+    println!("{n}");             <span class="cm">// OK: nは生きている</span>
+}
+
+fn print_number(x: i32) { println!("{x}"); }</code></pre>
+
+<p>「値を関数で使いたいだけなのに、渡すたびに所有権が取られて返してもらう羽目になる」——これは不便です。<code>fn use_and_return(s: String) -&gt; String</code>のように毎回返すのは冗長すぎます。そこで登場するのが次章の<strong>借用（borrowing）</strong>です。所有権の章で感じた不便さは、借用で解決します。</p>
+
+<div class="note">
+学習のコツ: 所有権エラー（E0382: use of moved value）に遭遇したら、選択肢は基本的に3つです。<br>
+① 参照で貸す（<code>&amp;s</code> — 次章）② 複製する（<code>s.clone()</code>）③ 設計を見直して所有権の流れを整理する。<br>
+最初は②のcloneで逃げて動くものを作り、慣れてきたら①に置き換えていく、という段階的な上達で構いません。
+</div>
+
+</section>
+<!-- ============================================================ -->
+<section id="sec7">
+<h2>7. 借用と参照</h2>
+
+<p><strong>借用（borrowing）</strong>とは、「所有権を渡さずに、値へのアクセス権だけを一時的に貸す」仕組みです。貸すときに使うのが<strong>参照（reference）</strong>で、<code>&amp;</code>記号で作ります。</p>
+
+<h3 id="sec7-1">7.1 不変借用（&amp;T）</h3>
+
+<p class="code-caption">参照を渡せば、所有権は手元に残る</p>
+<pre><code>fn calc_length(s: &amp;String) -&gt; usize {   <span class="cm">// &amp;String = Stringへの参照を受け取る</span>
+    s.len()                              <span class="cm">// 参照経由で読み取りできる</span>
+}   <span class="cm">// ← sは参照なので、ここで元の値はdropされない（借りて返しただけ）</span>
+
+fn main() {
+    let s1 = String::from("hello");
+    let len = calc_length(&amp;s1);          <span class="cm">// &amp;s1 = s1への参照を作って渡す（借用）</span>
+    println!("'{s1}' の長さは {len}");   <span class="cm">// 出力: 'hello' の長さは 5 — s1は生きている!</span>
+}</code></pre>
+
+<p class="code-caption">図解: 参照は「値の場所を指すだけ」で所有しない</p>
+<pre><code>    s (関数側の参照)      s1 (所有者)              [ヒープ]
+   +----------+          +----------+            +---+---+---+---+---+
+   | ptr ─────┼─────────&gt;| ptr ─────┼───────────&gt;| h | e | l | l | o |
+   +----------+          | len: 5   |            +---+---+---+---+---+
+    所有しない            | cap: 5   |
+    (dropしない)          +----------+  ← 所有者はs1のまま</code></pre>
+
+<p><code>&amp;T</code>による借用は<strong>不変借用（immutable borrow）/共有借用（shared borrow）</strong>と呼ばれ、<strong>読み取り専用</strong>です。参照先を変更しようとするとコンパイルエラーになります。</p>
+
+<h3 id="sec7-2">7.2 可変借用（&amp;mut T）と借用規則</h3>
+
+<p>参照先を変更したい場合は<strong>可変借用（mutable borrow）</strong><code>&amp;mut T</code>を使います。</p>
+
+<p class="code-caption">可変参照で呼び出し先から変更する</p>
+<pre><code>fn append_world(s: &amp;mut String) {
+    s.push_str(", world");     <span class="cm">// 可変参照経由なら変更できる</span>
+}
+
+fn main() {
+    let mut s = String::from("hello");  <span class="cm">// 元の変数自体がmutである必要がある</span>
+    append_world(&amp;mut s);               <span class="cm">// &amp;mut で可変借用を渡す</span>
+    println!("{s}");                    <span class="cm">// 出力: hello, world</span>
+}</code></pre>
+
+<p>そして、Rustで最も重要な規則の1つがこれです。</p>
+
+<div class="note">
+<strong>借用規則（borrowing rules）</strong> — 任意の時点で、ある値に対して持てるのは:
+<ul>
+  <li><strong>不変参照（&amp;T）なら何個でも</strong>、または</li>
+  <li><strong>可変参照（&amp;mut T）ならちょうど1個だけ</strong></li>
+</ul>
+のどちらか一方。<strong>「複数の読み手」か「唯一の書き手」か、同時には片方だけ</strong>。さらに、参照は常に有効な値を指していなければならない（ダングリング禁止）。
+</div>
+
+<p class="code-caption">借用規則違反の例</p>
+<pre><code>fn main() {
+    let mut s = String::from("hello");
+
+    let r1 = &amp;s;        <span class="cm">// 不変借用1 — OK</span>
+    let r2 = &amp;s;        <span class="cm">// 不変借用2 — OK（読み手は何人でも）</span>
+    let r3 = &amp;mut s;    <span class="cm">// コンパイルエラー!</span>
+    println!("{r1} {r2} {r3}");
+}
+<span class="cm">// error[E0502]: cannot borrow `s` as mutable because it is
+//               also borrowed as immutable
+// 不変借用(r1, r2)が生きている間は、可変借用(r3)を作れない</span></code></pre>
+
+<p class="code-caption">借用の「生存期間」は最後の使用まで — NLL（Non-Lexical Lifetimes）</p>
+<pre><code>fn main() {
+    let mut s = String::from("hello");
+
+    let r1 = &amp;s;
+    let r2 = &amp;s;
+    println!("{r1} {r2}");   <span class="cm">// ← r1, r2はここで最後に使われた（ここで借用終了）</span>
+
+    let r3 = &amp;mut s;         <span class="cm">// OK! 不変借用はもう終わっているので可変借用できる</span>
+    r3.push_str("!");
+    println!("{r3}");        <span class="cm">// 出力: hello!</span>
+}</code></pre>
+
+<h3 id="sec7-3">7.3 なぜこの規則でデータ競合が防げるのか</h3>
+
+<p><strong>データ競合（data race）</strong>は、次の3条件が揃うと発生します。</p>
+<ol>
+  <li>複数のポインタ（参照）が同じデータに同時アクセスする</li>
+  <li>少なくとも1つが<strong>書き込み</strong>である</li>
+  <li>同期機構がない</li>
+</ol>
+
+<p>借用規則は「書き手がいるとき、他のアクセスはゼロ」を強制するため、<strong>条件1と2が同時に成立し得ません</strong>。つまりデータ競合は定義上発生不可能です。しかもこの検査はコンパイル時に完了し、実行時コストはゼロです。</p>
+
+<p>この規則はシングルスレッドでも恩恵があります。典型例が「コレクションを走査しながら変更する」バグです。</p>
+
+<p class="code-caption">イテレーション中の変更をコンパイラが拒否する</p>
+<pre><code>fn main() {
+    let mut v = vec![1, 2, 3];
+    for x in &amp;v {            <span class="cm">// vを不変借用して走査中…</span>
+        if *x == 2 {
+            v.push(99);      <span class="cm">// コンパイルエラー! 走査中の変更は禁止</span>
+        }
+    }
+}
+<span class="cm">// error[E0502]: cannot borrow `v` as mutable because it is
+//               also borrowed as immutable</span></code></pre>
+
+<div class="compare">
+C#で<code>foreach</code>中にListへ<code>Add</code>すると、実行時に<code>InvalidOperationException</code>（コレクションが変更されました）が飛びます。<strong>C#が実行時に検出する事故を、Rustはコンパイル時に検出します</strong>。「本番で夜中に落ちる」か「コミット前にエラーになる」かの違いです。Vecの<code>push</code>は内部バッファの再確保で既存要素のメモリ位置が動く可能性があり、走査中の参照が無効になる——借用規則はこの種のメモリ破壊も同じ仕組みで防いでいます。
+</div>
+
+<h3 id="sec7-4">7.4 ダングリング参照の防止</h3>
+
+<p><strong>ダングリング参照（dangling reference）</strong>とは、すでに解放されたメモリを指す参照のことで、C/C++の重大バグ（use-after-free）の原因です。Rustではコンパイラが構造的に防ぎます。</p>
+
+<p class="code-caption">解放済みの値への参照を返そうとすると…</p>
+<pre><code>fn dangle() -&gt; &amp;String {             <span class="cm">// コンパイルエラー!</span>
+    let s = String::from("hello");   <span class="cm">// sはこの関数の所有物</span>
+    &amp;s                               <span class="cm">// sへの参照を返そうとするが…</span>
+}   <span class="cm">// ← ここでsはdropされる。返された参照は解放済みメモリを指してしまう</span>
+<span class="cm">// error[E0106]: missing lifetime specifier
+// help: この関数は借用値を返すのに、借用元となる値が存在しません</span>
+
+fn no_dangle() -&gt; String {           <span class="cm">// 正解: 所有権ごと返せばよい</span>
+    let s = String::from("hello");
+    s                                <span class="cm">// 所有権をムーブして返す — 解放されない</span>
+}</code></pre>
+
+<h3 id="sec7-5">7.5 スライス — &amp;strとStringの関係（初心者最大の壁）</h3>
+
+<p><strong>スライス（slice）</strong>は「コレクションの連続した一部分への参照」です。所有権を持たず、「開始位置と長さ」だけを持ちます。</p>
+
+<p class="code-caption">配列・文字列のスライス</p>
+<pre><code>fn main() {
+    let a = [10, 20, 30, 40, 50];
+    let part: &amp;[i32] = &amp;a[1..4];      <span class="cm">// 添字1〜3のスライス</span>
+    println!("{part:?}");             <span class="cm">// 出力: [20, 30, 40]</span>
+
+    let s = String::from("hello world");
+    let hello: &amp;str = &amp;s[0..5];       <span class="cm">// 文字列スライス</span>
+    let world = &amp;s[6..];              <span class="cm">// 末尾まで（[..]なら全体）</span>
+    println!("{hello} / {world}");    <span class="cm">// 出力: hello / world</span>
+}</code></pre>
+
+<h4>String と &amp;str — 2つの「文字列」の正体</h4>
+
+<p>Rust初心者が最初に混乱するポイントなので、正体を明確にします。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th><code>String</code></th><th><code>&amp;str</code>（文字列スライス）</th></tr>
+  <tr><td>正体</td><td>ヒープ上の可変長UTF-8バッファを<strong>所有</strong>する型</td><td>UTF-8バイト列のどこかを<strong>借用</strong>する参照（ポインタ+長さ）</td></tr>
+  <tr><td>可変性</td><td>push_str等で伸ばせる（mutなら）</td><td>読み取り専用</td></tr>
+  <tr><td>作られ方</td><td><code>String::from("x")</code>、<code>"x".to_string()</code>、<code>format!(...)</code></td><td>文字列リテラル<code>"x"</code>、<code>&amp;s[..]</code>、<code>s.as_str()</code></td></tr>
+  <tr><td>例えると</td><td>C#の<code>StringBuilder</code>に近い（所有・可変長）</td><td>C#の<code>ReadOnlySpan&lt;char&gt;</code>に近い（ビュー）</td></tr>
+</table>
+</div>
+
+<p><strong>文字列リテラル<code>"hello"</code>の型は<code>&amp;str</code>（正確には<code>&amp;'static str</code>）</strong>です。実行ファイルに埋め込まれた文字データへの参照だからです。</p>
+
+<p class="code-caption">実務の鉄則: 関数の引数は&amp;strで受ける</p>
+<pre><code>// &amp;strで受けると、Stringも&amp;strもリテラルも全部渡せる（Deref強制のおかげ）
+fn greet(name: &amp;str) {
+    println!("こんにちは、{name}さん");
+}
+
+fn main() {
+    let owned: String = String::from("田中");
+    greet(&amp;owned);      <span class="cm">// &amp;String → &amp;str に自動変換される</span>
+    greet("鈴木");      <span class="cm">// リテラル(&amp;str)もそのまま</span>
+
+    // 逆にStringが欲しい場面では明示的に変換
+    let s: String = "abc".to_string();
+    let t: String = format!("{}-{}", "A", 1);  <span class="cm">// "A-1"（C#の$""補間に相当）</span>
+}</code></pre>
+
+<div class="note">
+使い分けの指針: <strong>「所有して保存する」ならString、「読むだけ」なら&amp;str</strong>。構造体のフィールドや戻り値で長く保持するならString、関数の引数は原則&amp;str。この使い分けが自然にできるようになったら、所有権と借用は身についています。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec8">
+<h2>8. ライフタイム</h2>
+
+<h3 id="sec8-1">8.1 ライフタイムとは何か</h3>
+
+<p><strong>ライフタイム（lifetime）</strong>とは、<strong>「参照が有効でいられる期間」</strong>のことです。すべての参照はライフタイムを持ち、コンパイラ（借用チェッカ）は「参照が、参照先の値より長生きしないこと」を検査します。前章のダングリング参照の防止は、実はライフタイム検査そのものです。</p>
+
+<p class="code-caption">値より長生きする参照はコンパイルエラー</p>
+<pre><code>fn main() {
+    let r;                    <span class="cm">// ---------+ rのライフタイム 'a</span>
+    {                         <span class="cm">//          |</span>
+        let x = 5;            <span class="cm">// -+ xのライフタイム 'b</span>
+        r = &amp;x;               <span class="cm">//  |   ← xを借用</span>
+    }                         <span class="cm">// -+   ← xはここで死ぬ</span>
+    println!("{r}");          <span class="cm">//          | ← 死んだxを参照 → エラー!</span>
+}                             <span class="cm">// ---------+</span>
+<span class="cm">// error[E0597]: `x` does not live long enough</span></code></pre>
+
+<p>重要なのは、<strong>ライフタイムは普段ほとんど意識しなくてよい</strong>ことです。コンパイラが自動で推論・検査してくれます。注釈（<code>'a</code>のような記号）を書く必要があるのは「コンパイラが判断できない曖昧な場面」だけです。</p>
+
+<h3 id="sec8-2">8.2 省略規則 — 多くは書かなくてよい</h3>
+
+<p>関数シグネチャのライフタイムは、次の<strong>省略規則（elision rules）</strong>により多くの場合自動で決まります。</p>
+
+<ol>
+  <li>引数の各参照に、それぞれ別のライフタイムが割り当てられる</li>
+  <li>引数の参照が<strong>1つだけ</strong>なら、そのライフタイムが戻り値にも適用される</li>
+  <li>メソッドで<code>&amp;self</code>があるなら、selfのライフタイムが戻り値に適用される</li>
+</ol>
+
+<p class="code-caption">省略規則で注釈不要な例</p>
+<pre><code>// 引数の参照が1つ → 規則2で戻り値のライフタイムが自動で決まる
+fn first_word(s: &amp;str) -&gt; &amp;str {
+    s.split_whitespace().next().unwrap_or("")
+}
+// コンパイラ内部では fn first_word&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;'a str と解釈される</code></pre>
+
+<h3 id="sec8-3">8.3 'aの明示が必要になる場面</h3>
+
+<p>参照の引数が複数あり、<strong>戻り値がどちら由来か曖昧</strong>なとき、注釈が必要になります。</p>
+
+<p class="code-caption">定番の例: 長い方の文字列を返す関数</p>
+<pre><code>// 注釈なしだとエラー: 戻り値がxとyどちらのライフタイムか不明
+// fn longest(x: &amp;str, y: &amp;str) -&gt; &amp;str { ... }
+// error[E0106]: missing lifetime specifier
+
+// 'aという「ライフタイムパラメータ」で関係を宣言する
+fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
+    if x.len() &gt; y.len() { x } else { y }
+}
+<span class="cm">// 意味: 「戻り値は、xとyの両方が生きている期間内でのみ有効」という契約</span>
+
+fn main() {
+    let s1 = String::from("long string is long");
+    let result;
+    {
+        let s2 = String::from("xyz");
+        result = longest(s1.as_str(), s2.as_str());
+        println!("{result}");    <span class="cm">// OK: s2がまだ生きている</span>
+    }
+    // println!("{result}");     <span class="cm">// コンパイルエラー: s2はもう死んでいる。</span>
+    <span class="cm">// resultはs2由来かもしれないので、契約違反として拒否される</span>
+}</code></pre>
+
+<div class="note">
+<code>'a</code>は「寿命を延ばす魔法」ではありません。<strong>「入力と出力の寿命の関係をコンパイラに説明するラベル」</strong>です。ジェネリクスの<code>&lt;T&gt;</code>が「型なら何でも」を表すのと同様、<code>&lt;'a&gt;</code>は「ある寿命」を表すパラメータで、呼び出しごとに具体的な寿命が当てはめられます。読み方は「ティックエー」「ライフタイムa」。
+</div>
+
+<h3 id="sec8-4">8.4 構造体のライフタイム注釈と'static</h3>
+
+<p>構造体（次章）のフィールドに参照を持たせる場合も注釈が必須です。「構造体インスタンスは、参照先より長生きできない」という契約になります。</p>
+
+<p class="code-caption">参照を保持する構造体</p>
+<pre><code>struct Excerpt&lt;'a&gt; {
+    part: &amp;'a str,     <span class="cm">// この構造体は参照先の文字列より長生きできない</span>
+}
+
+fn main() {
+    let novel = String::from("吾輩は猫である。名前はまだ無い。");
+    let first = novel.split('。').next().unwrap();
+    let e = Excerpt { part: first };
+    println!("{}", e.part);    <span class="cm">// 出力: 吾輩は猫である</span>
+}   <span class="cm">// novelよりeが先に消えるのでOK</span></code></pre>
+
+<p><strong><code>'static</code></strong>は「プログラム終了まで生き続ける」特別なライフタイムです。文字列リテラルは実行ファイルに埋め込まれているため常に<code>&amp;'static str</code>です。</p>
+
+<div class="warning">
+初心者のうちは「参照を構造体に保持する設計」自体を避け、<strong>構造体には所有する型（String、Vec）を持たせる</strong>のが実務的な近道です。参照保持はゼロコピーが必要な高性能処理で使う上級技法と割り切りましょう。エラーメッセージに従って<code>'a</code>を機械的に足すより、所有させた方がシンプルに済む場面が大半です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec9">
+<h2>9. 構造体とメソッド</h2>
+
+<h3>9.1 struct定義とインスタンス化</h3>
+
+<p><strong>構造体（struct）</strong>は、関連する値をまとめて名前を付けたデータ型です。C#のclass/recordのデータ部分に相当します（Rustにはクラス継承はありません — 第12章のトレイトで振る舞いを合成します）。</p>
+
+<p class="code-caption">構造体の定義と使用</p>
+<pre><code>struct Employee {
+    id: u32,
+    name: String,
+    department: String,
+    active: bool,
+}
+
+fn main() {
+    // インスタンス化（全フィールドの初期化が必須 — 初期化漏れが存在しない）
+    let mut emp = Employee {
+        id: 1001,
+        name: String::from("田中太郎"),
+        department: String::from("情報システム部"),
+        active: true,
+    };
+
+    println!("{} ({})", emp.name, emp.department);  <span class="cm">// フィールドアクセス</span>
+    emp.department = String::from("経営企画部");     <span class="cm">// mutなら変更可能</span>
+
+    // フィールド初期化省略記法（変数名とフィールド名が同じとき）
+    let id = 1002;
+    let name = String::from("鈴木花子");
+    let emp2 = Employee { id, name, department: "営業部".to_string(), active: true };
+
+    // 構造体更新記法: 既存インスタンスの残りフィールドを流用（..）
+    let emp3 = Employee {
+        id: 1003,
+        name: String::from("佐藤次郎"),
+        ..emp2    <span class="cm">// 残り(department, active)はemp2からムーブ/コピー</span>
+    };
+}</code></pre>
+
+<h3>9.2 implとメソッド — self / &amp;self / &amp;mut self</h3>
+
+<p>メソッドは構造体定義の外の<strong><code>impl</code>ブロック</strong>に書きます。第一引数の<code>self</code>の受け取り方が3種類あり、<strong>所有権の3形態がそのままメソッドの分類になっています</strong>。</p>
+
+<p class="code-caption">3種類のself</p>
+<pre><code>struct Rectangle { width: u32, height: u32 }
+
+impl Rectangle {
+    // &amp;self: 不変借用 — 読み取りだけ（圧倒的に最多）
+    fn area(&amp;self) -&gt; u32 {
+        self.width * self.height
+    }
+
+    // &amp;mut self: 可変借用 — 自身を変更する
+    fn scale(&amp;mut self, factor: u32) {
+        self.width *= factor;
+        self.height *= factor;
+    }
+
+    // self: 所有権ごと受け取る — 自身を消費して別の何かに変換する
+    fn into_tuple(self) -&gt; (u32, u32) {
+        (self.width, self.height)
+    }   <span class="cm">// 呼んだ後、元のインスタンスは使えなくなる</span>
+}
+
+fn main() {
+    let mut r = Rectangle { width: 3, height: 4 };
+    println!("{}", r.area());   <span class="cm">// 出力: 12</span>
+    r.scale(2);
+    println!("{}", r.area());   <span class="cm">// 出力: 48</span>
+    let t = r.into_tuple();     <span class="cm">// rの所有権がメソッドへムーブ</span>
+    // r.area();                <span class="cm">// コンパイルエラー: rはもう使えない</span>
+}</code></pre>
+
+<h3>9.3 関連関数とnew慣習</h3>
+
+<p><code>self</code>を取らない関数を<strong>関連関数（associated function）</strong>と呼び、<code>型名::関数名</code>で呼びます（C#のstaticメソッド相当）。Rustには言語機能としてのコンストラクタがなく、<strong><code>new</code>という名前の関連関数を定義するのが慣習</strong>です。</p>
+
+<p class="code-caption">new慣習</p>
+<pre><code>impl Rectangle {
+    fn new(width: u32, height: u32) -&gt; Self {   <span class="cm">// Self = impl対象の型の別名</span>
+        Self { width, height }
+    }
+
+    fn square(size: u32) -&gt; Self {              <span class="cm">// 目的別の「名前付きコンストラクタ」も自由</span>
+        Self { width: size, height: size }
+    }
+}
+
+fn main() {
+    let r = Rectangle::new(3, 4);     <span class="cm">// ::で呼ぶ（newは単なる慣習名）</span>
+    let s = Rectangle::square(5);
+}</code></pre>
+
+<h3>9.4 タプル構造体・ユニット構造体</h3>
+
+<p class="code-caption">フィールド名のない構造体</p>
+<pre><code>struct Point(i32, i32);            <span class="cm">// タプル構造体</span>
+struct Meters(f64);                <span class="cm">// ニュータイプパターン: 単位や意味を型で区別する</span>
+struct Marker;                     <span class="cm">// ユニット構造体（フィールドなし）</span>
+
+fn main() {
+    let p = Point(10, 20);
+    println!("{}, {}", p.0, p.1);  <span class="cm">// 出力: 10, 20</span>
+
+    let distance = Meters(1500.0);
+    <span class="cm">// f64をそのまま使うのと違い、Meters型とSeconds型を取り違えると</span>
+    <span class="cm">// コンパイルエラーになる。「単位の混同」を型で防ぐ実務テクニック</span>
+}</code></pre>
+
+<h3>9.5 derive属性 — 定型実装の自動生成</h3>
+
+<p><code>#[derive(...)]</code>属性を付けると、よく使うトレイトの実装をコンパイラが自動生成します。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>derive対象</th><th>得られる能力</th><th>C#で例えると</th></tr>
+  <tr><td><code>Debug</code></td><td><code>{:?}</code>でデバッグ表示できる</td><td>ToString()の自動版</td></tr>
+  <tr><td><code>Clone</code></td><td><code>.clone()</code>で複製できる</td><td>ICloneable</td></tr>
+  <tr><td><code>Copy</code></td><td>代入がムーブでなくコピーになる（Clone必須・全フィールドCopyの場合のみ）</td><td>値型（struct）の代入挙動</td></tr>
+  <tr><td><code>PartialEq</code> / <code>Eq</code></td><td><code>==</code>で比較できる</td><td>Equals/==演算子（recordの値等価）</td></tr>
+  <tr><td><code>PartialOrd</code> / <code>Ord</code></td><td><code>&lt; &gt;</code>比較・ソートできる</td><td>IComparable</td></tr>
+  <tr><td><code>Hash</code></td><td>HashMapのキーにできる</td><td>GetHashCode</td></tr>
+  <tr><td><code>Default</code></td><td><code>Default::default()</code>で既定値を生成</td><td>new()の既定値版</td></tr>
+</table>
+</div>
+
+<p class="code-caption">deriveの実用例</p>
+<pre><code>#[derive(Debug, Clone, PartialEq)]
+struct Product {
+    code: String,
+    price: i64,
+}
+
+fn main() {
+    let p1 = Product { code: "A-001".into(), price: 1200 };
+    let p2 = p1.clone();
+    println!("{p1:?}");            <span class="cm">// 出力: Product { code: "A-001", price: 1200 }</span>
+    println!("{}", p1 == p2);      <span class="cm">// 出力: true（全フィールドの値比較）</span>
+}</code></pre>
+
+<div class="compare">
+C# 9以降の<code>record</code>が「値等価・ToString・複製(with式)を自動で持つ」のと同じ発想です。Rustでは<strong>どの能力を持たせるかをderiveで1つずつ選ぶ</strong>ため、「この型は複製可能であるべきか?」「等価比較に意味はあるか?」を設計として意識させられます。
+</div>
+
+</section>
+<!-- ============================================================ -->
+<section id="sec10">
+<h2>10. enumとパターンマッチング</h2>
+
+<h3 id="sec10-1">10.1 Rustのenumは代数的データ型</h3>
+
+<p>Rustの<code>enum</code>は、C#のenum（整数に名前を付けたもの）とは<strong>まったく別物</strong>です。各バリアント（variant: 列挙子）が<strong>それぞれ異なる型・個数のデータを持てる</strong>、関数型言語由来の<strong>代数的データ型（algebraic data type / 直和型）</strong>です。</p>
+
+<p class="code-caption">データを持つenum — 「AかBかCのどれか1つ」を型で表す</p>
+<pre><code>enum Shape {
+    Circle { radius: f64 },              <span class="cm">// 構造体風のフィールドを持つ</span>
+    Rectangle { width: f64, height: f64 },
+    Triangle(f64, f64, f64),             <span class="cm">// タプル風でもよい</span>
+    Point,                               <span class="cm">// データなしでもよい</span>
+}
+
+fn area(shape: &amp;Shape) -&gt; f64 {
+    match shape {
+        Shape::Circle { radius } =&gt; std::f64::consts::PI * radius * radius,
+        Shape::Rectangle { width, height } =&gt; width * height,
+        Shape::Triangle(a, b, c) =&gt; {        <span class="cm">// ヘロンの公式</span>
+            let s = (a + b + c) / 2.0;
+            (s * (s - a) * (s - b) * (s - c)).sqrt()
+        }
+        Shape::Point =&gt; 0.0,
+    }
+}
+
+fn main() {
+    let shapes = vec![
+        Shape::Circle { radius: 1.0 },
+        Shape::Rectangle { width: 3.0, height: 4.0 },
+    ];
+    for s in &amp;shapes {
+        println!("{:.2}", area(s));   <span class="cm">// 出力: 3.14 / 12.00</span>
+    }
+}</code></pre>
+
+<div class="compare">
+C#のenumは「int定数の別名」に過ぎず、「状態ごとに異なる付随データ」を表すには、クラス継承＋パターンマッチや、判別用プロパティ＋nullable混在クラスで代用するしかありませんでした。Rustのenumは「<strong>取り得る形をすべて列挙し、それ以外は存在し得ない</strong>」ことを型で保証します。SQLで例えるなら、「type列＋typeごとに使う列が違うテーブル」を作るとNULLだらけの列やCHECK制約地獄になりますが、Rustのenumはその「排他的なデータ構造」を言語が直接サポートしている形です。
+</div>
+
+<h3 id="sec10-2">10.2 Option&lt;T&gt; — nullが無い言語</h3>
+
+<p><strong>Rustにはnullが存在しません。</strong>「値がないかもしれない」ことは、標準ライブラリの<code>Option&lt;T&gt;</code>というenumで表現します。</p>
+
+<p class="code-caption">Option&lt;T&gt;の定義（標準ライブラリそのもの）</p>
+<pre><code>enum Option&lt;T&gt; {
+    Some(T),    <span class="cm">// 値がある（中にTが入っている）</span>
+    None,       <span class="cm">// 値がない</span>
+}</code></pre>
+
+<p>ポイントは、<strong><code>Option&lt;i32&gt;</code>と<code>i32</code>は別の型</strong>だということです。「値がないかもしれない変数」をそのまま計算に使うことはコンパイルエラーになり、<strong>「中身を取り出す前に、無い場合の処理を書け」と強制されます</strong>。</p>
+
+<p class="code-caption">Optionの基本操作</p>
+<pre><code>fn find_user(id: u32) -&gt; Option&lt;String&gt; {
+    if id == 1 { Some(String::from("田中")) } else { None }
+}
+
+fn main() {
+    let user = find_user(1);
+
+    // let len = user.len();  <span class="cm">// コンパイルエラー! Option&lt;String&gt;にlen()はない</span>
+    <span class="cm">// → 「nullチェック漏れ」がコンパイルエラーとして現れる</span>
+
+    // 方法1: matchで両方のケースを処理（網羅が強制される）
+    match &amp;user {
+        Some(name) =&gt; println!("{name}さん、こんにちは"),
+        None =&gt; println!("ユーザーが見つかりません"),
+    }
+
+    // 方法2: 便利メソッド群
+    let name = user.unwrap_or("ゲスト".to_string());  <span class="cm">// 無ければ既定値</span>
+    let opt = find_user(9);
+    let upper = opt.map(|n| n.to_uppercase());         <span class="cm">// あれば変換、なければNoneのまま</span>
+    let n2 = find_user(1).unwrap();  <span class="cm">// 強制取り出し（Noneならpanic — 実務では最終手段）</span>
+    println!("{name} {n2}");         <span class="cm">// 出力: 田中 田中</span>
+}</code></pre>
+
+<div class="compare">
+C#はnull参照例外（NullReferenceException）との長い戦いの末、C# 8でnull許容参照型（<code>string?</code>）を導入しました。Rustの<code>Option&lt;T&gt;</code>はその発想を徹底したもので、<strong>「null許容」が既定でなく、明示した型でしか値の不在があり得ない</strong>世界です。T-SQLの感覚では「全列が既定でNOT NULL、NULLABLEにしたい列だけOption&lt;T&gt;と宣言し、参照時はISNULL/COALESCE相当の処理が文法的に強制される」イメージです。nullの発明者Tony Hoare自身が null を「10億ドルの過ち」と呼びましたが、Rustはその過ちを構造的に排除した言語です。
+</div>
+
+<h3 id="sec10-3">10.3 Result&lt;T, E&gt; — 失敗するかもしれない処理</h3>
+
+<p>「失敗し得る処理」の戻り値は<code>Result&lt;T, E&gt;</code>で表します。これも普通のenumです。</p>
+
+<p class="code-caption">Result&lt;T, E&gt;の定義（標準ライブラリそのもの）</p>
+<pre><code>enum Result&lt;T, E&gt; {
+    Ok(T),      <span class="cm">// 成功（成果物Tが入っている）</span>
+    Err(E),     <span class="cm">// 失敗（エラー情報Eが入っている）</span>
+}</code></pre>
+
+<p class="code-caption">Resultを返す・処理する</p>
+<pre><code>fn parse_age(input: &amp;str) -&gt; Result&lt;u8, String&gt; {
+    match input.trim().parse::&lt;u8&gt;() {
+        Ok(age) if age &lt;= 130 =&gt; Ok(age),
+        Ok(_) =&gt; Err(format!("年齢が範囲外です: {input}")),
+        Err(_) =&gt; Err(format!("数値として解釈できません: {input}")),
+    }
+}
+
+fn main() {
+    match parse_age("42") {
+        Ok(age) =&gt; println!("年齢: {age}"),        <span class="cm">// 出力: 年齢: 42</span>
+        Err(msg) =&gt; eprintln!("エラー: {msg}"),
+    }
+
+    // Resultを「使わずに捨てる」とコンパイラが警告する
+    parse_age("abc");   <span class="cm">// warning: unused `Result` that must be used</span>
+    <span class="cm">// → エラーの握りつぶしが警告される（#[must_use]属性の効果）</span>
+}</code></pre>
+
+<h3 id="sec10-4">10.4 match詳説 — 網羅性チェック</h3>
+
+<p><code>match</code>はRustの中核的な制御構文で、値の形（パターン）で分岐します。最大の特徴は<strong>網羅性チェック（exhaustiveness check）</strong>: 取り得るケースを1つでも書き漏らすとコンパイルエラーになることです。</p>
+
+<p class="code-caption">matchの各種パターン</p>
+<pre><code>fn main() {
+    let n = 7;
+    let desc = match n {
+        0 =&gt; "ゼロ",
+        1 | 2 | 3 =&gt; "小さい",           <span class="cm">// 複数値の同時マッチ</span>
+        4..=9 =&gt; "1桁",                  <span class="cm">// 範囲パターン</span>
+        x if x % 2 == 0 =&gt; "大きい偶数",  <span class="cm">// マッチガード（追加条件）</span>
+        _ =&gt; "大きい奇数",               <span class="cm">// _ = ワイルドカード（残り全部）</span>
+    };
+    println!("{desc}");   <span class="cm">// 出力: 1桁</span>
+
+    // タプルの分解
+    let point = (0, -2);
+    match point {
+        (0, 0) =&gt; println!("原点"),
+        (x, 0) =&gt; println!("X軸上: x={x}"),
+        (0, y) =&gt; println!("Y軸上: y={y}"),   <span class="cm">// ← これが選ばれる</span>
+        (x, y) =&gt; println!("({x}, {y})"),
+    }
+}</code></pre>
+
+<p class="code-caption">網羅性チェック — ケースの書き漏らしを許さない</p>
+<pre><code>enum Status { Active, Suspended, Retired }
+
+fn label(s: Status) -&gt; &amp;'static str {
+    match s {
+        Status::Active =&gt; "稼働中",
+        Status::Suspended =&gt; "停止中",
+        // Status::Retired を書き忘れると…
+    }
+}
+<span class="cm">// error[E0004]: non-exhaustive patterns: `Status::Retired` not covered
+// → enumにバリアントを追加すると、既存のmatch全部が
+//   「新ケース未対応」としてコンパイルエラーになる。
+//   仕様追加時の対応漏れをコンパイラが洗い出してくれる!</span></code></pre>
+
+<div class="note">
+この網羅性チェックこそ、enumと組み合わせたRust設計の最強の武器です。C#のswitchで<code>default</code>に頼ると新しいケースの追加に気づけませんが、Rustでは「<code>_</code>を安易に書かない」ことで、<strong>仕様変更の影響箇所をコンパイラが全部列挙してくれる</strong>開発体験が得られます。
+</div>
+
+<h3 id="sec10-5">10.5 if let / let else / while let</h3>
+
+<p>「1つのケースだけ処理したい」ときにmatchは冗長です。糖衣構文が3つあります。</p>
+
+<p class="code-caption">if let / let else / while let</p>
+<pre><code>fn main() {
+    let config: Option&lt;u32&gt; = Some(8080);
+
+    // if let: Someのときだけ処理
+    if let Some(port) = config {
+        println!("ポート: {port}");    <span class="cm">// 出力: ポート: 8080</span>
+    }
+
+    // let else: 「該当しなければ早期リターン」の定番形（Rust 1.65+）
+    fn start_server(config: Option&lt;u32&gt;) {
+        let Some(port) = config else {
+            eprintln!("設定がありません");
+            return;                     <span class="cm">// elseブロックは必ず離脱する</span>
+        };
+        println!("ポート{port}で起動"); <span class="cm">// 以降portが普通に使える</span>
+    }
+
+    // while let: 取り出せる間ループ
+    let mut stack = vec![1, 2, 3];
+    while let Some(top) = stack.pop() {
+        println!("{top}");              <span class="cm">// 出力: 3 2 1</span>
+    }
+}</code></pre>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec11">
+<h2>11. エラー処理</h2>
+
+<h3 id="sec11-1">11.1 panic!と回復可能エラーの区別</h3>
+
+<p>Rustには例外機構（try/catch）が<strong>ありません</strong>。代わりにエラーを2種類に明確に区別します。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>回復不能エラー</th><th>回復可能エラー</th></tr>
+  <tr><td>手段</td><td><code>panic!</code>マクロ</td><td><code>Result&lt;T, E&gt;</code>を返す</td></tr>
+  <tr><td>意味</td><td>プログラムのバグ（契約違反・あり得ない状態）。スタックを巻き戻して<strong>異常終了</strong></td><td>想定内の失敗（ファイルがない、入力が不正、通信断）。<strong>呼び出し元が対処</strong></td></tr>
+  <tr><td>例</td><td>配列の範囲外アクセス、unwrapの失敗、assert失敗</td><td>ファイルI/O、パース、DB接続、HTTP呼び出し</td></tr>
+  <tr><td>C#で例えると</td><td>Environment.FailFast / Debug.Assert</td><td>例外を投げる代わりに<strong>戻り値で返す</strong></td></tr>
+</table>
+</div>
+
+<div class="compare">
+C#では「例外」が両方の役割を兼ねており、<code>catch</code>で何でも握りつぶせてしまいます。またメソッドシグネチャからは「何が飛んでくるか」が分かりません。Rustでは<strong>失敗し得る関数は戻り値の型（Result）にそれが現れる</strong>ため、エラー処理の見落としが型チェックで検出されます。「例外はコストが高い・制御フローが見えない」という長年の批判に対する、言語設計レベルでの回答です。
+</div>
+
+<p class="code-caption">panicの例と発生源</p>
+<pre><code>fn main() {
+    let v = vec![1, 2, 3];
+    // v[99];                      <span class="cm">// panic: index out of bounds</span>
+    // let x: i32 = "abc".parse().unwrap();  <span class="cm">// panic: unwrapがErrを踏んだ</span>
+
+    // 明示的なpanic（到達し得ない分岐などに）
+    // panic!("設定ファイルが壊れています");
+
+    // 実行時に RUST_BACKTRACE=1 を設定するとスタックトレースが出る
+}</code></pre>
+
+<h3 id="sec11-2">11.2 ?演算子 — エラー伝播の主役</h3>
+
+<p>実務のRustコードで最頻出の演算子が<strong><code>?</code></strong>です。<code>Result</code>を返す式の後ろに付けると、「<strong>Okなら中身を取り出して続行、Errなら即座に関数からreturnして呼び出し元へ伝播</strong>」します。</p>
+
+<p class="code-caption">?演算子によるエラー伝播</p>
+<pre><code>use std::fs;
+use std::io;
+
+// ?なしで書くと…（冗長）
+fn read_config_verbose() -&gt; Result&lt;String, io::Error&gt; {
+    let content = match fs::read_to_string("config.txt") {
+        Ok(c) =&gt; c,
+        Err(e) =&gt; return Err(e),
+    };
+    Ok(content.trim().to_string())
+}
+
+// ?を使うと…（これが標準スタイル）
+fn read_config() -&gt; Result&lt;String, io::Error&gt; {
+    let content = fs::read_to_string("config.txt")?;  <span class="cm">// Errなら即return Err(e)</span>
+    Ok(content.trim().to_string())
+}
+
+// ?は連鎖できる。Optionにも使える
+fn first_char_of_file(path: &amp;str) -&gt; Result&lt;char, io::Error&gt; {
+    let c = fs::read_to_string(path)?.chars().next().unwrap_or(' ');
+    Ok(c)
+}
+
+// mainもResultを返せる（?がmainで使える）
+fn main() -&gt; Result&lt;(), io::Error&gt; {
+    let config = read_config()?;
+    println!("{config}");
+    Ok(())
+}</code></pre>
+
+<p><code>?</code>はエラー型の変換（<code>From</code>トレイト経由）も自動で行います。「下位のio::Errorを自分のアプリのエラー型に変換して返す」処理が<code>?</code>1文字に集約されます。</p>
+
+<h3>11.3 Box&lt;dyn Error&gt; — 雑多なエラーの一括受け</h3>
+
+<p>複数種類のエラー（io::Error、ParseIntError…）が混在する関数では、「どんなエラーでも入る箱」として<code>Box&lt;dyn std::error::Error&gt;</code>が使えます（dynは第12章の動的ディスパッチ）。</p>
+
+<p class="code-caption">エラー型を問わず伝播する</p>
+<pre><code>use std::error::Error;
+use std::fs;
+
+fn process() -&gt; Result&lt;i64, Box&lt;dyn Error&gt;&gt; {
+    let text = fs::read_to_string("number.txt")?;  <span class="cm">// io::Error → Boxに自動変換</span>
+    let n: i64 = text.trim().parse()?;             <span class="cm">// ParseIntError → Boxに自動変換</span>
+    Ok(n * 2)
+}</code></pre>
+
+<h3 id="sec11-3">11.4 anyhow / thiserror の実務パターン</h3>
+
+<p>実務では2つの定番クレートで書き味が大きく向上します。使い分けの経験則は「<strong>アプリケーションはanyhow、ライブラリはthiserror</strong>」です。</p>
+
+<p class="code-caption">anyhow — アプリ側の「何でも?で流す」エラー処理</p>
+<pre><code><span class="cm">// Cargo.toml: anyhow = "1"</span>
+use anyhow::{Context, Result};   <span class="cm">// Result&lt;T&gt; = Result&lt;T, anyhow::Error&gt;の別名</span>
+
+fn load_setting() -&gt; Result&lt;u16&gt; {
+    let text = std::fs::read_to_string("port.txt")
+        .context("port.txtの読み込みに失敗")?;      <span class="cm">// 文脈情報を付加できる</span>
+    let port: u16 = text.trim().parse()
+        .context("ポート番号の形式が不正")?;
+    Ok(port)
+}
+
+fn main() -&gt; Result&lt;()&gt; {
+    let port = load_setting()?;
+    println!("port={port}");
+    Ok(())
+}
+<span class="cm">// 失敗時の出力例:
+// Error: port.txtの読み込みに失敗
+// Caused by: 指定されたファイルが見つかりません。 (os error 2)</span></code></pre>
+
+<p class="code-caption">thiserror — ライブラリ側の「構造化された独自エラー型」定義</p>
+<pre><code><span class="cm">// Cargo.toml: thiserror = "2"</span>
+use thiserror::Error;
+
+#[derive(Debug, Error)]
+enum AppError {
+    #[error("設定ファイルが読めません: {0}")]
+    ConfigRead(#[from] std::io::Error),      <span class="cm">// io::Errorから自動変換(?対応)</span>
+
+    #[error("従業員ID {id} が見つかりません")]
+    EmployeeNotFound { id: u32 },
+
+    #[error("DB接続エラー")]
+    Database(#[from] tiberius::error::Error),
+}
+
+fn find(id: u32) -&gt; Result&lt;String, AppError&gt; {
+    Err(AppError::EmployeeNotFound { id })
+}</code></pre>
+
+<div class="note">
+エラー処理の実務指針まとめ:
+<ul>
+  <li><code>unwrap()</code>/<code>expect("理由")</code>はプロトタイプ・テスト・「絶対に失敗しない根拠がある」場面のみ。expectには失敗時に表示する根拠を書く</li>
+  <li>アプリのmain系関数は<code>anyhow::Result&lt;T&gt;</code>で統一し、<code>?</code>と<code>.context()</code>で流す</li>
+  <li>他人に使わせるライブラリは<code>thiserror</code>で列挙型エラーを公開する</li>
+</ul>
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec12">
+<h2>12. ジェネリクスとトレイト</h2>
+
+<h3 id="sec12-1">12.1 ジェネリック関数と構造体</h3>
+
+<p><strong>ジェネリクス（generics）</strong>は「型をパラメータ化する」仕組みで、C#のジェネリクスと概念は同じです。</p>
+
+<p class="code-caption">ジェネリック関数・構造体・enum</p>
+<pre><code>// Tは「何かの型」。PartialOrdは「比較できる型に限る」という制約（トレイト境界）
+fn largest&lt;T: PartialOrd&gt;(list: &amp;[T]) -&gt; &amp;T {
+    let mut max = &amp;list[0];
+    for item in list {
+        if item &gt; max { max = item; }
+    }
+    max
+}
+
+#[derive(Debug)]
+struct Pair&lt;T, U&gt; { first: T, second: U }
+
+fn main() {
+    let numbers = vec![34, 50, 25, 100, 65];
+    let words = vec!["apple", "banana", "cherry"];
+    println!("{}", largest(&amp;numbers));   <span class="cm">// 出力: 100（T=i32）</span>
+    println!("{}", largest(&amp;words));     <span class="cm">// 出力: cherry（T=&amp;str）</span>
+
+    let p = Pair { first: 1, second: "one" };  <span class="cm">// Pair&lt;i32, &amp;str&gt;</span>
+    println!("{p:?}");
+}</code></pre>
+
+<h3 id="sec12-2">12.2 トレイトの定義と実装</h3>
+
+<p><strong>トレイト（trait）</strong>は「型が持つべき振る舞いの契約」で、C#のinterfaceに最も近い概念です。ただし決定的な違いが2つあります。</p>
+
+<ol>
+  <li><strong>既存の型に後からトレイトを実装できる</strong>（自分のトレイトなら他人の型にも実装可能）</li>
+  <li>デフォルト実装・関連型・演算子オーバーロードまでトレイトで統一されている</li>
+</ol>
+
+<p class="code-caption">トレイトの定義と実装</p>
+<pre><code>trait Summary {
+    fn summarize(&amp;self) -&gt; String;               <span class="cm">// 必須メソッド（契約）</span>
+
+    fn preview(&amp;self) -&gt; String {                <span class="cm">// デフォルト実装付きメソッド</span>
+        format!("【概要】{}", self.summarize())
+    }
+}
+
+struct Article { title: String, body: String }
+struct Tweet { user: String, text: String }
+
+impl Summary for Article {
+    fn summarize(&amp;self) -&gt; String {
+        format!("{}（本文{}文字）", self.title, self.body.chars().count())
+    }
+}
+
+impl Summary for Tweet {
+    fn summarize(&amp;self) -&gt; String {
+        format!("@{}: {}", self.user, self.text)
+    }
+    fn preview(&amp;self) -&gt; String {                <span class="cm">// デフォルトを上書きも可能</span>
+        format!("🐦 {}", self.summarize())
+    }
+}
+
+fn main() {
+    let a = Article { title: "Rust入門".into(), body: "所有権とは…".into() };
+    println!("{}", a.preview());   <span class="cm">// 出力: 【概要】Rust入門（本文5文字）</span>
+}</code></pre>
+
+<div class="compare">
+C#のinterfaceとの相違点で最も強力なのが「<strong>後付け実装</strong>」です。C#では<code>string</code>クラスに自作インターフェースを実装させることはできません（拡張メソッドはできても、型としての契約は足せない）。Rustでは<code>impl MyTrait for String</code>と書けば標準の<code>String</code>に自作の能力を追加できます（ただし「トレイトか型のどちらかが自作」という孤児ルール=orphan ruleあり)。C# 8のデフォルトインターフェース実装や、C# 12以降で議論されてきた拡張(extension)機能は、Rustのトレイトが先行して実証した設計に近づく動きです。
+</div>
+
+<h3 id="sec12-3">12.3 トレイト境界とwhere句</h3>
+
+<p class="code-caption">トレイト境界の書き方3種</p>
+<pre><code>use std::fmt::Display;
+
+// 1. インライン境界
+fn notify1&lt;T: Summary + Display&gt;(item: &amp;T) { println!("{}", item.summarize()); }
+
+// 2. impl Trait構文（引数が少ないとき簡潔）
+fn notify2(item: &amp;impl Summary) { println!("{}", item.summarize()); }
+
+// 3. where句（境界が複雑なとき読みやすい）
+fn notify3&lt;T, U&gt;(item: &amp;T, meta: &amp;U)
+where
+    T: Summary + Clone,
+    U: Display + Default,
+{
+    println!("{}", item.summarize());
+}
+
+// 戻り値にも使える: 「Summaryを実装した何か」を返す
+fn make_tweet() -&gt; impl Summary {
+    Tweet { user: "rustlang".into(), text: "1.96 released!".into() }
+}</code></pre>
+
+<h3 id="sec12-4">12.4 標準トレイト網羅</h3>
+
+<p>標準ライブラリの主要トレイトを一覧します。Rustのコードを読むうえでの必須語彙です。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>トレイト</th><th>意味・効果</th><th>備考</th></tr>
+  <tr><td><code>Debug</code></td><td><code>{:?}</code>で開発者向け表示</td><td>ほぼ全型にderive推奨</td></tr>
+  <tr><td><code>Display</code></td><td><code>{}</code>で利用者向け表示</td><td>deriveできない（手動impl）。ToStringが自動で付く</td></tr>
+  <tr><td><code>Clone</code></td><td><code>.clone()</code>による明示的複製</td><td></td></tr>
+  <tr><td><code>Copy</code></td><td>代入・引数渡しがコピーになる</td><td>Cloneが前提。ヒープ資源を持つ型は不可</td></tr>
+  <tr><td><code>PartialEq</code> / <code>Eq</code></td><td><code>==</code>比較 / 完全な同値関係</td><td>f64はNaNのためEqを実装しない（PartialEqのみ）</td></tr>
+  <tr><td><code>PartialOrd</code> / <code>Ord</code></td><td>大小比較 / 全順序（sortに必要）</td><td></td></tr>
+  <tr><td><code>Hash</code></td><td>ハッシュ計算（HashMapキーの条件）</td><td></td></tr>
+  <tr><td><code>Default</code></td><td>既定値の生成</td><td><code>..Default::default()</code>で残り既定値埋め</td></tr>
+  <tr><td><code>Iterator</code></td><td><code>next()</code>で値を順に生成（第13章）</td><td>for文の対象になれる</td></tr>
+  <tr><td><code>From</code> / <code>Into</code></td><td>型変換。<code>From&lt;A&gt; for B</code>を書くと<code>a.into()</code>も自動で使える</td><td><code>?</code>のエラー変換もFrom経由</td></tr>
+  <tr><td><code>TryFrom</code> / <code>TryInto</code></td><td>失敗し得る型変換（Resultを返す）</td><td></td></tr>
+  <tr><td><code>Deref</code> / <code>DerefMut</code></td><td><code>*</code>による参照外し。スマートポインタの透過アクセスを実現</td><td>&amp;String→&amp;strの自動変換の正体</td></tr>
+  <tr><td><code>Drop</code></td><td>スコープ離脱時の後始末処理</td><td>C#のIDisposable+usingが自動化されたもの</td></tr>
+  <tr><td><code>Send</code> / <code>Sync</code></td><td>スレッド間の移動/共有の安全性（第16章）</td><td>コンパイラが自動判定するマーカー</td></tr>
+</table>
+</div>
+
+<p class="code-caption">From/Intoの実装例 — 変換の標準作法</p>
+<pre><code>struct Celsius(f64);
+struct Fahrenheit(f64);
+
+impl From&lt;Celsius&gt; for Fahrenheit {
+    fn from(c: Celsius) -&gt; Self {
+        Fahrenheit(c.0 * 9.0 / 5.0 + 32.0)
+    }
+}
+
+fn main() {
+    let c = Celsius(100.0);
+    let f: Fahrenheit = c.into();      <span class="cm">// Fromを書くとIntoが自動で手に入る</span>
+    println!("{}", f.0);               <span class="cm">// 出力: 212</span>
+}</code></pre>
+
+<h3 id="sec12-5">12.5 静的ディスパッチと動的ディスパッチ（dyn）・単相化</h3>
+
+<p>「トレイトを実装した複数の型」を扱う方法は2つあり、性能特性が異なります。</p>
+
+<p class="code-caption">静的ディスパッチ vs 動的ディスパッチ</p>
+<pre><code>// 静的ディスパッチ: コンパイル時に型ごとの専用コードが生成される
+fn print_static&lt;T: Summary&gt;(item: &amp;T) {
+    println!("{}", item.summarize());   <span class="cm">// 呼び先はコンパイル時に確定（インライン化可）</span>
+}
+
+// 動的ディスパッチ: dyn Trait = 実行時に仮想関数テーブル(vtable)経由で呼ぶ
+fn print_dynamic(item: &amp;dyn Summary) {
+    println!("{}", item.summarize());   <span class="cm">// 呼び先は実行時に決まる（わずかな間接コスト）</span>
+}
+
+fn main() {
+    // 異なる型を1つのVecに混ぜるにはdynが必要（トレイトオブジェクト）
+    let items: Vec&lt;Box&lt;dyn Summary&gt;&gt; = vec![
+        Box::new(Article { title: "A".into(), body: "B".into() }),
+        Box::new(Tweet { user: "u".into(), text: "t".into() }),
+    ];
+    for item in &amp;items {
+        println!("{}", item.summarize());
+    }
+}</code></pre>
+
+<h4>単相化（monomorphization）</h4>
+<p>Rustのジェネリクスは、コンパイル時に<strong>使われた型ごとに専用の機械語を複製生成</strong>します。これを<strong>単相化</strong>と呼びます。<code>largest::&lt;i32&gt;</code>と<code>largest::&lt;&amp;str&gt;</code>は別々の関数としてコンパイルされ、実行時の型判定コストがゼロになります（ゼロコスト抽象化の一例）。代償はコンパイル時間とバイナリサイズの増加です。</p>
+
+<div class="compare">
+ジェネリクスの実装方式は3言語3様です:
+<ul>
+  <li><strong>Java</strong>: 型消去（erasure）。実行時にはObject扱いでキャストが挟まる</li>
+  <li><strong>C#</strong>: JITが実行時に型ごとのコードを生成（値型は特殊化、参照型は共有）</li>
+  <li><strong>Rust</strong>: <strong>コンパイル時に全部特殊化（単相化）</strong>。実行時コスト完全ゼロ、ただしAOTなので使う型が事前に確定している必要があり、その回避策が<code>dyn</code></li>
+</ul>
+C#で言えば「ジェネリクス=Rustの静的ディスパッチ」「interface型の変数にいれて呼ぶ=Rustのdyn」という対応で理解できます。
+</div>
+
+</section>
+<!-- ============================================================ -->
+<section id="sec13">
+<h2>13. コレクションとイテレータ</h2>
+
+<h3 id="sec13-1">13.1 Vec&lt;T&gt; — 可変長配列</h3>
+
+<p><code>Vec&lt;T&gt;</code>（ベクタ）はヒープ上の可変長配列で、C#の<code>List&lt;T&gt;</code>に相当する最頻出コレクションです。</p>
+
+<p class="code-caption">Vecの基本操作</p>
+<pre><code>fn main() {
+    let mut v: Vec&lt;i32&gt; = Vec::new();   <span class="cm">// 空で作る</span>
+    v.push(10);
+    v.push(20);
+    v.push(30);
+
+    let v2 = vec![10, 20, 30];          <span class="cm">// vec!マクロで初期値付き生成（こちらが多用される）</span>
+
+    // 要素アクセスは2通り
+    let a = v[1];                        <span class="cm">// 添字: 範囲外なら panic</span>
+    let b = v.get(99);                   <span class="cm">// get: Option&lt;&amp;i32&gt;を返す → None</span>
+    println!("{a} {b:?}");               <span class="cm">// 出力: 20 None</span>
+
+    // 走査（&amp;を忘れると所有権がforにムーブして以後使えなくなる点に注意）
+    for x in &amp;v { print!("{x} "); }      <span class="cm">// 出力: 10 20 30</span>
+    println!();
+
+    // 可変走査
+    for x in &amp;mut v { *x *= 10; }        <span class="cm">// *で参照先を書き換え</span>
+    println!("{v:?}");                    <span class="cm">// 出力: [100, 200, 300]</span>
+
+    let last = v.pop();                  <span class="cm">// Option&lt;i32&gt; → Some(300)</span>
+    println!("len={} last={last:?}", v.len());  <span class="cm">// 出力: len=2 last=Some(300)</span>
+}</code></pre>
+
+<h3 id="sec13-2">13.2 HashMap — 連想配列</h3>
+
+<p class="code-caption">HashMapの基本（C#のDictionary&lt;K,V&gt;相当）</p>
+<pre><code>use std::collections::HashMap;
+
+fn main() {
+    let mut stock: HashMap&lt;String, i32&gt; = HashMap::new();
+    stock.insert("apple".to_string(), 30);
+    stock.insert("banana".to_string(), 12);
+
+    // 取得はOption（キーが無い場合を強制的に考慮させられる）
+    match stock.get("apple") {
+        Some(qty) =&gt; println!("在庫: {qty}"),   <span class="cm">// 出力: 在庫: 30</span>
+        None =&gt; println!("未登録"),
+    }
+
+    // entry API: 「無ければ挿入」のイディオム
+    *stock.entry("apple".to_string()).or_insert(0) += 5;   <span class="cm">// 35に</span>
+    *stock.entry("cherry".to_string()).or_insert(0) += 1;  <span class="cm">// 新規登録して1に</span>
+
+    // 単語の出現回数カウント（entry APIの定番例）
+    let text = "to be or not to be";
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        *counts.entry(word).or_insert(0) += 1;
+    }
+    println!("{:?}", counts.get("to"));   <span class="cm">// 出力: Some(2)</span>
+}</code></pre>
+
+<h3 id="sec13-3">13.3 String — UTF-8と添字アクセス不可の理由</h3>
+
+<p>Rustの文字列は<strong>UTF-8バイト列</strong>です。そして<strong><code>s[0]</code>のような添字アクセスはコンパイルエラー</strong>になります。UTF-8では1文字のバイト数が可変（ASCIIは1バイト、日本語は3バイト、絵文字は4バイト）なので、「n番目の文字」を定数時間で特定できず、中途半端な位置で切るとデータを壊すからです。</p>
+
+<p class="code-caption">文字列の正しい扱い方</p>
+<pre><code>fn main() {
+    let s = String::from("こんにちは");
+
+    // let c = s[0];             <span class="cm">// コンパイルエラー: String cannot be indexed by integer</span>
+
+    println!("{}", s.len());     <span class="cm">// 出力: 15 — バイト数!（5文字×3バイト）</span>
+    println!("{}", s.chars().count());  <span class="cm">// 出力: 5 — 文字数はcharsで数える</span>
+
+    // 文字単位の走査
+    for c in s.chars() { print!("[{c}]"); }   <span class="cm">// [こ][ん][に][ち][は]</span>
+    println!();
+
+    // n文字目が欲しいとき
+    let third = s.chars().nth(2);             <span class="cm">// Some('に')</span>
+
+    // 結合・分割・検索
+    let full = format!("{}、{}", s, "世界");   <span class="cm">// こんにちは、世界</span>
+    let has = full.contains("世界");           <span class="cm">// true</span>
+    let parts: Vec&lt;&amp;str&gt; = full.split('、').collect();  <span class="cm">// ["こんにちは", "世界"]</span>
+    println!("{third:?} {has} {parts:?}");
+}</code></pre>
+
+<div class="compare">
+C#のstringはUTF-16で、<code>s[0]</code>は「UTF-16コード単位」を返します（サロゲートペアの絵文字は2要素に割れる）。T-SQLの<code>LEN()</code>/<code>SUBSTRING()</code>も文字単位に見えて実は落とし穴（NVARCHARのサロゲート）があります。Rustは「文字列の添字は罠なので言語として禁止し、バイト・char・書記素のどれで数えるかを明示させる」という設計です。<code>s.len()</code>がバイト数である点は特に注意してください。
+</div>
+
+<h3 id="sec13-4">13.4 イテレータ詳説</h3>
+
+<p><strong>イテレータ（iterator）</strong>は「値の列を1つずつ生成するもの」で、<code>Iterator</code>トレイト（<code>next()</code>メソッド）を実装します。C#のLINQに相当する宣言的なデータ処理の中核で、<strong>遅延評価（lazy evaluation）</strong>——終端メソッドが呼ばれるまで一切実行されない——もLINQと同じです。</p>
+
+<p class="code-caption">3種類のイテレータ生成 — 所有権の3形態がここにも</p>
+<pre><code>let v = vec![1, 2, 3];
+let it1 = v.iter();        <span class="cm">// &amp;T を生成（借用。vは後でも使える）— 最頻出</span>
+let it2 = v.clone().into_iter();  <span class="cm">// T を生成（所有権ごと消費）</span>
+let mut v2 = vec![1, 2, 3];
+let it3 = v2.iter_mut();   <span class="cm">// &amp;mut T を生成（可変借用。書き換え用）</span></code></pre>
+
+<p class="code-caption">アダプタ（変換）と終端（消費）の組み合わせ</p>
+<pre><code>fn main() {
+    let sales = vec![120, 340, 90, 560, 210];
+
+    // 「30%増しして、200を超えるものだけ、合計する」
+    let total: i32 = sales.iter()
+        .map(|x| x * 13 / 10)        <span class="cm">// 変換（アダプタ: まだ実行されない）</span>
+        .filter(|x| *x &gt; 200)        <span class="cm">// 絞り込み（アダプタ）</span>
+        .sum();                      <span class="cm">// 終端: ここで初めて一気に実行</span>
+    println!("{total}");             <span class="cm">// 出力: 1443 (442+728+273)</span>
+
+    // collect: 任意のコレクションへ集約（ターボフィッシュで型指定）
+    let doubled: Vec&lt;i32&gt; = sales.iter().map(|x| x * 2).collect();
+
+    // enumerate / zip / chain
+    for (i, s) in sales.iter().enumerate() {
+        if i &lt; 2 { println!("{i}: {s}"); }   <span class="cm">// 0: 120 / 1: 340</span>
+    }
+}</code></pre>
+
+<div class="compare">
+LINQとの対応表（Rustイテレータ ⇔ C# LINQ）:
+<div class="table-wrap">
+<table>
+  <tr><th>Rust</th><th>C# LINQ</th><th>説明</th></tr>
+  <tr><td><code>map(|x| ...)</code></td><td>Select</td><td>変換</td></tr>
+  <tr><td><code>filter(|x| ...)</code></td><td>Where</td><td>絞り込み</td></tr>
+  <tr><td><code>flat_map</code> / <code>flatten</code></td><td>SelectMany</td><td>平坦化</td></tr>
+  <tr><td><code>take(n)</code> / <code>skip(n)</code></td><td>Take / Skip</td><td>先頭n件 / n件飛ばし</td></tr>
+  <tr><td><code>find(|x| ...)</code></td><td>FirstOrDefault</td><td>Option&lt;T&gt;を返す（nullでなく）</td></tr>
+  <tr><td><code>any</code> / <code>all</code></td><td>Any / All</td><td>存在/全称判定</td></tr>
+  <tr><td><code>count()</code> / <code>sum()</code> / <code>max()</code> / <code>min()</code></td><td>Count / Sum / Max / Min</td><td>集約（max/minはOptionを返す）</td></tr>
+  <tr><td><code>fold(init, |acc, x| ...)</code></td><td>Aggregate</td><td>畳み込み</td></tr>
+  <tr><td><code>collect::&lt;Vec&lt;_&gt;&gt;()</code></td><td>ToList / ToArray</td><td>実体化</td></tr>
+  <tr><td><code>collect::&lt;HashMap&lt;_,_&gt;&gt;()</code></td><td>ToDictionary</td><td>辞書化</td></tr>
+  <tr><td><code>sorted*（itertoolsクレート）/ Vecのsort</code></td><td>OrderBy</td><td>標準イテレータに直接のOrderByは無い</td></tr>
+  <tr><td><code>rev()</code></td><td>Reverse</td><td>逆順</td></tr>
+  <tr><td><code>zip(other)</code></td><td>Zip</td><td>2列の同時走査</td></tr>
+  <tr><td><code>chunks(n)</code>（スライス）</td><td>Chunk</td><td>n件ずつ分割</td></tr>
+</table>
+</div>
+遅延評価・メソッドチェーンという感覚はLINQそのままなので、C#経験者はこの章を最速で習得できます。しかもRustのイテレータは単相化により<strong>手書きループと同速</strong>です（LINQのようなデリゲート呼び出しやアロケーションのコストがない）。
+</div>
+
+<h3 id="sec13-5">13.5 クロージャ（Fn / FnMut / FnOnce）</h3>
+
+<p><strong>クロージャ（closure）</strong>は環境の変数を捕捉できる無名関数です（C#のラムダ式相当）。<code>|引数| 式</code>という構文で書きます。Rustでは「環境をどう捕捉するか」で3つのトレイトに分類されます——ここでも所有権の3形態が現れます。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>トレイト</th><th>捕捉の仕方</th><th>呼べる回数</th><th>典型例</th></tr>
+  <tr><td><code>Fn</code></td><td>不変借用（読むだけ）</td><td>何度でも</td><td><code>map</code>・<code>filter</code>に渡すもの</td></tr>
+  <tr><td><code>FnMut</code></td><td>可変借用（書き換える）</td><td>何度でも（排他的に）</td><td>カウンタを進めながらの処理</td></tr>
+  <tr><td><code>FnOnce</code></td><td>所有権を奪う（消費する）</td><td><strong>1回だけ</strong></td><td><code>thread::spawn</code>に渡すもの、<code>move</code>クロージャ</td></tr>
+</table>
+</div>
+
+<p class="code-caption">クロージャの基本と捕捉の3形態</p>
+<pre><code>fn main() {
+    let factor = 3;
+    let multiply = |x: i32| x * factor;      <span class="cm">// factorを不変借用で捕捉（Fn）</span>
+    println!("{}", multiply(10));            <span class="cm">// 出力: 30</span>
+
+    let mut count = 0;
+    let mut increment = || { count += 1; };  <span class="cm">// countを可変借用で捕捉（FnMut）</span>
+    increment();
+    increment();
+    println!("{count}");                     <span class="cm">// 出力: 2</span>
+
+    let name = String::from("田中");
+    let consume = move || {                  <span class="cm">// move: 所有権ごと取り込む</span>
+        println!("{name}を消費");
+    };
+    consume();
+    // println!("{name}");                   <span class="cm">// コンパイルエラー: nameはクロージャにムーブ済み</span>
+
+    // 関数の引数としてクロージャを受け取る
+    fn apply&lt;F: Fn(i32) -&gt; i32&gt;(f: F, v: i32) -&gt; i32 { f(v) }
+    println!("{}", apply(|x| x + 1, 99));    <span class="cm">// 出力: 100</span>
+}</code></pre>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec14">
+<h2>14. スマートポインタと内部可変性</h2>
+
+<p>所有権の基本ルール（所有者は1人・可変参照は1つ）では表現しきれない場面——「複数箇所から共有したい」「不変の構造の一部だけ後から変えたい」——のために、標準ライブラリは<strong>スマートポインタ（smart pointer）</strong>群を提供します。<strong>「ルールを破る」のではなく「検査の一部をコンパイル時から実行時に移す」</strong>のがポイントです。</p>
+
+<h3>14.1 使い分け一覧表（この表が本章の結論）</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>型</th><th>役割</th><th>いつ必要になるか</th><th>コスト</th></tr>
+  <tr><td><code>Box&lt;T&gt;</code></td><td>ヒープに1個置く（単独所有）</td><td>再帰的な型（木構造）、巨大データのムーブ回避、トレイトオブジェクト（<code>Box&lt;dyn T&gt;</code>）</td><td>ヒープ確保のみ</td></tr>
+  <tr><td><code>Rc&lt;T&gt;</code></td><td>参照カウント式の<strong>共有所有</strong>（シングルスレッド専用）</td><td>1つのデータを複数の所有者で共有したい（グラフ、共有設定）</td><td>カウント増減</td></tr>
+  <tr><td><code>Arc&lt;T&gt;</code></td><td>Rcの<strong>スレッド安全版</strong>（Atomic RC）</td><td>複数スレッドでデータを共有したい</td><td>アトミック演算</td></tr>
+  <tr><td><code>RefCell&lt;T&gt;</code></td><td>借用規則を<strong>実行時に検査</strong>する箱（内部可変性）</td><td>不変に見える構造の内側を書き換えたい（シングルスレッド）</td><td>実行時借用チェック。違反時panic</td></tr>
+  <tr><td><code>Mutex&lt;T&gt;</code> / <code>RwLock&lt;T&gt;</code></td><td>排他ロック付きの箱（スレッド安全な内部可変性）</td><td>複数スレッドから書き換えたい（Arcと組む）</td><td>ロック取得</td></tr>
+  <tr><td><code>Weak&lt;T&gt;</code></td><td>所有権を持たない弱参照</td><td>Rc/Arcの循環参照を断ち切る（親子の逆リンク）</td><td>—</td></tr>
+</table>
+</div>
+
+<p>定番の組み合わせ: シングルスレッド共有可変=<code>Rc&lt;RefCell&lt;T&gt;&gt;</code>、マルチスレッド共有可変=<code>Arc&lt;Mutex&lt;T&gt;&gt;</code>。</p>
+
+<p class="code-caption">Box — 再帰型はBoxがないと定義できない</p>
+<pre><code>// コンパイルエラーになる形:
+// enum List { Cons(i32, List), Nil }   <span class="cm">// エラー: 型のサイズが無限に</span>
+
+enum List {
+    Cons(i32, Box&lt;List&gt;),   <span class="cm">// Boxはポインタ幅なのでサイズが確定する</span>
+    Nil,
+}
+
+use List::{Cons, Nil};
+fn main() {
+    let list = Cons(1, Box::new(Cons(2, Box::new(Nil))));
+}</code></pre>
+
+<p class="code-caption">RcとRefCell — 共有＋内部可変性</p>
+<pre><code>use std::rc::Rc;
+use std::cell::RefCell;
+
+fn main() {
+    // Rc: クローンしても中身は複製されず、所有者カウントが増えるだけ
+    let shared = Rc::new(String::from("共有データ"));
+    let a = Rc::clone(&amp;shared);
+    let b = Rc::clone(&amp;shared);
+    println!("所有者数: {}", Rc::strong_count(&amp;shared));   <span class="cm">// 出力: 所有者数: 3</span>
+
+    // RefCell: 不変の入れ物でも中身をborrow_mut()で書き換えられる
+    let cell = RefCell::new(vec![1, 2, 3]);
+    cell.borrow_mut().push(4);           <span class="cm">// 実行時に借用チェックが走る</span>
+    println!("{:?}", cell.borrow());     <span class="cm">// 出力: [1, 2, 3, 4]</span>
+
+    // 借用規則違反はコンパイルエラーでなく実行時panicになる:
+    // let r1 = cell.borrow_mut();
+    // let r2 = cell.borrow_mut();       <span class="cm">// panic: already mutably borrowed</span>
+}</code></pre>
+
+<h3>14.2 Deref と Drop</h3>
+
+<p>スマートポインタを支える2つのトレイトです。<code>Deref</code>は<code>*</code>での参照外しと自動変換（<code>&amp;Box&lt;String&gt;</code>→<code>&amp;String</code>→<code>&amp;str</code>のような連鎖=Deref coercion）を可能にし、<code>Drop</code>はスコープ離脱時の後始末を定義します。</p>
+
+<p class="code-caption">Drop — 決定的な後始末（C#のusing/Disposeの自動版）</p>
+<pre><code>struct DbConnection { name: String }
+
+impl Drop for DbConnection {
+    fn drop(&amp;mut self) {
+        println!("接続{}をクローズ", self.name);   <span class="cm">// 解放処理をここに書く</span>
+    }
+}
+
+fn main() {
+    let _c1 = DbConnection { name: "A".into() };
+    {
+        let _c2 = DbConnection { name: "B".into() };
+    }                       <span class="cm">// 出力: 接続Bをクローズ（スコープ離脱で自動）</span>
+    println!("main終了前");
+}                           <span class="cm">// 出力: main終了前 → 接続Aをクローズ</span></code></pre>
+
+<h3>14.3 循環参照とWeak</h3>
+
+<p>Rc/Arcは参照カウント方式なので、<strong>AがBを持ちBがAを持つ循環</strong>を作るとカウントが0にならず、メモリリークします（Rustで唯一起こり得るリークの典型）。親→子は<code>Rc</code>、<strong>子→親は<code>Weak</code></strong>（カウントを増やさない弱参照）にするのが定石です。</p>
+
+<p class="code-caption">親子関係の正しい持ち方</p>
+<pre><code>use std::rc::{Rc, Weak};
+use std::cell::RefCell;
+
+struct Node {
+    value: i32,
+    parent: RefCell&lt;Weak&lt;Node&gt;&gt;,       <span class="cm">// 親へは弱参照（循環を断つ）</span>
+    children: RefCell&lt;Vec&lt;Rc&lt;Node&gt;&gt;&gt;,  <span class="cm">// 子へは強参照</span>
+}
+
+fn main() {
+    let parent = Rc::new(Node {
+        value: 1, parent: RefCell::new(Weak::new()), children: RefCell::new(vec![]),
+    });
+    let child = Rc::new(Node {
+        value: 2, parent: RefCell::new(Rc::downgrade(&amp;parent)), children: RefCell::new(vec![]),
+    });
+    parent.children.borrow_mut().push(Rc::clone(&amp;child));
+
+    // Weakからのアクセスはupgrade()でOption&lt;Rc&lt;T&gt;&gt;を得る（親が生きていれば Some）
+    if let Some(p) = child.parent.borrow().upgrade() {
+        println!("親の値: {}", p.value);    <span class="cm">// 出力: 親の値: 1</span>
+    }
+}</code></pre>
+
+<div class="compare">
+C#のGCは循環参照を自動で回収できます（到達可能性で判定するため）。Rc/Arcはカウント方式なので循環に弱く、<code>Weak</code>で設計的に回避します。これはC#でイベントハンドラの購読解除漏れがリークを生むのと似た「設計で防ぐ」類の問題です。なおRustでは<strong>循環を作らない限りリークは起きず</strong>、通常の所有権構造では解放漏れ自体が存在しません。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec15">
+<h2>15. モジュールとクレート</h2>
+
+<h3>15.1 クレートとパッケージ</h3>
+
+<ul>
+  <li><strong>クレート（crate）</strong>: コンパイルの単位。<strong>バイナリクレート</strong>（実行ファイル。main.rsが根）と<strong>ライブラリクレート</strong>（lib.rsが根）の2種類</li>
+  <li><strong>パッケージ（package）</strong>: Cargo.tomlを持つ配布単位。1つのライブラリクレートと複数のバイナリクレートを含められる</li>
+  <li><strong>crates.io</strong>: 公式パッケージレジストリ（NuGet.orgに相当）。<code>cargo publish</code>で公開できる</li>
+</ul>
+
+<h3>15.2 mod / pub / use 詳説</h3>
+
+<p><strong>モジュール（module）</strong>はクレート内の名前空間・可視性の単位です（C#のnamespace+internal/publicに相当）。<strong>既定はすべて非公開（private）</strong>で、公開するものに<code>pub</code>を付けます。</p>
+
+<p class="code-caption">モジュールの定義と可視性</p>
+<pre><code>// src/main.rs
+mod billing {                       <span class="cm">// モジュール宣言（この中が名前空間）</span>
+    pub mod tax {                   <span class="cm">// ネスト可能。pubで外へ公開</span>
+        pub fn consumption(amount: i64) -&gt; i64 {
+            amount * RATE_PERCENT / 100
+        }
+        const RATE_PERCENT: i64 = 10;   <span class="cm">// pubなし = モジュール内専用</span>
+    }
+
+    pub struct Invoice {
+        pub id: u32,        <span class="cm">// 構造体はフィールドごとにpubを指定する</span>
+        total: i64,         <span class="cm">// 非公開フィールド（カプセル化）</span>
+    }
+
+    impl Invoice {
+        pub fn new(id: u32, total: i64) -&gt; Self { Self { id, total } }
+        pub fn total_with_tax(&amp;self) -&gt; i64 { self.total + tax::consumption(self.total) }
+    }
+}
+
+use billing::Invoice;              <span class="cm">// useでパスを取り込む（C#のusingと同役割）</span>
+use billing::tax::consumption;
+
+fn main() {
+    let inv = Invoice::new(1, 1000);
+    println!("{}", inv.total_with_tax());   <span class="cm">// 出力: 1100</span>
+    println!("{}", consumption(500));       <span class="cm">// 出力: 50</span>
+}</code></pre>
+
+<p>モジュールを別ファイルに分けるには、ファイル名がそのままモジュール名になります。</p>
+
+<p class="code-caption">ファイル分割の対応関係</p>
+<pre><code>src/
+├── main.rs          <span class="cm">// ここに「mod billing;」と宣言するだけ</span>
+├── billing.rs       <span class="cm">// = billingモジュールの中身</span>
+└── billing/
+    └── tax.rs       <span class="cm">// = billing::taxモジュール（billing.rs内に「pub mod tax;」）</span>
+
+<span class="cm">// パスの起点:
+//   crate::billing::tax::consumption  … 絶対パス（クレートルートから）
+//   self::・super:: … 相対パス（自分・親モジュールから）</span></code></pre>
+
+<h3>15.3 Cargo.toml詳説 — 依存指定とfeature</h3>
+
+<p class="code-caption">Cargo.tomlの主要セクション</p>
+<pre><code>[package]
+name = "sales-tool"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"          <span class="cm"># 要求する最低Rustバージョン(MSRV)</span>
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }  <span class="cm"># feature指定付き</span>
+tokio = { version = "1", features = ["full"] }
+anyhow = "1"                   <span class="cm"># "1" は「1.x.yの最新互換版」(セマンティックバージョニング)</span>
+chrono = "0.4.38"              <span class="cm"># 0.4.38以上0.5未満</span>
+
+[dev-dependencies]             <span class="cm"># テスト・ベンチのみで使う依存</span>
+pretty_assertions = "1"
+
+[profile.release]              <span class="cm"># リリースビルドの調整</span>
+lto = true                     <span class="cm"># リンク時最適化</span>
+strip = true                   <span class="cm"># シンボル除去でバイナリ縮小</span></code></pre>
+
+<p><strong>feature（フィーチャ）</strong>は「クレートの機能の条件付きコンパイルスイッチ」です。例えば<code>serde</code>の<code>derive</code>機能、<code>tokio</code>の<code>full</code>（全機能入り）など、<strong>使う機能だけを有効化してコンパイル時間とサイズを削減</strong>します。NuGetパッケージにはない概念なので、「READMEに書いてあるfeatures指定はそのまま写す」と覚えてください。</p>
+
+<div class="note">
+<code>Cargo.lock</code>は依存ツリー全体の正確なバージョンを記録するファイルです。アプリケーションではコミットに含め、ビルドの再現性を保証します（<code>packages.lock.json</code>と同じ運用）。また<code>cargo doc --open</code>を実行すると、<strong>自分のコード＋全依存クレートのAPIリファレンスHTML</strong>がローカル生成されます。docs.rsには全公開クレートのドキュメントが自動ホストされています。
+</div>
+
+<h3>15.4 ワークスペース概説</h3>
+
+<p>複数クレートをまとめて管理する仕組みが<strong>ワークスペース（workspace）</strong>です（Visual Studioのソリューションに相当）。ルートのCargo.tomlに<code>[workspace] members = ["api", "core", "cli"]</code>と書くと、target/とCargo.lockが共有され、<code>cargo build --workspace</code>で一括ビルドできます。中規模以上のプロジェクトの標準構成です。</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec16">
+<h2>16. 並行処理 — Fearless Concurrency</h2>
+
+<p>Rustは並行処理の安全性検査を所有権システムに統合しており、<strong>データ競合を起こすコードはコンパイルが通りません</strong>。公式はこれを<strong>Fearless Concurrency（恐れなき並行性）</strong>と呼びます。「スレッドを使うとたまに変な値になる」類のバグをコンパイラが締め出すため、並行コードを恐れず書けるという意味です。</p>
+
+<h3 id="sec16-1">16.1 thread::spawnとmoveクロージャ</h3>
+
+<p class="code-caption">スレッドの生成と合流</p>
+<pre><code>use std::thread;
+
+fn main() {
+    let data = vec![1, 2, 3];
+
+    // moveでdataの所有権をスレッドに渡す（渡さないとコンパイルエラー:
+    // スレッドがmainより長生きする可能性があり、借用では寿命を保証できない）
+    let handle = thread::spawn(move || {
+        let sum: i32 = data.iter().sum();
+        println!("別スレッドで計算: {sum}");
+        sum
+    });
+
+    // println!("{data:?}");   <span class="cm">// コンパイルエラー: dataはスレッドにムーブ済み</span>
+
+    let result = handle.join().unwrap();   <span class="cm">// 終了を待って戻り値を受け取る</span>
+    println!("結果: {result}");            <span class="cm">// 出力: 結果: 6</span>
+}</code></pre>
+
+<h3 id="sec16-2">16.2 チャネル（mpsc）— メッセージパッシング</h3>
+
+<p>スレッド間のデータ受け渡しの第一選択は<strong>チャネル（channel）</strong>です。<code>mpsc</code>はmultiple producer, single consumer（複数送信者・単一受信者）の略。<strong>送信すると所有権ごと相手に渡る</strong>ため、送った後のデータに触る事故が起きません。</p>
+
+<p class="code-caption">ワーカースレッドから結果を集める</p>
+<pre><code>use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();      <span class="cm">// tx=送信端, rx=受信端</span>
+
+    for worker_id in 0..3 {
+        let tx = tx.clone();             <span class="cm">// 送信端は複製できる（multiple producer）</span>
+        thread::spawn(move || {
+            let result = format!("worker{worker_id}の成果");
+            tx.send(result).unwrap();    <span class="cm">// 所有権ごと送信</span>
+        });
+    }
+    drop(tx);                            <span class="cm">// 元のtxを破棄（これで全送信者終了時にrxが閉じる）</span>
+
+    for received in rx {                 <span class="cm">// チャネルが閉じるまで受信し続ける</span>
+        println!("受信: {received}");
+    }
+    <span class="cm">// 出力例: 受信: worker1の成果 / worker0の成果 / worker2の成果（順不同）</span>
+}</code></pre>
+
+<h3 id="sec16-3">16.3 Arc&lt;Mutex&lt;T&gt;&gt;パターン — 共有状態</h3>
+
+<p>複数スレッドで同じデータを読み書きする場合の定番が<code>Arc&lt;Mutex&lt;T&gt;&gt;</code>です。<code>Arc</code>が「複数スレッドでの共有所有」、<code>Mutex</code>が「排他ロック」を担当します。</p>
+
+<p class="code-caption">10スレッドでカウンタを安全に加算する</p>
+<pre><code>use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let counter = Arc::new(Mutex::new(0));
+    let mut handles = vec![];
+
+    for _ in 0..10 {
+        let counter = Arc::clone(&amp;counter);   <span class="cm">// 所有者カウント+1の複製</span>
+        handles.push(thread::spawn(move || {
+            let mut num = counter.lock().unwrap();  <span class="cm">// ロック取得（ガードが返る）</span>
+            *num += 1;
+        }));                                  <span class="cm">// ← ガードがdropされ自動アンロック!</span>
+    }
+    for h in handles { h.join().unwrap(); }
+
+    println!("合計: {}", *counter.lock().unwrap());   <span class="cm">// 出力: 合計: 10</span>
+}</code></pre>
+
+<div class="compare">
+C#の<code>lock (obj) { ... }</code>は「ロックとデータの対応」がプログラマの規律任せで、ロックを取り忘れてもコンパイルは通ります。Rustの<code>Mutex&lt;T&gt;</code>は<strong>データそのものがロックの中に入っており、lock()を呼ばない限り中身に触れません</strong>（型システムが強制）。またアンロックはガードのDropで自動化されており、解放忘れも起きません。「ロック忘れによる競合」というバグのクラスが構造的に消滅しています。
+</div>
+
+<h3 id="sec16-4">16.4 Send / Syncマーカートレイト — 安全性の裏付け</h3>
+
+<p>Fearless Concurrencyの土台が2つの<strong>マーカートレイト</strong>（メソッドを持たず、性質だけを表すトレイト）です。</p>
+
+<ul>
+  <li><strong><code>Send</code></strong>: その型の値を<strong>別スレッドへ移動してよい</strong>ことを示す（例: ほぼ全型。例外はRc等）</li>
+  <li><strong><code>Sync</code></strong>: その型への参照を<strong>複数スレッドから同時に共有してよい</strong>ことを示す（&amp;TがSendであること）</li>
+</ul>
+
+<p>これらはコンパイラが構造から<strong>自動判定</strong>します。<code>thread::spawn</code>のシグネチャは「渡されるクロージャはSendであること」を要求しているため、スレッド安全でない型（<code>Rc</code>や<code>RefCell</code>）をうっかりスレッドへ渡すと<strong>コンパイルエラー</strong>になります。</p>
+
+<p class="code-caption">スレッド安全でない型は渡せない — コンパイラが検出する例</p>
+<pre><code>use std::rc::Rc;
+use std::thread;
+
+fn main() {
+    let data = Rc::new(5);       <span class="cm">// Rcは非アトミックなカウンタなのでSendではない</span>
+    thread::spawn(move || {      <span class="cm">// コンパイルエラー!</span>
+        println!("{data}");
+    });
+}
+<span class="cm">// error[E0277]: `Rc&lt;i32&gt;` cannot be sent between threads safely
+// help: use `Arc` instead — Arcに替えれば通る</span></code></pre>
+
+<h3 id="sec16-5">16.5 async / await概説（tokio）</h3>
+
+<p>大量のI/O（DB接続・HTTP・ソケット）を少数スレッドで捌くための非同期処理として、Rustにも<code>async/await</code>があります。C#と決定的に違うのは、<strong>Rust本体は非同期の「実行エンジン（ランタイム）」を持たない</strong>ことです。</p>
+
+<ul>
+  <li><code>async fn</code>は<strong>Future</strong>（将来値が得られる計算の設計図。C#のTaskに相当）を返すだけで、<strong>誰かが駆動しない限り1ミリも実行されない</strong>（遅延実行。C#のTaskが生成時点で走り出すのと逆）</li>
+  <li>Futureを駆動する<strong>非同期ランタイムを自分で選ぶ</strong>。事実上の標準は<strong>tokio（トーキオ）</strong></li>
+</ul>
+
+<p class="code-caption">tokioによるasync/awaitの基本</p>
+<pre><code><span class="cm">// Cargo.toml: tokio = { version = "1", features = ["full"] }</span>
+use std::time::Duration;
+
+async fn fetch_data(id: u32) -&gt; String {
+    tokio::time::sleep(Duration::from_millis(100)).await;  <span class="cm">// 非同期スリープ（スレッドを占有しない）</span>
+    format!("データ{id}")
+}
+
+#[tokio::main]                    <span class="cm">// このマクロがランタイムを起動しmainをasync化する</span>
+async fn main() {
+    // 逐次実行
+    let a = fetch_data(1).await;
+
+    // 並行実行（join!で複数Futureを同時に駆動）
+    let (b, c) = tokio::join!(fetch_data(2), fetch_data(3));
+    println!("{a} {b} {c}");      <span class="cm">// 出力: データ1 データ2 データ3（約200msで完了）</span>
+
+    // タスクとして切り離す（C#のTask.Runに近い）
+    let handle = tokio::spawn(async { fetch_data(4).await });
+    println!("{}", handle.await.unwrap());
+}</code></pre>
+
+<div class="compare">
+C#のasync/awaitとの対応と相違:
+<ul>
+  <li><code>Task&lt;T&gt;</code> ≒ <code>Future</code>だが、Taskは生成即実行(hot)、Futureは<strong>awaitされるまで動かない(cold)</strong></li>
+  <li>ランタイムは.NETに内蔵（TaskScheduler/ThreadPool）だが、Rustでは<strong>tokio等を依存に追加して選ぶ</strong>。ライブラリを選ぶ際は「tokio対応か」を確認する習慣が必要</li>
+  <li>C#の<code>ConfigureAwait</code>やSynchronizationContextのような暗黙の文脈は無く、挙動が明示的</li>
+  <li>async関数内でのCPU重処理はランタイムを詰まらせる（<code>spawn_blocking</code>へ逃がす）— これはC#と同じ注意点</li>
+</ul>
+本ガイドの実装例（第17章）のDB接続・HTTP・REST APIはすべてtokio前提です。
+</div>
+
+</section>
+<!-- ============================================================ -->
+<section id="sec17">
+<h2>17. 実装例集</h2>
+
+<p>ここまでの知識を総動員した、実際に動く5つの実装例です。各例とも<code>cargo new プロジェクト名</code>で作成し、示したCargo.tomlの<code>[dependencies]</code>を反映してから<code>cargo run</code>してください。</p>
+
+<h3 id="sec17-1">17.1 コンソール電卓（match活用）</h3>
+
+<p>標準入力から「10 + 20」のような式を読み、計算します。標準ライブラリのみで動作します。<code>Option</code>/<code>Result</code>/<code>match</code>/<code>?</code>の実戦形です。</p>
+
+<p class="code-caption">Cargo.toml</p>
+<pre><code>[package]
+name = "calculator"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+<span class="cm"># 依存なし（標準ライブラリのみ）</span></code></pre>
+
+<p class="code-caption">src/main.rs — 四則演算電卓</p>
+<pre><code>use std::io::{self, Write};
+
+/// "10 + 20" 形式の式をパースして計算する
+fn calculate(input: &amp;str) -&gt; Result&lt;f64, String&gt; {
+    let tokens: Vec&lt;&amp;str&gt; = input.split_whitespace().collect();
+
+    // スライスパターンで「ちょうど3要素」を分解
+    let [lhs, op, rhs] = tokens[..] else {
+        return Err("「数値 演算子 数値」の形式で入力してください（例: 10 + 20）".to_string());
+    };
+
+    let a: f64 = lhs.parse().map_err(|_| format!("左辺が数値ではありません: {lhs}"))?;
+    let b: f64 = rhs.parse().map_err(|_| format!("右辺が数値ではありません: {rhs}"))?;
+
+    // matchで演算子を分岐（ゼロ除算はガード付きアームで検出）
+    match op {
+        "+" =&gt; Ok(a + b),
+        "-" =&gt; Ok(a - b),
+        "*" =&gt; Ok(a * b),
+        "/" if b == 0.0 =&gt; Err("ゼロ除算はできません".to_string()),
+        "/" =&gt; Ok(a / b),
+        "%" =&gt; Ok(a % b),
+        _ =&gt; Err(format!("未対応の演算子です: {op}")),
+    }
+}
+
+fn main() {
+    println!("電卓（例: 10 + 20 / 終了: exit）");
+    loop {
+        print!("&gt; ");
+        io::stdout().flush().unwrap();          <span class="cm">// プロンプトを即時表示</span>
+
+        let mut line = String::new();
+        if io::stdin().read_line(&amp;mut line).is_err() { break; }
+        let line = line.trim();                 <span class="cm">// シャドーイングで&amp;strに</span>
+
+        match line {
+            "" =&gt; continue,
+            "exit" | "quit" =&gt; break,
+            expr =&gt; match calculate(expr) {
+                Ok(result) =&gt; println!("= {result}"),
+                Err(msg) =&gt; eprintln!("エラー: {msg}"),
+            },
+        }
+    }
+}
+<span class="cm">/* 実行例:
+&gt; 10 + 20
+= 30
+&gt; 7 / 0
+エラー: ゼロ除算はできません
+&gt; exit                          */</span></code></pre>
+
+<h3 id="sec17-2">17.2 CSVファイル処理（csv + serde）</h3>
+
+<p><strong>serde（サーディ）</strong>はRustのデシリアライズ/シリアライズの統一基盤で、<code>#[derive(Deserialize)]</code>を付けるだけでCSV・JSON等から構造体へ自動変換できます。売上CSVを読み、商品別に集計して結果CSVを書き出す例です。</p>
+
+<p class="code-caption">Cargo.toml</p>
+<pre><code>[package]
+name = "csv-report"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+csv = "1"
+serde = { version = "1", features = ["derive"] }
+anyhow = "1"</code></pre>
+
+<p class="code-caption">sales.csv（入力データをプロジェクト直下に配置）</p>
+<pre><code>date,product,quantity,unit_price
+2026-07-01,エアコンフィルタ,10,1200
+2026-07-01,冷媒ガスR32,3,8500
+2026-07-02,エアコンフィルタ,5,1200
+2026-07-03,ドレンホース,20,450</code></pre>
+
+<p class="code-caption">src/main.rs — 読み込み→集計→書き出し</p>
+<pre><code>use std::collections::BTreeMap;   <span class="cm">// キー順に並ぶMap（出力を安定させる）</span>
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Deserialize)]          <span class="cm">// CSVの1行がこの構造体に自動変換される</span>
+struct SaleRow {
+    date: String,
+    product: String,
+    quantity: u32,
+    unit_price: i64,
+}
+
+#[derive(Debug, Serialize)]            <span class="cm">// 逆に、この構造体をCSV行として書き出せる</span>
+struct Summary {
+    product: String,
+    total_quantity: u32,
+    total_amount: i64,
+}
+
+fn main() -&gt; Result&lt;()&gt; {
+    // --- 読み込み（1行ずつResultが返るので?で伝播） ---
+    let mut reader = csv::Reader::from_path("sales.csv")
+        .context("sales.csvが開けません")?;
+
+    let mut totals: BTreeMap&lt;String, (u32, i64)&gt; = BTreeMap::new();
+    for row in reader.deserialize() {
+        let row: SaleRow = row.context("行の形式が不正です")?;
+        let entry = totals.entry(row.product).or_insert((0, 0));
+        entry.0 += row.quantity;
+        entry.1 += row.quantity as i64 * row.unit_price;
+    }
+
+    // --- 書き出し ---
+    let mut writer = csv::Writer::from_path("summary.csv")?;
+    for (product, (qty, amount)) in &amp;totals {
+        writer.serialize(Summary {
+            product: product.clone(),
+            total_quantity: *qty,
+            total_amount: *amount,
+        })?;
+    }
+    writer.flush()?;
+
+    println!("{}商品を集計してsummary.csvへ出力しました", totals.len());
+    Ok(())
+}
+<span class="cm">/* summary.csvの内容:
+product,total_quantity,total_amount
+エアコンフィルタ,15,18000
+ドレンホース,20,9000
+冷媒ガスR32,3,25500                    */</span></code></pre>
+
+<h3 id="sec17-3">17.3 tiberiusでSQL Serverに接続してCRUD（最重要）</h3>
+
+<p><strong>tiberius（ティベリウス）</strong>は、SQL ServerのワイヤプロトコルTDS（Tabular Data Stream）を純Rustで実装した非同期ドライバです（現行版0.12系、Prismaがメンテナンス）。ADO.NETの<code>SqlConnection</code>+<code>SqlCommand</code>に相当する低レベルAPIを提供します。</p>
+
+<p>実装前に、tokioとの関係を整理します。tiberiusは<strong>非同期専用</strong>のため、以下の3点セットが必要です。</p>
+<ol>
+  <li><strong>tokio</strong>: 非同期ランタイム（第16.5節）。全クエリに<code>.await</code>が付く</li>
+  <li><strong>tokio-util（compat機能）</strong>: tiberiusはランタイム非依存の設計のため、tokioのTCPソケットを共通インターフェースに変換するアダプタ（<code>compat_write()</code>）を挟む</li>
+  <li><strong>TCP接続を自分で張る</strong>: ADO.NETのように接続文字列一発ではなく、TcpStream接続→TDSハンドシェイクの2段階を書く（定型コード）</li>
+</ol>
+
+<p class="code-caption">Cargo.toml</p>
+<pre><code>[package]
+name = "mssql-crud"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+tiberius = { version = "0.12", features = ["chrono"] }  <span class="cm"># chrono: DATETIME2⇔Rust日時の変換</span>
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["compat"] }
+anyhow = "1"</code></pre>
+
+<p class="code-caption">事前準備（SSMS等で実行するT-SQL）</p>
+<pre><code>CREATE DATABASE RustDemo;
+GO
+USE RustDemo;
+GO
+CREATE TABLE dbo.Employee (
+    Id         INT IDENTITY(1,1) PRIMARY KEY,
+    Name       NVARCHAR(50)  NOT NULL,
+    Department NVARCHAR(50)  NOT NULL,
+    Salary     INT           NOT NULL,
+    HiredAt    DATETIME2     NOT NULL DEFAULT SYSDATETIME()
+);
+<span class="cm">-- SQL Server構成マネージャーでTCP/IP(ポート1433)を有効化しておくこと
+-- SQL Server認証を使う場合は混合認証モード＋ログイン作成も必要</span></code></pre>
+
+<p class="code-caption">src/main.rs — 接続とCRUD一式</p>
+<pre><code>use anyhow::Result;
+use tiberius::{AuthMethod, Client, Config};
+use tokio::net::TcpStream;
+use tokio_util::compat::{Compat, TokioAsyncWriteCompatExt};
+
+/// 接続処理: ADO.NETの new SqlConnection + Open() に相当する定型コード
+async fn connect() -&gt; Result&lt;Client&lt;Compat&lt;TcpStream&gt;&gt;&gt; {
+    let mut config = Config::new();
+    config.host("localhost");
+    config.port(1433);
+    config.database("RustDemo");
+
+    // ▼ SQL Server認証の場合
+    config.authentication(AuthMethod::sql_server("rust_app", "P@ssw0rd!"));
+    // ▼ Windows統合認証の場合（ドメイン環境。Windowsでのみ有効）
+    // config.authentication(AuthMethod::Integrated);
+
+    config.trust_cert();   <span class="cm">// 開発用: 自己署名証明書を信頼（本番では証明書を正しく構成）</span>
+
+    // 1) TCP接続 → 2) TDSハンドシェイク の2段階
+    let tcp = TcpStream::connect(config.get_addr()).await?;
+    tcp.set_nodelay(true)?;
+    let client = Client::connect(config, tcp.compat_write()).await?;
+    Ok(client)
+}
+
+#[tokio::main]
+async fn main() -&gt; Result&lt;()&gt; {
+    let mut client = connect().await?;
+    println!("接続成功");
+
+    // ---------- CREATE（INSERT）: executeは影響行数を返す ----------
+    // @P1, @P2… がパラメータプレースホルダ（SQLインジェクション対策も同じ考え方）
+    let inserted = client.execute(
+        "INSERT INTO dbo.Employee (Name, Department, Salary) VALUES (@P1, @P2, @P3), (@P4, @P5, @P6)",
+        &amp;[&amp;"田中太郎", &amp;"情報システム部", &amp;450_000i32,
+          &amp;"鈴木花子", &amp;"営業部",         &amp;420_000i32],
+    ).await?;
+    println!("INSERT: {}行", inserted.total());   <span class="cm">// INSERT: 2行</span>
+
+    // ---------- READ（SELECT）: queryで行ストリームを取得 ----------
+    let rows = client.query(
+        "SELECT Id, Name, Department, Salary FROM dbo.Employee WHERE Salary &gt;= @P1 ORDER BY Id",
+        &amp;[&amp;400_000i32],
+    ).await?
+     .into_first_result().await?;   <span class="cm">// 最初の結果セットをVec&lt;Row&gt;として確定</span>
+
+    for row in &amp;rows {
+        // 列の取得はOption&lt;T&gt;で返る（NULLの可能性を型で表現! ）
+        let id: i32 = row.get("Id").unwrap();
+        let name: &amp;str = row.get("Name").unwrap();
+        let dept: &amp;str = row.get("Department").unwrap();
+        let salary: i32 = row.get("Salary").unwrap();
+        println!("{id}: {name} / {dept} / {salary}円");
+    }
+
+    // ---------- UPDATE ----------
+    let updated = client.execute(
+        "UPDATE dbo.Employee SET Salary = Salary + @P1 WHERE Department = @P2",
+        &amp;[&amp;10_000i32, &amp;"営業部"],
+    ).await?;
+    println!("UPDATE: {}行", updated.total());
+
+    // ---------- 単一値の取得（ExecuteScalar相当） ----------
+    let row = client.query("SELECT COUNT(*) AS cnt FROM dbo.Employee", &amp;[])
+        .await?.into_row().await?;
+    if let Some(row) = row {
+        let count: i32 = row.get(0).unwrap();   <span class="cm">// 添字でも列名でも取れる</span>
+        println!("従業員数: {count}");
+    }
+
+    // ---------- DELETE ----------
+    let deleted = client.execute(
+        "DELETE FROM dbo.Employee WHERE Name = @P1", &amp;[&amp;"鈴木花子"],
+    ).await?;
+    println!("DELETE: {}行", deleted.total());
+
+    Ok(())
+}</code></pre>
+
+<div class="compare">
+ADO.NETとの対応で覚えると早いです:
+<div class="table-wrap">
+<table>
+  <tr><th>ADO.NET (C#)</th><th>tiberius (Rust)</th></tr>
+  <tr><td>SqlConnection + Open()</td><td>Config + TcpStream::connect + Client::connect</td></tr>
+  <tr><td>SqlCommand.ExecuteNonQuery()</td><td><code>client.execute(sql, params).await</code></td></tr>
+  <tr><td>SqlCommand.ExecuteReader()</td><td><code>client.query(sql, params).await</code></td></tr>
+  <tr><td>ExecuteScalar()</td><td><code>query(...).into_row()</code>から先頭列をget</td></tr>
+  <tr><td>SqlParameter（@name）</td><td>位置パラメータ<code>@P1, @P2...</code>とスライス<code>&amp;[&amp;値,...]</code></td></tr>
+  <tr><td>reader["Name"] as string（実行時キャスト）</td><td><code>row.get::&lt;&amp;str, _&gt;("Name")</code> → <strong>Option&lt;T&gt;</strong>（NULL安全）</td></tr>
+  <tr><td>Integrated Security=SSPI</td><td>AuthMethod::Integrated（Windows）</td></tr>
+</table>
+</div>
+NULL列をC#で<code>(string)reader["x"]</code>すると実行時例外ですが、tiberiusでは<code>get</code>が<code>Option</code>を返すため、<strong>NULL処理漏れがコンパイル段階で見つかります</strong>。NULLABLE列は<code>let memo: Option&lt;&amp;str&gt; = row.get("Memo");</code>のように受けます。
+</div>
+
+<div class="note">
+実務での発展ポイント:
+<ul>
+  <li><strong>接続プール</strong>: tiberius自体はプール機能を持たない（ADO.NETは自動プーリング）。Webアプリでは<code>bb8-tiberius</code>や<code>deadpool-tiberius</code>クレートを併用する</li>
+  <li><strong>トランザクション</strong>: <code>client.simple_query("BEGIN TRAN").await?</code> → 一連の処理 → <code>COMMIT</code>/<code>ROLLBACK</code>をT-SQLで発行する</li>
+  <li><strong>より高レベルに書きたい場合</strong>: SQLiteやPostgreSQLでは<code>sqlx</code>や<code>SeaORM</code>（Entity Framework的なORM）が主流。MSSQLはORM対応が弱く、tiberius直書きが現実解という事情も知っておくとよい</li>
+</ul>
+</div>
+
+<h3 id="sec17-4">17.4 reqwestでWeb API呼び出し + serde_jsonデシリアライズ</h3>
+
+<p><strong>reqwest（リクエスト）</strong>はHTTPクライアントの定番クレートです（C#のHttpClient相当）。JSONを構造体に自動変換するserdeとの組み合わせが黄金パターンです。</p>
+
+<p class="code-caption">Cargo.toml</p>
+<pre><code>[package]
+name = "api-client"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+reqwest = { version = "0.12", features = ["json"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"</code></pre>
+
+<p class="code-caption">src/main.rs — GET/POSTとJSON変換</p>
+<pre><code>use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+
+// JSONのフィールド名と構造体を対応付ける（試験用公開API JSONPlaceholderの投稿データ）
+#[derive(Debug, Deserialize)]
+struct Post {
+    id: u32,
+    #[serde(rename = "userId")]     <span class="cm">// JSON側がcamelCaseの場合の対応付け</span>
+    user_id: u32,
+    title: String,
+    body: String,
+}
+
+#[derive(Debug, Serialize)]
+struct NewPost {
+    title: String,
+    body: String,
+    #[serde(rename = "userId")]
+    user_id: u32,
+}
+
+#[tokio::main]
+async fn main() -&gt; Result&lt;()&gt; {
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(10))
+        .build()?;
+
+    // ---------- GET: JSON → Vec&lt;Post&gt; へ自動デシリアライズ ----------
+    let posts: Vec&lt;Post&gt; = client
+        .get("https://jsonplaceholder.typicode.com/posts")
+        .send().await.context("リクエスト送信に失敗")?
+        .error_for_status()?            <span class="cm">// 4xx/5xxをErrに変換（重要!）</span>
+        .json().await.context("JSONの解析に失敗")?;
+
+    println!("{}件取得", posts.len());              <span class="cm">// 100件取得</span>
+    if let Some(first) = posts.first() {
+        println!("先頭: [{}] {}", first.id, first.title);
+    }
+
+    // ---------- POST: 構造体 → JSONボディへ自動シリアライズ ----------
+    let new_post = NewPost {
+        title: "Rustからの投稿".to_string(),
+        body: "reqwest + serdeで送信".to_string(),
+        user_id: 1,
+    };
+    let created: serde_json::Value = client     <span class="cm">// Value=型を決めず何でも受ける汎用JSON型</span>
+        .post("https://jsonplaceholder.typicode.com/posts")
+        .json(&amp;new_post)
+        .send().await?
+        .error_for_status()?
+        .json().await?;
+
+    println!("作成されたID: {}", created["id"]);   <span class="cm">// 作成されたID: 101</span>
+    Ok(())
+}</code></pre>
+
+<div class="note">
+<code>serde_json::Value</code>は「スキーマ不明のJSONを何でも受ける」型で、C#の<code>JsonDocument</code>/<code>dynamic</code>に相当します。フィールド構成が分かっているなら<code>#[derive(Deserialize)]</code>した構造体で受ける方が、タイプミスや型違いをコンパイル時に検出できて安全です。
+</div>
+
+<h3 id="sec17-5">17.5 axumで最小REST API</h3>
+
+<p><strong>axum（アクサム）</strong>はtokioチームが開発するWebフレームワークで、現在のRustで最も勢いのある選択肢です（ASP.NET Core Minimal APIに近い書き味）。従業員CRUDのREST APIを最小構成で作ります。</p>
+
+<p class="code-caption">Cargo.toml</p>
+<pre><code>[package]
+name = "employee-api"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }</code></pre>
+
+<p class="code-caption">src/main.rs — インメモリの従業員API</p>
+<pre><code>use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+
+use axum::{
+    extract::{Path, State},
+    http::StatusCode,
+    routing::{get, post},
+    Json, Router,
+};
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize)]
+struct Employee { id: u32, name: String, department: String }
+
+#[derive(Debug, Deserialize)]
+struct CreateEmployee { name: String, department: String }
+
+// アプリ全体の共有状態: Arc&lt;Mutex&lt;T&gt;&gt;パターン（第16章）そのもの
+type Db = Arc&lt;Mutex&lt;HashMap&lt;u32, Employee&gt;&gt;&gt;;
+
+#[tokio::main]
+async fn main() {
+    let db: Db = Arc::new(Mutex::new(HashMap::new()));
+
+    let app = Router::new()
+        .route("/employees", get(list_employees).post(create_employee))
+        .route("/employees/{id}", get(get_employee))
+        .with_state(db);
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await.unwrap();
+    println!("http://127.0.0.1:3000 で待機中");
+    axum::serve(listener, app).await.unwrap();
+}
+
+// GET /employees — 一覧
+async fn list_employees(State(db): State&lt;Db&gt;) -&gt; Json&lt;Vec&lt;Employee&gt;&gt; {
+    let db = db.lock().unwrap();
+    let mut list: Vec&lt;Employee&gt; = db.values().cloned().collect();
+    list.sort_by_key(|e| e.id);
+    Json(list)                        <span class="cm">// 構造体を返すだけでJSONレスポンスになる</span>
+}
+
+// GET /employees/{id} — 1件取得（存在しなければ404）
+async fn get_employee(
+    State(db): State&lt;Db&gt;,
+    Path(id): Path&lt;u32&gt;,
+) -&gt; Result&lt;Json&lt;Employee&gt;, StatusCode&gt; {
+    let db = db.lock().unwrap();
+    db.get(&amp;id).cloned()
+        .map(Json)
+        .ok_or(StatusCode::NOT_FOUND)  <span class="cm">// Option → Result への変換イディオム</span>
+}
+
+// POST /employees — 作成（JSONボディが構造体に自動変換される）
+async fn create_employee(
+    State(db): State&lt;Db&gt;,
+    Json(input): Json&lt;CreateEmployee&gt;,
+) -&gt; (StatusCode, Json&lt;Employee&gt;) {
+    let mut db = db.lock().unwrap();
+    let id = db.len() as u32 + 1;
+    let emp = Employee { id, name: input.name, department: input.department };
+    db.insert(id, emp.clone());
+    (StatusCode::CREATED, Json(emp))
+}
+<span class="cm">/* 動作確認（PowerShell）:
+   Invoke-RestMethod -Method Post -Uri http://127.0.0.1:3000/employees `
+     -ContentType "application/json" -Body '{"name":"田中","department":"情シス"}'
+   Invoke-RestMethod http://127.0.0.1:3000/employees
+   → id=1の田中さんがJSONで返る                                  */</span></code></pre>
+
+<div class="compare">
+ASP.NET Core Minimal APIの<code>app.MapGet("/employees", ...)</code>とほぼ同じ構造です。対応関係は、Router=ルーティングテーブル、ハンドラ関数=エンドポイントデリゲート、<code>State</code>=DIコンテナから受け取るサービス、<code>Json&lt;T&gt;</code>=自動モデルバインディング。実務でDBを繋ぐ場合は、この<code>Db</code>型を17.3のtiberius接続プール（bb8等）に差し替える構成になります。
+</div>
+
+</section>
+<!-- ============================================================ -->
+<section id="sec18">
+<h2>18. コーディング規約とツール</h2>
+
+<h3>18.1 rustfmt — 公式フォーマッタ</h3>
+
+<p><code>cargo fmt</code>で全ソースが公式スタイル（インデント4スペース、行幅100等）に自動整形されます。設定は<code>rustfmt.toml</code>で微調整できますが、<strong>既定のまま使うのがコミュニティの標準</strong>です。「フォーマット論争」がそもそも発生しない文化で、CIでは<code>cargo fmt --check</code>で未整形コードを弾きます。</p>
+
+<h3>18.2 clippy詳説 — 公式lintツール</h3>
+
+<p><strong>clippy（クリッピー）</strong>は700以上のlint（コードの改善指摘）を持つ公式静的解析ツールです。<code>cargo clippy</code>で実行します。単なるスタイル指摘に留まらず、<strong>「Rustらしい書き方（イディオム）の家庭教師」</strong>として機能するため、学習期こそ頻繁に回すべきです。</p>
+
+<p class="code-caption">clippyが指摘する典型例</p>
+<pre><code>// 1) 冗長なclone
+let s2 = s1.clone().to_string();
+<span class="cm">// warning: redundant clone → s1.to_string()でよい</span>
+
+// 2) 手書きループ → イテレータ提案
+let mut total = 0;
+for i in 0..v.len() { total += v[i]; }
+<span class="cm">// warning: the loop variable `i` is only used to index `v`
+// help: for x in &amp;v { total += x; } または v.iter().sum() に</span>
+
+// 3) unwrapの乱用検出（設定で厳格化した場合）
+let n = env_value.parse::&lt;u32&gt;().unwrap();
+<span class="cm">// clippy::unwrap_used: unwrapでなくexpectか?でエラー処理を</span>
+
+// 4) 浮動小数の等値比較
+if score == 0.3 { }
+<span class="cm">// warning: strict comparison of f32 or f64 → (score - 0.3).abs() &lt; EPSILON</span></code></pre>
+
+<p class="code-caption">lintレベルの制御</p>
+<pre><code>cargo clippy -- -D warnings     <span class="cm"># 警告をエラー扱いに（CIの定番）</span>
+
+<span class="cm">// コード側で個別制御する属性:</span>
+#[allow(clippy::too_many_arguments)]   <span class="cm">// この項目だけ黙らせる</span>
+fn legacy_api(/* 8引数 */) {}</code></pre>
+
+<h3>18.3 命名規約</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>対象</th><th>規約</th><th>例</th></tr>
+  <tr><td>変数・関数・メソッド・モジュール</td><td><strong>snake_case</strong></td><td><code>total_amount</code>, <code>fetch_user</code></td></tr>
+  <tr><td>型（struct/enum/trait）・enumバリアント</td><td>UpperCamelCase</td><td><code>HttpClient</code>, <code>OrderStatus::InProgress</code></td></tr>
+  <tr><td>定数・static</td><td>SCREAMING_SNAKE_CASE</td><td><code>MAX_RETRY_COUNT</code></td></tr>
+  <tr><td>クレート名</td><td>snake_case（ハイフンは_に読み替え）</td><td><code>serde_json</code></td></tr>
+  <tr><td>変換メソッドの接頭辞</td><td><code>as_</code>=無償ビュー / <code>to_</code>=複製 / <code>into_</code>=所有権消費</td><td><code>as_str</code>, <code>to_string</code>, <code>into_bytes</code></td></tr>
+</table>
+</div>
+
+<div class="compare">
+C#のPascalCase（メソッド）/camelCase（ローカル変数）とは異なり、<strong>関数・メソッドはsnake_case</strong>です。C#経験者は最初違和感がありますが、コンパイラが非慣習な命名に警告（non_snake_case）を出すため自然に矯正されます。<code>as_/to_/into_</code>接頭辞が所有権の扱いを表す点はRust特有で、メソッド名から性能特性が読めるようになっています。
+</div>
+
+<h3>18.4 ドキュメンテーションコメントとdoctest</h3>
+
+<p><code>///</code>コメントはAPIドキュメントになるだけでなく、<strong>中のコード例が<code>cargo test</code>で実際にコンパイル・実行されます（doctest）</strong>。「ドキュメントのサンプルコードが古くて動かない」という問題が構造的に起きません。</p>
+
+<p class="code-caption">doctestの例</p>
+<pre><code>/// 2つの数の合計を返します。
+///
+/// # Examples
+///
+/// ```
+/// use my_lib::add;
+/// assert_eq!(add(2, 3), 5);      <span class="cm">// ← この行はcargo testで実行される!</span>
+/// ```
+pub fn add(a: i32, b: i32) -&gt; i32 {
+    a + b
+}</code></pre>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec19">
+<h2>19. テスト</h2>
+
+<h3>19.1 #[test]とcargo test</h3>
+
+<p>テスト機能は言語・cargoに標準装備です（xUnit等の外部フレームワーク導入は不要）。関数に<code>#[test]</code>を付けるだけでテストになります。</p>
+
+<p class="code-caption">単体テストの基本 — 同一ファイル内のtestsモジュールに書く</p>
+<pre><code>pub fn tax_included(price: i64) -&gt; i64 {
+    price * 110 / 100
+}
+
+pub fn divide(a: f64, b: f64) -&gt; Result&lt;f64, String&gt; {
+    if b == 0.0 { Err("ゼロ除算".to_string()) } else { Ok(a / b) }
+}
+
+#[cfg(test)]                 <span class="cm">// テストビルド時のみコンパイルされる（本番バイナリに含まれない）</span>
+mod tests {
+    use super::*;            <span class="cm">// 親モジュール（本体コード）を取り込む</span>
+
+    #[test]
+    fn 税込価格が正しく計算される() {      <span class="cm">// 日本語関数名も可</span>
+        assert_eq!(tax_included(1000), 1100);
+    }
+
+    #[test]
+    fn ゼロ除算はエラーを返す() {
+        assert!(divide(1.0, 0.0).is_err());
+    }
+
+    #[test]
+    #[should_panic(expected = "index out of bounds")]
+    fn 範囲外アクセスはpanicする() {
+        let v = vec![1];
+        let _ = v[9];
+    }
+
+    #[test]
+    fn resultを返すテストも書ける() -&gt; Result&lt;(), String&gt; {
+        let r = divide(10.0, 4.0)?;   <span class="cm">// ?が使えるので検証コードがすっきり</span>
+        assert_eq!(r, 2.5);
+        Ok(())
+    }
+}</code></pre>
+
+<p class="code-caption">実行コマンド</p>
+<pre><code>cargo test                    <span class="cm"># 全テスト実行（並列実行される）</span>
+cargo test 税込               <span class="cm"># 名前に「税込」を含むテストだけ実行</span>
+cargo test -- --nocapture     <span class="cm"># テスト中のprintln!出力を表示</span>
+cargo test -- --test-threads=1  <span class="cm"># 直列実行（共有資源を触るテスト向け）</span>
+
+<span class="cm"># 実行結果例:
+# running 4 tests
+# test tests::税込価格が正しく計算される ... ok
+# test result: ok. 4 passed; 0 failed</span></code></pre>
+
+<h3>19.2 単体テストと統合テストの配置</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>単体テスト</th><th>統合テスト</th><th>doctest</th></tr>
+  <tr><td>置き場所</td><td>本体と同じファイルの<code>#[cfg(test)] mod tests</code></td><td><code>tests/</code>ディレクトリ（src/と同階層）の各ファイル</td><td><code>///</code>コメント内のコードブロック</td></tr>
+  <tr><td>アクセス範囲</td><td>非公開（private）関数もテストできる</td><td><strong>公開APIのみ</strong>（外部利用者と同じ立場でuseする）</td><td>公開APIのみ</td></tr>
+  <tr><td>目的</td><td>内部ロジックの検証</td><td>クレートを外から使ったときの動作検証</td><td>ドキュメント例の鮮度保証</td></tr>
+</table>
+</div>
+
+<p class="code-caption">統合テストの例（tests/api_test.rs）</p>
+<pre><code>use my_lib::tax_included;    <span class="cm">// 通常の利用者と同様にライブラリをuseする</span>
+
+#[test]
+fn 公開apiとして正しく動く() {
+    assert_eq!(tax_included(200), 220);
+}</code></pre>
+
+<div class="compare">
+C#では「テストは別プロジェクト（xUnit + Moq）」が標準ですが、Rustでは<strong>単体テストを本体コードと同じファイルに書く</strong>のが公式スタイルです。「コードとテストが同じ画面にあるので乖離しない」利点があり、<code>#[cfg(test)]</code>により本番バイナリには一切含まれません。privateメソッドのテストが自然にできる点もC#（InternalsVisibleToで回避していた問題）との違いです。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec20">
+<h2>20. エコシステムと学習リソース</h2>
+
+<h3>20.1 定番クレート地図</h3>
+
+<p>crates.ioには19万以上のクレートがありますが、実務の「定番」は概ね固まっています。まずはこの地図を押さえれば十分です。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>分野</th><th>定番クレート</th><th>C#で例えると</th></tr>
+  <tr><td>シリアライズ基盤</td><td><strong>serde</strong> / serde_json</td><td>System.Text.Json</td></tr>
+  <tr><td>非同期ランタイム</td><td><strong>tokio</strong></td><td>Task/ThreadPool基盤</td></tr>
+  <tr><td>HTTPクライアント</td><td><strong>reqwest</strong></td><td>HttpClient</td></tr>
+  <tr><td>Webフレームワーク</td><td><strong>axum</strong> / actix-web</td><td>ASP.NET Core</td></tr>
+  <tr><td>CLI引数解析</td><td><strong>clap</strong>（deriveでヘルプ自動生成）</td><td>System.CommandLine</td></tr>
+  <tr><td>エラー処理</td><td><strong>anyhow</strong>（アプリ） / <strong>thiserror</strong>（ライブラリ）</td><td>—（第11章）</td></tr>
+  <tr><td>日付時刻</td><td><strong>chrono</strong> / time</td><td>DateTime / NodaTime</td></tr>
+  <tr><td>DBアクセス</td><td><strong>sqlx</strong>（PostgreSQL/MySQL/SQLite） / <strong>tiberius</strong>（SQL Server） / SeaORM・diesel（ORM）</td><td>ADO.NET / EF Core</td></tr>
+  <tr><td>ログ・計装</td><td><strong>tracing</strong> + tracing-subscriber</td><td>ILogger / OpenTelemetry</td></tr>
+  <tr><td>正規表現</td><td><strong>regex</strong></td><td>System.Text.RegularExpressions</td></tr>
+  <tr><td>並列データ処理</td><td><strong>rayon</strong>（<code>par_iter()</code>で並列化）</td><td>PLINQ（AsParallel）</td></tr>
+  <tr><td>乱数</td><td><strong>rand</strong></td><td>Random</td></tr>
+  <tr><td>GUI / デスクトップ</td><td><strong>Tauri</strong>（Web技術でデスクトップ） / egui / iced</td><td>WPF / MAUIの代替枠</td></tr>
+  <tr><td>WebAssembly</td><td>wasm-bindgen / wasm-pack</td><td>Blazor WASMに相当する領域</td></tr>
+</table>
+</div>
+
+<h3>20.2 学習リソース</h3>
+
+<h4>公式（英語・一部日本語訳あり）</h4>
+<ul>
+  <li><strong>The Rust Programming Language（通称: The Book）</strong> — 公式チュートリアル。本ガイドの次に通読すべき決定版<br>
+    <a target="_blank" rel="noopener" href="https://doc.rust-lang.org/book/">https://doc.rust-lang.org/book/</a>（日本語訳: <a target="_blank" rel="noopener" href="https://doc.rust-jp.rs/book-ja/">https://doc.rust-jp.rs/book-ja/</a>）</li>
+  <li><strong>Rustlings</strong> — 小さな穴埋め演習を解きながら学ぶ公式教材。<code>cargo install rustlings</code>で手元実行<br>
+    <a target="_blank" rel="noopener" href="https://github.com/rust-lang/rustlings">https://github.com/rust-lang/rustlings</a></li>
+  <li><strong>Rust by Example</strong> — 動くコード例のカタログ<br>
+    <a target="_blank" rel="noopener" href="https://doc.rust-lang.org/rust-by-example/">https://doc.rust-lang.org/rust-by-example/</a>（日本語版あり: <a target="_blank" rel="noopener" href="https://doc.rust-jp.rs/rust-by-example-ja/">https://doc.rust-jp.rs/rust-by-example-ja/</a>）</li>
+  <li><strong>Rust Playground</strong> — ブラウザだけでRustを実行できる公式環境<br>
+    <a target="_blank" rel="noopener" href="https://play.rust-lang.org/">https://play.rust-lang.org/</a></li>
+  <li><strong>標準ライブラリリファレンス</strong> — <a target="_blank" rel="noopener" href="https://doc.rust-lang.org/std/">https://doc.rust-lang.org/std/</a></li>
+</ul>
+
+<h4>日本語リソース</h4>
+<ul>
+  <li><strong>Rust日本語ドキュメントポータル</strong> — <a target="_blank" rel="noopener" href="https://doc.rust-jp.rs/">https://doc.rust-jp.rs/</a>（The Book含む主要文書の翻訳集）</li>
+  <li><strong>Microsoft Learn「Rust の最初のステップ」</strong> — MS公式の日本語Rust入門コース<br>
+    <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/training/paths/rust-first-steps/">https://learn.microsoft.com/ja-jp/training/paths/rust-first-steps/</a></li>
+  <li><strong>Zenn / Qiitaの「Rust」タグ</strong> — 日本語の実践記事が豊富</li>
+  <li>書籍: 『プログラミングRust 第2版』（オライリー、網羅的リファレンス）、『Rustプログラミング完全ガイド』、『コンセプトから理解するRust』（所有権の解説に定評）など</li>
+</ul>
+
+<h3>20.3 学習曲線への心構え</h3>
+
+<div class="note">
+<strong>「借用チェッカとの戦い」は全員が通る通過儀礼です。</strong>最初の数週間は、他言語なら3分で書けるコードがコンパイルエラーの山になり、自分の適性を疑いたくなります。しかしこれは異常ではなく、<strong>世界中のRustプログラマ全員が通った道</strong>です。コンパイラのエラーメッセージは全言語中で最も親切（修正案までコード付きで提示）なので、「エラー=敵」ではなく「エラー=ペアプログラミング相手からの指摘」と捉えてください。ある時点で急に「所有権の流れが見える」瞬間が来ます（多くの人が2〜4週間と報告）。それ以降は、コンパイルさえ通れば実行時エラーがほぼ出ない世界が待っており、「夜間バッチが本番で落ちる」恐怖から解放される感覚は他言語では得がたいものです。
+</div>
+
+<p>学習の推奨ステップ:</p>
+<ol>
+  <li>本ガイドの第1〜7章を写経しながら読む（所有権・借用を最優先）</li>
+  <li>Rustlingsを最初から解く（エラーを直す練習が最良の借用チェッカ訓練）</li>
+  <li>The Book日本語版を通読（本ガイドで得た土台があれば高速に読める）</li>
+  <li>第17章の実装例を自分の業務データ（SQL Server）に置き換えて作り変える</li>
+  <li><code>cargo clippy</code>を常用し、イディオムを吸収する</li>
+</ol>
+
+<div class="warning">
+挫折パターンの回避策: 最初から「参照を構造体に持たせる」「ライフタイム注釈を駆使する」設計に挑まないでください。<strong>迷ったらclone、迷ったらString/Vecで所有</strong>——性能が問題になってから借用に最適化すれば十分です。動くものを作る成功体験を先に積むことが、Rust学習では特に重要です。
+</div>
+
+</section>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+
+<footer>
+  <p>作成日: 2026年7月 ｜ 対象バージョン: Rust 1.96.1（stable）/ Edition 2024</p>
+  <p>本ガイドの作成にあたり確認した主な情報源:</p>
+  <ul>
+    <li>Rust公式リリース情報: <a target="_blank" rel="noopener" href="https://releases.rs/">https://releases.rs/</a> ／ <a target="_blank" rel="noopener" href="https://blog.rust-lang.org/releases/">https://blog.rust-lang.org/releases/</a></li>
+    <li>rustup公式（Windows MSVC前提条件）: <a target="_blank" rel="noopener" href="https://rust-lang.github.io/rustup/installation/windows-msvc.html">https://rust-lang.github.io/rustup/installation/windows-msvc.html</a></li>
+    <li>Microsoft Learn（Windows での Rust 開発環境設定）: <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/windows/dev-environment/rust/setup">https://learn.microsoft.com/ja-jp/windows/dev-environment/rust/setup</a></li>
+    <li>tiberiusクレート: <a target="_blank" rel="noopener" href="https://github.com/prisma/tiberius">https://github.com/prisma/tiberius</a> ／ <a target="_blank" rel="noopener" href="https://docs.rs/tiberius">https://docs.rs/tiberius</a></li>
+    <li>The Rust Programming Language: <a target="_blank" rel="noopener" href="https://doc.rust-lang.org/book/">https://doc.rust-lang.org/book/</a>（日本語訳: <a target="_blank" rel="noopener" href="https://doc.rust-jp.rs/book-ja/">https://doc.rust-jp.rs/book-ja/</a>）</li>
+    <li>Rust採用動向: The New Stack（Microsoft's Rust Bet）<a target="_blank" rel="noopener" href="https://thenewstack.io/microsofts-rust-bet-from-blue-screens-to-safer-code/">https://thenewstack.io/microsofts-rust-bet-from-blue-screens-to-safer-code/</a> ／ TechTarget（Windows kernel Rust）<a target="_blank" rel="noopener" href="https://www.techtarget.com/searchenterprisedesktop/answer/Does-Windows-kernel-use-Rust-and-what-does-it-mean-for-IT">https://www.techtarget.com/searchenterprisedesktop/answer/Does-Windows-kernel-use-Rust-and-what-does-it-mean-for-IT</a></li>
+    <li>MSRC「A proactive approach to more secure code」（メモリ安全性CVE 70%調査）: <a target="_blank" rel="noopener" href="https://msrc.microsoft.com/blog/2019/07/a-proactive-approach-to-more-secure-code/">https://msrc.microsoft.com/blog/2019/07/a-proactive-approach-to-more-secure-code/</a></li>
+  </ul>
+</footer>
+
+</div>
+</body>
+</html>

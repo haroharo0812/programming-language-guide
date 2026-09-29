@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プログラミング言語学習ガイド | 総合インデックス</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="container" id="top">
+
+<nav class="site-nav">
+  <a href="index.html" class="current">🏠 総合インデックス</a>
+  <a href="fundamentals.html">共通基礎</a>
+  <a href="csharp.html">C#</a>
+  <a href="python.html">Python</a>
+  <a href="javascript.html">JavaScript</a>
+  <a href="typescript.html">TypeScript</a>
+  <a href="java.html">Java</a>
+  <a href="go.html">Go</a>
+  <a href="rust.html">Rust</a>
+</nav>
+
+<header class="lang-header">
+  <h1>プログラミング言語学習ガイド</h1>
+  <p class="subtitle">主要7言語の仕様・文法・実装方法を、網羅的かつ体系的に学ぶための完全ガイド</p>
+  <div class="meta">
+    <span class="version-badge">2026年7月版</span>
+    <span class="version-badge">全9ページ / 約24,000行</span>
+    <span class="version-badge">Windows / SQL Server 経験者向け</span>
+  </div>
+</header>
+
+<section id="about">
+  <h2>本ガイドについて</h2>
+  <p>本ガイドは、<strong>「何かを作る」ことを主眼とせず、各言語がそもそもどういうものかを言語仕様レベルで網羅的に理解する</strong>ことを目的とした学習資料です。公開情報(各言語の公式ドキュメント・仕様書)と開発コミュニティ情報(TIOBE、Stack Overflow Developer Survey、RedMonk、公式ブログ等)を2026年7月時点で調査した上で執筆しています。</p>
+  <p>想定読者は「アプリ開発の初心者だが、<strong>Windows環境の運用と Microsoft SQL Server(T-SQL)には知見がある</strong>」方です。そのため全ページに次の工夫を入れています。</p>
+  <ul>
+    <li><strong>🔁 比較コラム(紫のボックス)</strong> — C#・T-SQL・Windows運用の知識との橋渡しを各ページ20〜40箇所配置。例: 「LINQ ⇔ Stream API ⇔ 配列メソッド対応表」「T-SQLデータ型 ⇔ 各言語の型 対応表」</li>
+    <li><strong>MSSQLServer接続の実装例</strong> — 全言語に、その言語の現行推奨ドライバでSQL Serverに接続してCRUDを行う完全なコード例を収録(接続文字列の解説・トランザクション込み)</li>
+    <li><strong>省略なし</strong> — 初心者向けでも専門的な内容(メモリ管理、型消去、イベントループ、所有権など)を省略せず、初出の専門用語はすべて定義+英語併記</li>
+  </ul>
+  <div class="note">
+    各ページは独立して読めますが、初めての方はまず「共通基礎編」でコンパイラ/インタプリタ・型システム・メモリ管理などの前提概念を押さえることを推奨します。全言語がこの概念の語彙で説明されています。
+  </div>
+</section>
+
+<section id="pages">
+  <h2>ページ一覧</h2>
+
+  <div class="card-grid">
+    <a class="lang-card" href="fundamentals.html">
+      <h3>📚 共通基礎編</h3>
+      <span class="tag">最初に読む</span><span class="tag">前提知識</span>
+      <p>プログラミング言語とは何か。機械語から高級言語まで、コンパイラ/インタプリタ/VM、型システム、メモリ管理とGC、パラダイム、並行処理、パッケージ管理——全言語に共通する概念を体系的に解説。2026年の言語人気動向(TIOBE/SO Survey/RedMonk)も出典付きで収録。</p>
+    </a>
+
+    <a class="lang-card" href="csharp.html">
+      <h3>C#</h3>
+      <span class="tag">C# 14 / .NET 10 LTS</span><span class="tag">Microsoft</span><span class="tag">推奨: 最初の言語</span>
+      <p>Microsoftエコシステムの中核言語。Windows・SQL Server経験者に最も親和性が高く、T-SQLとの対比で学べる構成。型システムからLINQ・async/await・パターンマッチングまで網羅し、Microsoft.Data.SqlClient / EF Core / Minimal APIの実装例6本つき。</p>
+    </a>
+
+    <a class="lang-card" href="python.html">
+      <h3>Python</h3>
+      <span class="tag">Python 3.14</span><span class="tag">AI・データ分析</span><span class="tag">動的型付け</span>
+      <p>読みやすさを設計思想に掲げ、AI・データ分析・自動化で世界標準となった動的型付け言語。インデント構文からデコレータ・asyncio・型ヒントまで網羅。pyodbcによるSQL Server CRUD、pandas集計、FastAPIまで動く実装例7本を収録。</p>
+    </a>
+
+    <a class="lang-card" href="javascript.html">
+      <h3>JavaScript</h3>
+      <span class="tag">ES2026 / Node.js 24 LTS</span><span class="tag">Web標準</span>
+      <p>ブラウザで動く唯一の標準言語にして、Node.jsによりサーバまで制覇した「Webの共通語」。イベントループ・プロトタイプ・非同期処理というC#とは異なる動作原理を、図解と対比でゼロから解説。node-mssqlのCRUDやExpress APIなど実装例6本を完全収録。</p>
+    </a>
+
+    <a class="lang-card" href="typescript.html">
+      <h3>TypeScript</h3>
+      <span class="tag">TS 6.0(7.0 RC)</span><span class="tag">Microsoft</span><span class="tag">JS + 静的型</span>
+      <p>C#の父 Anders Hejlsberg が設計した、JavaScriptに静的型付けを加えるMicrosoft製言語。「型は実行時に消える」型消去の原則から、構造的型付け・ユニオン型・型レベルプログラミングまで網羅。<strong>C#開発者のための対応早見表</strong>が目玉。</p>
+    </a>
+
+    <a class="lang-card" href="java.html">
+      <h3>Java</h3>
+      <span class="tag">Java 26 / LTS 25</span><span class="tag">エンタープライズ</span><span class="tag">JVM</span>
+      <p>C#の“兄”にあたる、30年間エンタープライズを支え続けるJVM言語。仮想スレッド・record・パターンマッチングで現代的に進化中。C#との対比を軸に、JVMの仕組みからMaven、Microsoft JDBC DriverによるSQL Server接続、Spring Bootまで網羅。推奨JDKはEclipse Temurin。</p>
+    </a>
+
+    <a class="lang-card" href="go.html">
+      <h3>Go</h3>
+      <span class="tag">Go 1.26</span><span class="tag">クラウド基盤</span><span class="tag">並行処理</span>
+      <p>Google発、Docker/Kubernetesを生んだクラウドインフラ時代の標準言語。例外も継承も三項演算子も「あえて持たない」シンプル哲学。単一exeを吐けるネイティブコンパイルと、goroutine×チャネルの並行処理が二大武器。microsoft/go-mssqldbのCRUD完全実装例つき。</p>
+    </a>
+
+    <a class="lang-card" href="rust.html">
+      <h3>Rust</h3>
+      <span class="tag">Rust 1.96 / Edition 2024</span><span class="tag">システム言語</span><span class="tag">最難関</span>
+      <p>GCなしでメモリ安全を実現した、C/C++の後継となるシステム言語。所有権という独自概念をコンパイラが検査し、メモリバグとデータ競合をビルド時に排除。WindowsカーネルやAzure基盤にも採用が進むMicrosoft注力言語。所有権・借用・ライフタイムを段階的に図解。</p>
+    </a>
+  </div>
+</section>
+
+<section id="versions">
+  <h2>最新バージョン早見表(2026年7月時点・調査済み)</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>言語</th><th>最新安定版</th><th>特記事項</th></tr>
+      <tr><td><a href="csharp.html">C# / .NET</a></td><td>C# 14 / .NET 10(LTS)</td><td>.NET 10のサポートは2028年11月まで。<strong>.NET 8(LTS)と9(STS)は2026年11月10日に同時サポート終了</strong>のため移行注意</td></tr>
+      <tr><td><a href="python.html">Python</a></td><td>3.14.6</td><td>free-threaded(GILなし)ビルドが正式サポートに昇格。実験的JIT同梱。パッケージ管理はuvがデファクト化。MS公式新ドライバ mssql-python がGA</td></tr>
+      <tr><td><a href="javascript.html">JavaScript</a></td><td>ECMAScript 2026 / Node.js 24(LTS)</td><td>Temporal API(新日時API)がStage 4到達。Node.js 26がCurrent、v27から年1回リリース制へ</td></tr>
+      <tr><td><a href="typescript.html">TypeScript</a></td><td>6.0(7.0がRC)</td><td>6.0は従来JS実装の最終メジャー版。Go言語へ移植したネイティブ版7.0(型チェック約10倍高速)がRC段階</td></tr>
+      <tr><td><a href="java.html">Java</a></td><td>Java 26 / LTS: Java 25</td><td>推奨JDKはEclipse Temurin(完全無料)。Oracle JDKはライセンス時限に注意。次期LTSは29(2027年9月)</td></tr>
+      <tr><td><a href="go.html">Go</a></td><td>1.26</td><td>Green Tea GCが既定化(GCオーバーヘッド10〜40%削減)。エラー処理の新構文追求は2025年に公式に打ち切り宣言</td></tr>
+      <tr><td><a href="rust.html">Rust</a></td><td>1.96 / Edition 2024</td><td>6週間ごとのリリーストレイン。Windowsカーネル・Linuxカーネル・Azure基盤への採用が進行中</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="trends">
+  <h2>2026年の言語動向(要点)</h2>
+  <ul>
+    <li><strong>TIOBE</strong>: Python首位継続(20%台)。Rustが12位で史上最高位を更新</li>
+    <li><strong>Stack Overflow Developer Survey 2025</strong>: 使用率はJavaScriptが首位(約66%)。PythonがAI需要で前年比+7ポイント急伸。「学びたい言語」上位はPython / TypeScript / Rust / Go</li>
+    <li><strong>RedMonk(2026年1月版)</strong>: JavaScript → Python → Java → PHP / C#(4位タイ・上昇中)→ TypeScript 6位。静的型付けへの回帰とTypeScriptの構造的伸長が業界の大潮流</li>
+  </ul>
+  <p>詳細な分析と出典は<a href="fundamentals.html">共通基礎編</a>の第9章を参照してください。</p>
+</section>
+
+<section id="how-to-learn">
+  <h2>推奨の学習順序</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>順序</th><th>ページ</th><th>ねらい</th></tr>
+      <tr><td>1</td><td><a href="fundamentals.html">共通基礎編</a></td><td>コンパイラ/型/メモリ/パラダイムの語彙を獲得する。以後の全ページがこの語彙で書かれている</td></tr>
+      <tr><td>2</td><td><a href="csharp.html">C#</a></td><td>既知のMicrosoft環境・T-SQLの延長線上で「静的型付けコンパイル言語」の基準点を作る</td></tr>
+      <tr><td>3</td><td><a href="python.html">Python</a></td><td>対極の「動的型付けインタプリタ言語」を知り、型システムの違いを体感する</td></tr>
+      <tr><td>4</td><td><a href="javascript.html">JavaScript</a> → <a href="typescript.html">TypeScript</a></td><td>Web世界の動作原理(イベントループ/プロトタイプ)を学び、TypeScriptでC#の知識と再接続する</td></tr>
+      <tr><td>5</td><td><a href="java.html">Java</a></td><td>C#の兄弟言語。差分学習で「JVMエコシステム」というもう一つの巨大世界を把握する</td></tr>
+      <tr><td>6</td><td><a href="go.html">Go</a></td><td>「機能を削る」設計思想と、goroutineによる並行処理モデルを学ぶ</td></tr>
+      <tr><td>7</td><td><a href="rust.html">Rust</a></td><td>最難関。所有権によるGCなしメモリ安全という第3の道を学び、メモリ管理の理解を完成させる</td></tr>
+    </table>
+  </div>
+  <div class="warning">
+    7言語を同時に学ぶ必要はありません。まず1言語(C#推奨)を実装例まで写経して動かし、他言語は「比較コラムを読んで違いを知る」使い方から始めるのが挫折しない読み方です。
+  </div>
+</section>
+
+<section id="structure">
+  <h2>各言語ページの共通構成</h2>
+  <p>全言語ページは同じ流れで構成されているため、言語間の比較がしやすくなっています。</p>
+  <ol>
+    <li><strong>言語とは何か</strong> — 誕生の経緯・設計思想・用途・バージョン史</li>
+    <li><strong>実行モデル</strong> — コンパイル/インタプリタ/VM、メモリ管理・GCの仕組み</li>
+    <li><strong>環境構築(Windows)</strong> — インストールから Hello World、VS Code設定まで</li>
+    <li><strong>文法全容</strong> — リテラル・変数と型・演算子・制御構文・関数・データ構造・オブジェクト指向等のパラダイム・ジェネリクス・エラー処理・並行/非同期処理</li>
+    <li><strong>モジュールとパッケージ管理</strong> — NuGet / pip / npm / Maven / go mod / cargo</li>
+    <li><strong>標準ライブラリ主要API</strong> — 文字列・日時・ファイルIO・JSON・正規表現・HTTP</li>
+    <li><strong>実装例集</strong> — 電卓 / ファイル・CSV処理 / <strong>SQL Server接続CRUD</strong> / Web API呼び出し / 最小Webサーバ(すべて完全に動くコード)</li>
+    <li><strong>コーディング規約・テスト・エコシステム</strong> — 公式規約、テストフレームワーク、学習リソースURL集</li>
+  </ol>
+</section>
+
+<footer>
+  <p>作成日: 2026年7月5日。各ページの記載内容(バージョン・サポート期限・ツール動向)は2026年7月時点のWeb調査(各言語公式ドキュメント、公式ブログ、TIOBE、Stack Overflow Developer Survey、RedMonk等)に基づきます。各ページのフッターに個別の情報源URLを記載しています。</p>
+</footer>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</div>
+</body>
+</html>

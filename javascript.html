@@ -1,0 +1,4094 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript 完全ガイド | プログラミング言語学習ガイド</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="container">
+
+<nav class="site-nav" id="top">
+  <a href="index.html">🏠 総合インデックス</a>
+  <a href="fundamentals.html">共通基礎</a>
+  <a href="csharp.html">C#</a>
+  <a href="python.html">Python</a>
+  <a href="javascript.html" class="current">JavaScript</a>
+  <a href="typescript.html">TypeScript</a>
+  <a href="java.html">Java</a>
+  <a href="go.html">Go</a>
+  <a href="rust.html">Rust</a>
+</nav>
+
+<header class="lang-header">
+  <h1>JavaScript</h1>
+  <p class="subtitle">Webの共通語 ― ブラウザからサーバまで、世界で最も広く実行されているプログラミング言語</p>
+  <div class="meta">
+    <span class="version-badge">最新: ECMAScript 2026 / Node.js 24 LTS</span>
+    <span class="version-badge">パラダイム: マルチパラダイム(プロトタイプベースOOP・関数型)</span>
+    <span class="version-badge">型付け: 動的・弱い型付け</span>
+    <span class="version-badge">2026年7月時点の情報</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#sec1">JavaScriptとは</a>
+      <ol>
+        <li><a href="#sec1-1">誕生の物語 ― 10日間で作られた言語</a></li>
+        <li><a href="#sec1-2">JavaとJavaScriptは無関係</a></li>
+        <li><a href="#sec1-3">ECMAScript標準とTC39</a></li>
+        <li><a href="#sec1-4">ブラウザ戦争とES2015の転換点</a></li>
+        <li><a href="#sec1-5">バージョン史</a></li>
+        <li><a href="#sec1-6">実行環境の多様さ</a></li>
+        <li><a href="#sec1-7">JavaScriptエンジンの仕組み(V8とJIT)</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec2">実行環境と実行モデル</a>
+      <ol>
+        <li><a href="#sec2-1">ブラウザのJavaScript</a></li>
+        <li><a href="#sec2-2">サーバのJavaScript(Node.js)</a></li>
+        <li><a href="#sec2-3">シングルスレッドとイベントループ</a></li>
+        <li><a href="#sec2-4">コールスタック・タスクキュー・マイクロタスク</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec3">環境構築(Windows)</a>
+      <ol>
+        <li><a href="#sec3-1">Node.jsのインストール</a></li>
+        <li><a href="#sec3-2">node REPLを触ってみる</a></li>
+        <li><a href="#sec3-3">VS Codeのセットアップ</a></li>
+        <li><a href="#sec3-4">ブラウザDevToolsコンソール(F12)</a></li>
+        <li><a href="#sec3-5">最初のスクリプト実行</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec4">基本文法</a>
+      <ol>
+        <li><a href="#sec4-1">文と式</a></li>
+        <li><a href="#sec4-2">セミコロンとASIの罠</a></li>
+        <li><a href="#sec4-3">コメント</a></li>
+        <li><a href="#sec4-4">strictモード</a></li>
+        <li><a href="#sec4-5">識別子と予約語</a></li>
+        <li><a href="#sec4-6">リテラル</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec5">変数と型</a>
+      <ol>
+        <li><a href="#sec5-1">var / let / const の違い</a></li>
+        <li><a href="#sec5-2">ホイスティングとTDZ</a></li>
+        <li><a href="#sec5-3">データ型 ― プリミティブ7種+オブジェクト</a></li>
+        <li><a href="#sec5-4">動的型付けとtypeof</a></li>
+        <li><a href="#sec5-5">暗黙の型変換の罠(== と ===)</a></li>
+        <li><a href="#sec5-6">numberは浮動小数点のみ(0.1+0.2問題)</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec6">演算子</a>
+      <ol>
+        <li><a href="#sec6-1">算術・比較演算子</a></li>
+        <li><a href="#sec6-2">論理演算子 ― &amp;&amp;と||は「値を返す」</a></li>
+        <li><a href="#sec6-3">Nullish合体(??)とオプショナルチェーン(?.)</a></li>
+        <li><a href="#sec6-4">スプレッド構文(...)</a></li>
+        <li><a href="#sec6-5">分割代入</a></li>
+        <li><a href="#sec6-6">演算子の優先順位</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec7">制御構文</a>
+      <ol>
+        <li><a href="#sec7-1">if / else / switch</a></li>
+        <li><a href="#sec7-2">ループ ― for / while / do...while</a></li>
+        <li><a href="#sec7-3">for...of と for...in の違い</a></li>
+        <li><a href="#sec7-4">break / continue / ラベル</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec8">関数</a>
+      <ol>
+        <li><a href="#sec8-1">関数宣言・関数式・アロー関数</a></li>
+        <li><a href="#sec8-2">引数 ― デフォルト値とレスト引数</a></li>
+        <li><a href="#sec8-3">第一級関数とコールバック</a></li>
+        <li><a href="#sec8-4">クロージャ詳説</a></li>
+        <li><a href="#sec8-5">即時実行関数(IIFE)</a></li>
+        <li><a href="#sec8-6">高階関数</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec9">オブジェクト</a>
+      <ol>
+        <li><a href="#sec9-1">オブジェクトリテラルとプロパティ</a></li>
+        <li><a href="#sec9-2">thisの全パターン</a></li>
+        <li><a href="#sec9-3">call / apply / bind</a></li>
+        <li><a href="#sec9-4">プロトタイプチェーン詳説</a></li>
+        <li><a href="#sec9-5">Object.keys / values / entries</a></li>
+        <li><a href="#sec9-6">getter / setter と Object.freeze</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec10">クラス構文</a>
+      <ol>
+        <li><a href="#sec10-1">class / constructor / メソッド</a></li>
+        <li><a href="#sec10-2">継承 ― extends と super</a></li>
+        <li><a href="#sec10-3">静的メンバーとプライベートフィールド</a></li>
+        <li><a href="#sec10-4">クラスはプロトタイプの糖衣構文</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec11">配列とコレクション</a>
+      <ol>
+        <li><a href="#sec11-1">配列の基本</a></li>
+        <li><a href="#sec11-2">主要メソッド網羅(map/filter/reduce他)</a></li>
+        <li><a href="#sec11-3">LINQとの対応表</a></li>
+        <li><a href="#sec11-4">Map / Set / WeakMap</a></li>
+        <li><a href="#sec11-5">イテレータとイテラブルプロトコル</a></li>
+        <li><a href="#sec11-6">ジェネレータ関数</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec12">非同期処理</a>
+      <ol>
+        <li><a href="#sec12-1">コールバックとコールバック地獄</a></li>
+        <li><a href="#sec12-2">Promise詳説</a></li>
+        <li><a href="#sec12-3">Promiseの合成 ― all / allSettled / race / any</a></li>
+        <li><a href="#sec12-4">async / await 詳説</a></li>
+        <li><a href="#sec12-5">fetch API</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec13">エラー処理</a>
+      <ol>
+        <li><a href="#sec13-1">try / catch / finally</a></li>
+        <li><a href="#sec13-2">Errorオブジェクトの階層</a></li>
+        <li><a href="#sec13-3">throwとカスタムエラー</a></li>
+        <li><a href="#sec13-4">非同期処理のエラー伝播</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec14">モジュール</a>
+      <ol>
+        <li><a href="#sec14-1">モジュール前史とCommonJS</a></li>
+        <li><a href="#sec14-2">ESModules(import / export)詳説</a></li>
+        <li><a href="#sec14-3">package.jsonの"type"と使い分け</a></li>
+        <li><a href="#sec14-4">動的import</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec15">標準組み込みオブジェクト</a>
+      <ol>
+        <li><a href="#sec15-1">String</a></li>
+        <li><a href="#sec15-2">Number と Math</a></li>
+        <li><a href="#sec15-3">Date と Temporal API</a></li>
+        <li><a href="#sec15-4">JSON(parse / stringify)</a></li>
+        <li><a href="#sec15-5">RegExp(正規表現)詳説</a></li>
+        <li><a href="#sec15-6">Intl(国際化API)</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec16">ブラウザAPI入門</a>
+      <ol>
+        <li><a href="#sec16-1">DOMとは何か</a></li>
+        <li><a href="#sec16-2">要素の取得と操作</a></li>
+        <li><a href="#sec16-3">イベントとイベント伝播</a></li>
+        <li><a href="#sec16-4">localStorage</a></li>
+        <li><a href="#sec16-5">動く完全例 ― カウンターアプリ</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec17">Node.js入門</a>
+      <ol>
+        <li><a href="#sec17-1">npmとpackage.json詳説</a></li>
+        <li><a href="#sec17-2">fs / path モジュール</a></li>
+        <li><a href="#sec17-3">httpモジュール</a></li>
+        <li><a href="#sec17-4">環境変数</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec18">実装例集</a>
+      <ol>
+        <li><a href="#sec18-1">(a) コンソール電卓(Node.js)</a></li>
+        <li><a href="#sec18-2">(b) ファイル/CSV処理(fs)</a></li>
+        <li><a href="#sec18-3">(c) node-mssqlでSQL Serverに接続してCRUD</a></li>
+        <li><a href="#sec18-4">(d) fetchでWeb API呼び出し</a></li>
+        <li><a href="#sec18-5">(e) Expressで最小Web API</a></li>
+        <li><a href="#sec18-6">(f) ブラウザで動くTODOリスト</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec19">コーディング規約とベストプラクティス</a>
+      <ol>
+        <li><a href="#sec19-1">命名慣習</a></li>
+        <li><a href="#sec19-2">ESLintとPrettier</a></li>
+        <li><a href="#sec19-3">よくある落とし穴総まとめ</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec20">エコシステムと学習リソース</a>
+      <ol>
+        <li><a href="#sec20-1">フロントエンドの地図</a></li>
+        <li><a href="#sec20-2">バックエンドの地図</a></li>
+        <li><a href="#sec20-3">TypeScriptへの導線</a></li>
+        <li><a href="#sec20-4">公式リソース・学習サイトURL集</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="sec1">
+<h2>1. JavaScriptとは</h2>
+
+<p>JavaScript(ジャバスクリプト)は、<strong>Webブラウザの中で動く唯一の標準プログラミング言語</strong>として誕生し、現在ではサーバ、デスクトップアプリ、モバイルアプリ、IoTまで、ありとあらゆる場所で実行されている言語です。世界中のWebサイトの98%以上がJavaScriptを使用しており、GitHub上で最も使われている言語の座を長年維持しています。</p>
+
+<div class="compare">
+あなたがこれまで扱ってきたT-SQLは「SQL Serverの中でだけ動く言語」でした。JavaScriptはその対極で、「動く場所が世界一多い言語」です。Excelマクロ(VBA)がExcelの中で動くように、JavaScriptは元々「ブラウザの中で動くマクロ言語」として生まれ、そこから外の世界へ飛び出していった、と考えると分かりやすいでしょう。
+</div>
+
+<h3 id="sec1-1">1.1 誕生の物語 ― 10日間で作られた言語</h3>
+
+<p>1995年、Netscape Communications社(当時のブラウザ市場の覇者「Netscape Navigator」の開発元)に在籍していた<strong>Brendan Eich(ブレンダン・アイク)</strong>は、「Webページに動きをつけるための簡易スクリプト言語を作れ」という指令を受け、<strong>わずか10日間</strong>で言語のプロトタイプを完成させました。これは伝説として今も語り継がれています。</p>
+
+<p>当初の名前は「Mocha」、次に「LiveScript」、そして最終的に「JavaScript」と改名されました。10日間という短期間で設計されたため、いくつかの設計上の妥協や「奇妙な仕様」が言語に残ることになりました(<code>typeof null === "object"</code> や暗黙の型変換の罠など。後の章で詳しく扱います)。しかし同時に、関数を値として扱える柔軟さ、プロトタイプベースのオブジェクト指向など、当時としては先進的な特徴も備えていました。</p>
+
+<div class="note">
+<strong>豆知識:</strong> Brendan Eichは後にMozilla(Firefoxの開発元)のCTOを務め、現在はプライバシー重視ブラウザ「Brave」のCEOです。「10日間で作ったことを後悔している仕様はあるか」という質問に、彼はたびたび「もっと時間があれば直したかった点は多い。しかしWebの後方互換性のため、もう直せない」と答えています。<strong>Webでは一度出荷した仕様は原則削除されない</strong>――これがJavaScriptを理解する上で最も重要な背景知識です。
+</div>
+
+<h3 id="sec1-2">1.2 JavaとJavaScriptは無関係</h3>
+
+<p>最初に明確にしておくべき最重要事項です。<strong>JavaとJavaScriptは、名前が似ているだけの全くの別言語です。</strong>「メロン」と「メロンパン」くらい違う、とよく例えられます。</p>
+
+<p>1995年当時、Sun Microsystems社のJava言語が爆発的な注目を集めていました。NetscapeはSunと提携しており、<strong>マーケティング上の理由で</strong>「LiveScript」を「JavaScript」に改名したのです。文法の見た目(C系の波かっこ構文)は似ていますが、言語の設計思想は根本的に異なります。</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>観点</th><th>Java</th><th>JavaScript</th></tr>
+</thead>
+<tbody>
+<tr><td>開発元</td><td>Sun Microsystems(現Oracle)</td><td>Netscape(現在は標準化団体Ecma)</td></tr>
+<tr><td>型付け</td><td>静的型付け(コンパイル時に型チェック)</td><td>動的型付け(実行時に型が決まる)</td></tr>
+<tr><td>実行方式</td><td>コンパイルしてJVMで実行</td><td>ソースコードをエンジンが直接実行(内部でJIT)</td></tr>
+<tr><td>オブジェクト指向</td><td>クラスベース</td><td>プロトタイプベース(ES2015でclass構文追加)</td></tr>
+<tr><td>主な用途</td><td>業務システム、Androidアプリ</td><td>Webフロントエンド、サーバ(Node.js)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="compare">
+C#はJavaに強く影響を受けて作られた言語なので、「JavaとC#は親戚、JavaScriptは赤の他人」という関係です。ただし現代のJavaScript(ES2015以降)はclass構文やasync/awaitなどC#とよく似た書き味の機能を多数取り入れており、C#経験者にとって見た目はかなり親しみやすくなっています。<strong>見た目が似ているだけに、内部の動作原理の違い(動的型付け・プロトタイプ・イベントループ)で足をすくわれやすい</strong>ので、本ガイドではその違いを重点的に解説します。
+</div>
+
+<h3 id="sec1-3">1.3 ECMAScript標準とTC39</h3>
+
+<p>「JavaScript」という名称は実はOracleが商標を保有しているため、言語の標準仕様は<strong>ECMAScript(エクマスクリプト)</strong>という名前で策定されています。標準化団体<strong>Ecma International</strong>の技術委員会<strong>TC39</strong>(Technical Committee 39)が仕様を管理しており、仕様書の正式名称は「ECMA-262」です。</p>
+
+<ul>
+<li><strong>ECMAScript</strong> = 言語仕様(設計図)</li>
+<li><strong>JavaScript</strong> = その実装(実際に動くもの)の通称</li>
+</ul>
+
+<p>TC39にはGoogle、Apple、Microsoft、Mozilla、Bloombergなどの企業や個人が参加し、新機能は次の<strong>ステージ制</strong>で審議されます。</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>ステージ</th><th>名称</th><th>意味</th></tr>
+</thead>
+<tbody>
+<tr><td>Stage 0</td><td>Strawperson</td><td>アイデア段階</td></tr>
+<tr><td>Stage 1</td><td>Proposal</td><td>正式提案。課題と解決案の提示</td></tr>
+<tr><td>Stage 2</td><td>Draft</td><td>仕様の初稿ができた段階</td></tr>
+<tr><td>Stage 2.7</td><td>Approved for testing</td><td>仕様承認済み、テスト整備中(2023年新設)</td></tr>
+<tr><td>Stage 3</td><td>Candidate</td><td>仕様完成。ブラウザが実装を始める段階</td></tr>
+<tr><td>Stage 4</td><td>Finished</td><td>完成。次のECMAScript年次版に収録される</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>2015年のES2015(ES6)以降、ECMAScriptは<strong>毎年6月に新版をリリースする年次更新制</strong>になりました。Stage 4に到達した提案がその年の版に取り込まれる仕組みで、「ES2024」「ES2025」のように西暦で呼びます。</p>
+
+<h3 id="sec1-4">1.4 ブラウザ戦争とES5/ES6(2015)の転換点</h3>
+
+<p>JavaScriptの歴史はブラウザ競争の歴史そのものです。</p>
+
+<p><strong>第一次ブラウザ戦争(1995〜2001)</strong>: NetscapeとMicrosoft(Internet Explorer)が覇権を争い、MicrosoftはJavaScript互換の「JScript」を独自実装しました。両者の非互換性が開発者を苦しめ、これが標準化(ECMAScript)の動機となりました。IEの勝利後、2000年代前半は言語の進化が停滞します(ES4は仕様が野心的すぎて放棄されました)。</p>
+
+<p><strong>停滞からの復活(2008〜2009)</strong>: 2008年、GoogleがChromeと共に高速JavaScriptエンジン<strong>V8</strong>を発表。「JavaScriptは遅い」という常識を覆しました。2009年にはV8を使ってブラウザ外でJavaScriptを動かす<strong>Node.js</strong>が登場し、同年<strong>ES5</strong>が策定されて strict モードや <code>JSON</code> オブジェクトが標準化されました。</p>
+
+<p><strong>ES2015(ES6)― 最大の転換点(2015)</strong>: 実に6年ぶりのメジャー更新となった<strong>ES2015</strong>(策定中の通称「ES6」も今なお広く使われます)は、言語を根本から近代化しました。<code>let</code>/<code>const</code>、アロー関数、class構文、Promise、モジュール(import/export)、テンプレートリテラル、分割代入……現代のJavaScriptの基礎はほぼすべてES2015で導入されたものです。本ガイドも「ES2015以降のモダンな書き方」を標準として解説します。</p>
+
+<div class="note">
+「ES6」と「ES2015」は同じものです。ES6以前は版番号(ES3, ES5)、以降は年号(ES2015, ES2016...)で呼ぶ慣習に変わりました。求人票や記事で「ES6+」とあれば「モダンJavaScript」の意味です。
+</div>
+
+<h3 id="sec1-5">1.5 バージョン史</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>版</th><th>年</th><th>主な新機能</th></tr>
+</thead>
+<tbody>
+<tr><td>ES1</td><td>1997</td><td>初版標準化</td></tr>
+<tr><td>ES3</td><td>1999</td><td>正規表現、try/catch、switch。長く「基準」だった版</td></tr>
+<tr><td>ES4</td><td>―</td><td>(放棄)クラスや静的型を計画したが合意できず廃案</td></tr>
+<tr><td>ES5</td><td>2009</td><td>strictモード、JSON、Array.forEach/map等、getter/setter</td></tr>
+<tr><td>ES2015 (ES6)</td><td>2015</td><td><strong>let/const、アロー関数、class、Promise、モジュール、テンプレートリテラル、分割代入、Map/Set、ジェネレータ、Symbol</strong></td></tr>
+<tr><td>ES2016</td><td>2016</td><td>べき乗演算子(**)、Array.includes</td></tr>
+<tr><td>ES2017</td><td>2017</td><td><strong>async/await</strong>、Object.entries/values</td></tr>
+<tr><td>ES2018</td><td>2018</td><td>スプレッド構文のオブジェクト対応、非同期イテレーション、Promise.finally</td></tr>
+<tr><td>ES2019</td><td>2019</td><td>Array.flat/flatMap、Object.fromEntries、catch引数省略</td></tr>
+<tr><td>ES2020</td><td>2020</td><td><strong>オプショナルチェーン(?.)、Nullish合体(??)</strong>、BigInt、Promise.allSettled、動的import、globalThis</td></tr>
+<tr><td>ES2021</td><td>2021</td><td>String.replaceAll、Promise.any、論理代入演算子(&amp;&amp;=等)、数値区切り(1_000_000)</td></tr>
+<tr><td>ES2022</td><td>2022</td><td>クラスフィールド、プライベートフィールド(#)、トップレベルawait、Array.at、Error.cause</td></tr>
+<tr><td>ES2023</td><td>2023</td><td>非破壊配列メソッド(toSorted/toReversed/toSpliced/with)、findLast</td></tr>
+<tr><td>ES2024</td><td>2024</td><td>Object.groupBy/Map.groupBy、Promise.withResolvers、正規表現vフラグ、Atomics.waitAsync</td></tr>
+<tr><td>ES2025</td><td>2025</td><td>イテレータヘルパー(Iterator.prototype.map等)、Setの集合演算(union/intersection等)、Promise.try、RegExp.escape、重複名前付きキャプチャグループ、Import Attributes(JSONモジュール)、Float16Array、Intl.DurationFormat</td></tr>
+<tr><td>ES2026</td><td>2026</td><td>Array.fromAsync、Error.isError、Math.sumPrecise、JSON.parseのソーステキストアクセスなど(2026年6月最終化)。<strong>Temporal API</strong>(次世代日時API)も2026年にStage 4へ到達し、Chrome/Firefox/Edgeで利用可能に</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note">
+<strong>2026年7月時点の最新状況:</strong> 言語仕様の最新版は<strong>ECMAScript 2026</strong>。ただし実務では「特定の版」を意識するより、「使いたい機能が対象ブラウザ/Node.jsで使えるか」を<a target="_blank" rel="noopener" href="https://caniuse.com/">Can I use</a>やMDNの互換性表で確認するのが普通です。長年の懸案だった日時APIの刷新(Temporal)がようやく主要ブラウザに実装され始めたのが近年最大のトピックです。
+</div>
+
+<h3 id="sec1-6">1.6 実行環境の多様さ</h3>
+
+<p>JavaScriptそのものは「言語」であり、動かすには<strong>実行環境(ランタイム)</strong>が必要です。2026年現在の主要ランタイムは次の通りです。</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>実行環境</th><th>エンジン</th><th>特徴</th><th>2026年7月時点</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>ブラウザ</strong>(Chrome/Edge/Firefox/Safari)</td><td>V8 / SpiderMonkey / JavaScriptCore</td><td>DOM操作・UI構築。JavaScript本来の主戦場</td><td>常時自動更新</td></tr>
+<tr><td><strong>Node.js</strong></td><td>V8</td><td>サーバサイドの事実上の標準。npmエコシステムが最大の武器</td><td><strong>v24がActive LTS</strong>、v22がMaintenance LTS、v26がCurrent(2026年10月にLTS化予定)</td></tr>
+<tr><td><strong>Deno</strong></td><td>V8</td><td>Node.js作者Ryan Dahlによる「Node.jsの反省版」。セキュリティ既定拒否・TypeScript標準対応</td><td>v2.x系。npm互換性を獲得し実用段階</td></tr>
+<tr><td><strong>Bun</strong></td><td>JavaScriptCore</td><td>速度特化のオールインワン(ランタイム+パッケージ管理+バンドラ+テスト)</td><td>v1.3系。起動・HTTP処理の速さで人気拡大</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>初心者はまず<strong>ブラウザ + Node.js</strong>の2つを押さえれば十分です。DenoとBunは「そういう選択肢もある」と知っておく程度で構いません(Node.jsの知識はほぼそのまま通用します)。</p>
+
+<div class="compare">
+.NETの世界で例えると、「C#という言語」に対して「.NET Framework / .NET (Core) / Mono / Unity」と複数のランタイムがあるのと同じ構図です。ECMAScript=言語仕様(C#でいうC#言語仕様)、V8=ランタイム実装(CLR相当)、Node.js=ランタイム+標準ライブラリ+ツール群(.NET SDK相当)と対応付けられます。
+</div>
+
+<h3 id="sec1-7">1.7 JavaScriptエンジンの仕組み(V8とJIT)</h3>
+
+<p>JavaScriptは「インタープリタ言語」と説明されることが多いですが、現代のエンジンの実態はもっと高度です。Google製の<strong>V8</strong>(Chrome、Edge、Node.jsで使用)を例に取ると、コードは次の段階を経て実行されます。</p>
+
+<ol>
+<li><strong>パース(Parse)</strong>: ソースコードを解析し、AST(抽象構文木)を生成する</li>
+<li><strong>インタープリタ(Ignition)</strong>: ASTをバイトコードに変換し、すぐに実行を開始する(起動が速い)</li>
+<li><strong>プロファイリング</strong>: 実行中に「何度も呼ばれる関数(ホットスポット)」を監視する</li>
+<li><strong>JITコンパイル(TurboFan等)</strong>: ホットな関数を、実行時に観測した型情報を使ってネイティブ機械語に最適化コンパイルする</li>
+<li><strong>脱最適化(Deoptimization)</strong>: 「この変数はずっと数値」という仮定が崩れたら(急に文字列が入る等)、最適化を捨ててバイトコード実行に戻る</li>
+</ol>
+
+<p><strong>JIT(Just-In-Time)コンパイル</strong>とは「実行しながら、その場で機械語に翻訳する」方式です。動的型付け言語でありながらC言語に迫る速度を出せることがあるのは、このJITのおかげです。逆に言えば、<strong>同じ変数に様々な型を入れ替えて使うコードはJITの最適化を妨げ、遅くなります</strong>。「動的型付けだが、型は一貫させて書く」のが良いコードの鉄則です。</p>
+
+<div class="compare">
+C#も「C#→IL(中間言語)→JITで機械語」という流れなので、JITという概念自体はC#と共通です。違いは、C#はコンパイル時に型が確定しているのでJITが素直に最適化できるのに対し、JavaScriptのJITは「実行時の観測に基づく推測」で最適化し、推測が外れたらやり直す(脱最適化)という投機的な動きをする点です。
+</div>
+
+<p>ガベージコレクション(GC)もエンジンの重要な仕事です。V8は世代別GC(短命なオブジェクトを高速に回収するScavenger + 長寿命オブジェクト用のMark-Sweep/Mark-Compact)を採用しており、C#/.NETの世代別GCと考え方はよく似ています。開発者が<code>free</code>やメモリ解放を書く必要はありません。</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec2">
+<h2>2. 実行環境と実行モデル</h2>
+
+<h3 id="sec2-1">2.1 ブラウザのJavaScript</h3>
+
+<p>まず、Webページが表示される仕組みをおさらいします。ブラウザがサーバからHTMLを受け取ると、HTMLを解析して<strong>DOM(Document Object Model)</strong>というオブジェクトの木構造を作り、画面に描画します。JavaScriptはこのDOMを読み書きすることで、ページに動きを与えます。</p>
+
+<p>HTMLからJavaScriptを読み込む方法は<code>&lt;script&gt;</code>タグです。</p>
+
+<p class="code-caption">HTMLへのJavaScriptの組み込み方3種</p>
+<pre><code>&lt;!-- 方法1: インライン(HTMLに直接書く。小規模な実験用) --&gt;
+&lt;script&gt;
+  console.log("こんにちは");
+&lt;/script&gt;
+
+&lt;!-- 方法2: 外部ファイル + defer(HTML解析完了後に実行。伝統的な推奨) --&gt;
+&lt;script src="app.js" defer&gt;&lt;/script&gt;
+
+&lt;!-- 方法3: ESモジュールとして読み込み(モダンな推奨。deferは自動で効く) --&gt;
+&lt;script type="module" src="main.js"&gt;&lt;/script&gt;</code></pre>
+
+<div class="warning">
+<code>&lt;script&gt;</code>を<code>&lt;head&gt;</code>内に<code>defer</code>なしで書くと、<strong>その時点でHTML解析が止まりスクリプトが実行される</strong>ため、「まだ存在しないDOM要素を操作しようとしてnullエラー」になる古典的な罠があります。<code>defer</code>属性を付けるか、<code>type="module"</code>を使うか、<code>&lt;/body&gt;</code>直前に置くのが定石です。
+</div>
+
+<p>ブラウザ環境では、DOM操作(<code>document</code>)、通信(<code>fetch</code>)、タイマー(<code>setTimeout</code>)などの<strong>Web API</strong>が使えます。重要なのは、<strong>これらはJavaScript言語仕様(ECMAScript)の一部ではなく、ブラウザが提供する機能</strong>だという点です。だからNode.jsには<code>document</code>がありません。</p>
+
+<h3 id="sec2-2">2.2 サーバのJavaScript(Node.js)</h3>
+
+<p><strong>Node.js</strong>は、ChromeのV8エンジンをブラウザから取り出し、サーバで使える機能(ファイル読み書き、ネットワーク、プロセス操作など)を付け加えたランタイムです。2009年にRyan Dahlが発表しました。</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>観点</th><th>ブラウザ</th><th>Node.js</th></tr>
+</thead>
+<tbody>
+<tr><td>グローバルオブジェクト</td><td><code>window</code>(共通名は<code>globalThis</code>)</td><td><code>global</code>(共通名は<code>globalThis</code>)</td></tr>
+<tr><td>DOM操作(document)</td><td>○</td><td>×(DOMが存在しない)</td></tr>
+<tr><td>ファイルシステム</td><td>×(セキュリティ上不可)</td><td>○(<code>node:fs</code>)</td></tr>
+<tr><td>ネットワークサーバ</td><td>×</td><td>○(<code>node:http</code>等)</td></tr>
+<tr><td>fetch / setTimeout / console</td><td>○</td><td>○(現在はNodeにも実装済み)</td></tr>
+<tr><td>パッケージ管理</td><td>(バンドラ経由)</td><td>npm</td></tr>
+<tr><td>主な用途</td><td>UI、画面制御</td><td>Web APIサーバ、CLIツール、ビルドツール、バッチ処理</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>言語は同じ、使えるAPIが違う</strong>――これが本質です。<code>const x = [1,2,3].map(n =&gt; n * 2)</code>のような純粋な言語機能はどちらでも同じように動きます。</p>
+
+<div class="compare">
+Windowsエンジニアの感覚では、Node.jsは「JavaScript版のPowerShell実行環境+IISアプリケーションホスト」のような存在です。<code>node script.js</code>でスクリプトを実行でき(PowerShell的用途)、<code>node server.js</code>で常駐Webサーバにもなります(IIS+ASP.NET的用途)。ちなみにSQL Server 2017以降の「Machine Learning Services」がR/Pythonを内蔵したように、Azure FunctionsやSQL関連ツール(sqlcmdの新版など)の多くもNode.js製です。
+</div>
+
+<h3 id="sec2-3">2.3 シングルスレッドとイベントループ</h3>
+
+<p>JavaScriptの実行モデル最大の特徴は、<strong>コードを実行するスレッドが1本しかない(シングルスレッド)</strong>ことです。C#のようにスレッドを生成して並列実行する、という発想が基本的にありません。</p>
+
+<p>「1本のスレッドでWebサーバが成立するのか?」――成立します。その鍵が<strong>イベントループ(Event Loop)</strong>と<strong>ノンブロッキングI/O</strong>です。</p>
+
+<p>ポイントは、<strong>時間のかかる処理(ファイル読み込み、DB問い合わせ、HTTP通信)はJavaScriptのスレッドの外で行われる</strong>ことです。JavaScriptは「この処理をお願いします。終わったらこの関数(コールバック)を呼んでください」と依頼だけして、すぐ次の仕事に移ります。処理が終わると、コールバックが「キュー(待ち行列)」に積まれ、イベントループがそれを順番に実行します。</p>
+
+<p class="code-caption">イベントループの概念図(テキスト図解)</p>
+<pre><code>┌──────────────────────────────────────────────────────┐
+│                    JavaScript エンジン                 │
+│                                                      │
+│   ┌────────────────┐        ┌────────────────────┐  │
+│   │  コールスタック   │        │  ヒープ(メモリ)      │  │
+│   │  (実行中の関数)  │        │                    │  │
+│   └───────▲────────┘        └────────────────────┘  │
+└───────────┃──────────────────────────────────────────┘
+            ┃ ⑤スタックが空になったら
+            ┃   キューから1つ取り出して実行
+   ┌────────┻─────────┐
+   │   イベントループ    │ ←― ぐるぐる回り続ける監視役
+   └────────▲─────────┘
+            ┃ ④完了したコールバックが並ぶ
+ ┌──────────┻───────────────────────────┐
+ │ マイクロタスクキュー(Promise系。最優先)  │
+ ├──────────────────────────────────────┤
+ │ タスクキュー(setTimeout、クリック等)     │
+ └──────────▲───────────────────────────┘
+            ┃ ③処理完了を通知
+ ┌──────────┻───────────────────────────┐
+ │ 外部の仕事場(ブラウザのWeb API /        │
+ │ Node.jsのlibuvスレッドプール・OS)       │
+ │  ・タイマー計測  ・ファイルI/O            │
+ │  ・HTTP通信     ・DBアクセス            │ ←― ②時間のかかる仕事はここで実行
+ └──────────────────────────────────────┘
+            ▲
+            ┃ ①「お願いします」と依頼(ノンブロッキング)</code></pre>
+
+<p class="code-caption">実行順序を体感するコード</p>
+<pre><code>console.log("1: 同期処理(最初)");
+
+setTimeout(() =&gt; {
+  console.log("4: setTimeout(タスクキュー)");
+}, 0);  // 0ミリ秒後でも「即実行」ではない!
+
+Promise.resolve().then(() =&gt; {
+  console.log("3: Promise(マイクロタスクキュー)");
+});
+
+console.log("2: 同期処理(最後)");
+
+// 出力順:
+// 1: 同期処理(最初)
+// 2: 同期処理(最後)
+// 3: Promise(マイクロタスクキュー)
+// 4: setTimeout(タスクキュー)</code></pre>
+
+<p>なぜこの順序になるのか。<strong>①同期コードが最後まで実行され、②コールスタックが空になったらマイクロタスク(Promise)を全部実行し、③その後にタスクキュー(setTimeout等)から1つ実行する</strong>――これがイベントループの1周です。</p>
+
+<div class="compare">
+C#のASP.NETは「リクエストごとにスレッドプールのスレッドを割り当てる」モデル、Node.jsは「1本のスレッドが全リクエストを高速に切り回す」モデルです。C#の<code>async/await</code>+<code>Task</code>も内部ではスレッドを解放して似た効果を得ますが、JavaScriptには「同期的にブロックして待つ」選択肢がそもそもありません(<code>Thread.Sleep</code>や<code>Task.Result</code>での待機に相当するものが原則ない)。だからJavaScriptでは非同期処理が「オプション」ではなく「必修科目」なのです(第12章で詳説)。
+</div>
+
+<div class="warning">
+シングルスレッドの重大な帰結: <strong>重い計算(ループで数秒かかる処理など)を書くと、その間すべてが止まります。</strong>ブラウザなら画面がフリーズし、Node.jsサーバなら全ユーザーへの応答が止まります。CPU負荷の高い処理は、Worker(ブラウザ)/worker_threads(Node.js)という別スレッド機構に逃がすか、小さく分割する必要があります。
+</div>
+
+<h3 id="sec2-4">2.4 コールスタック・タスクキュー・マイクロタスク</h3>
+
+<p>用語を整理します。</p>
+
+<ul>
+<li><strong>コールスタック(Call Stack)</strong>: 現在実行中の関数の積み重ね。関数を呼ぶと積まれ(push)、returnすると降ろされる(pop)。エラー時に表示される「スタックトレース」はこれの写しです。</li>
+<li><strong>タスクキュー(Task Queue / マクロタスク)</strong>: <code>setTimeout</code>/<code>setInterval</code>のコールバック、クリックなどのUIイベント、I/O完了などが並ぶ列。イベントループ1周につき<strong>1つだけ</strong>処理されます。</li>
+<li><strong>マイクロタスクキュー(Microtask Queue)</strong>: <code>Promise.then</code>/<code>await</code>の続き、<code>queueMicrotask</code>が並ぶ列。<strong>タスクよりも優先</strong>され、スタックが空になるたびに<strong>キューが空になるまで全部</strong>処理されます。</li>
+</ul>
+
+<p class="code-caption">マイクロタスクがタスクに割り込む例</p>
+<pre><code>setTimeout(() =&gt; console.log("タスクA"), 0);
+setTimeout(() =&gt; console.log("タスクB"), 0);
+
+Promise.resolve()
+  .then(() =&gt; console.log("マイクロ1"))
+  .then(() =&gt; console.log("マイクロ2"));  // thenの連鎖もマイクロタスク
+
+// 出力: マイクロ1 → マイクロ2 → タスクA → タスクB
+// マイクロタスクは「全部」先に処理されてから、タスクが1つずつ処理される</code></pre>
+
+<div class="warning">
+マイクロタスクを無限に生成し続けると(<code>then</code>の中で次々に<code>Promise</code>を作るなど)、タスクキューに永遠に順番が回らず、画面描画やイベント処理が止まります。「マイクロタスクは描画より優先される」ことは知識として重要です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec3">
+<h2>3. 環境構築(Windows)</h2>
+
+<h3 id="sec3-1">3.1 Node.jsのインストール</h3>
+
+<p>JavaScriptを学ぶだけならブラウザだけでも可能ですが、本格的に開発するならNode.jsを入れましょう。Windowsでの選択肢は主に3つです。</p>
+
+<h4>方法1: 公式インストーラ(最も簡単・初心者推奨)</h4>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://nodejs.org/ja">https://nodejs.org/ja</a> にアクセス</li>
+<li><strong>LTS版(2026年7月時点ではv24系)</strong>のWindowsインストーラ(.msi)をダウンロード
+  <ul><li>LTS(Long Term Support)= 長期サポート版。企業利用・学習はこちら一択</li>
+  <li>Current = 最新機能版(現在v26系。2026年10月にLTS化予定)。新機能をいち早く試したい人向け</li></ul></li>
+<li>ダウンロードした .msi をダブルクリックし、すべて既定値のまま「Next」で完了(npmも同時に入ります)</li>
+<li>確認: PowerShellを<strong>新しく開いて</strong>次を実行</li>
+</ol>
+
+<p class="code-caption">インストール確認(PowerShell)</p>
+<pre><code>PS C:\&gt; node -v
+v24.4.0        # ← v24.x.x が表示されればOK
+
+PS C:\&gt; npm -v
+11.4.2         # ← npm(パッケージ管理ツール)のバージョン</code></pre>
+
+<div class="warning">
+インストール前から開いていたPowerShell/コマンドプロンプトでは、環境変数PATHが古いままなので<code>node</code>コマンドが認識されません。「'node' は認識されていません」と出たら、まずウィンドウを開き直してください。
+</div>
+
+<h4>方法2: fnm(バージョン切り替えツール。中級者向け)</h4>
+<p>実務では「プロジェクトAはNode 22、プロジェクトBはNode 24」のように複数バージョンを使い分ける場面があり、<strong>fnm(Fast Node Manager)</strong>などのバージョンマネージャが便利です。</p>
+
+<p class="code-caption">wingetでfnmを導入し、Node.js LTSを入れる(PowerShell)</p>
+<pre><code>winget install Schniz.fnm
+# PowerShellプロファイルに fnm env の初期化設定を追加した後:
+fnm install --lts     # 最新LTSをインストール
+fnm use lts-latest    # 使用バージョンを切り替え
+node -v</code></pre>
+
+<h4>方法3: winget で直接インストール</h4>
+<pre><code>winget install OpenJS.NodeJS.LTS</code></pre>
+
+<div class="compare">
+SQL Serverで「SQL Server 2019と2022を別インスタンスで併存させる」ことがあるように、Node.jsもプロジェクトごとにバージョンを併存させる文化があります。ただしNode.jsは軽量なので、fnmでの切り替えは一瞬です。まずは公式インストーラのLTS一本で始めて、必要になったらfnmに移行すれば十分です。
+</div>
+
+<h3 id="sec3-2">3.2 node REPLを触ってみる</h3>
+
+<p><strong>REPL(Read-Eval-Print Loop)</strong>とは、1行ずつコードを入力して即座に結果を確認できる対話環境です。SQL Serverでいう「SSMSのクエリウィンドウで1文ずつ実行する」感覚に近い、実験用の道具です。</p>
+
+<p class="code-caption">REPLの起動と操作(PowerShellで node と入力)</p>
+<pre><code>PS C:\&gt; node
+Welcome to Node.js v24.4.0.
+Type ".help" for more information.
+&gt; 1 + 2
+3
+&gt; "Hello" + " " + "World"
+'Hello World'
+&gt; const nums = [1, 2, 3, 4, 5];
+undefined
+&gt; nums.filter(n =&gt; n % 2 === 0)
+[ 2, 4 ]
+&gt; .exit          // 終了(Ctrl+C 2回でも可)</code></pre>
+
+<h3 id="sec3-3">3.3 VS Codeのセットアップ</h3>
+
+<p>エディタは<strong>Visual Studio Code</strong>が事実上の標準です(奇しくもMicrosoft製、しかも本体の大部分がTypeScript/JavaScript製)。</p>
+
+<ol>
+<li><a target="_blank" rel="noopener" href="https://code.visualstudio.com/">https://code.visualstudio.com/</a> からインストール(または<code>winget install Microsoft.VisualStudioCode</code>)</li>
+<li>おすすめ拡張機能(左のブロックアイコン → 検索してInstall):
+  <ul>
+  <li><strong>Japanese Language Pack</strong> ― UI日本語化</li>
+  <li><strong>ESLint</strong> ― コードの問題を自動検出(第19章参照)</li>
+  <li><strong>Prettier</strong> ― コード自動整形</li>
+  <li><strong>Code Runner</strong> ― Ctrl+Alt+Nでスクリプト即実行(任意)</li>
+  </ul></li>
+<li>フォルダを開いて作業するのが基本スタイル: <code>ファイル → フォルダーを開く</code></li>
+<li>統合ターミナル(Ctrl+@)からそのまま<code>node</code>コマンドを実行できます</li>
+</ol>
+
+<div class="note">
+VS CodeのJavaScript補完(IntelliSense)は、内部的にTypeScriptの言語エンジンで動いています。JSDocコメントや型定義ファイルがあると、C#のVisual Studioに近い精度の補完が効きます。フル機能のVisual StudioでもNode.js開発は可能ですが、JavaScript界隈の情報はほぼVS Code前提です。
+</div>
+
+<h3 id="sec3-4">3.4 ブラウザDevToolsコンソールの使い方(F12)</h3>
+
+<p>ブラウザに内蔵された開発者ツール(DevTools)は、JavaScript学習の最強の味方です。<strong>Microsoft EdgeまたはChromeでF12キー</strong>(またはCtrl+Shift+I)を押すと開きます。</p>
+
+<ul>
+<li><strong>Console(コンソール)タブ</strong>: JavaScriptのREPL。その場でコードを実行できる。<code>console.log</code>の出力先でもある</li>
+<li><strong>Elements(要素)タブ</strong>: 現在のDOMツリーを表示・編集できる</li>
+<li><strong>Sources(ソース)タブ</strong>: ブレークポイントを置いてステップ実行(デバッガ)</li>
+<li><strong>Network(ネットワーク)タブ</strong>: 通信内容の確認(fetchのデバッグに必須)</li>
+</ul>
+
+<p class="code-caption">コンソールで試してみる(F12 → Consoleタブに入力)</p>
+<pre><code>&gt; document.title
+'現在見ているページのタイトルが表示される'
+&gt; alert("こんにちは!")       // ダイアログが出る
+&gt; document.body.style.backgroundColor = "lightyellow"
+// ページの背景色がその場で変わる(リロードで元に戻る)</code></pre>
+
+<div class="compare">
+DevToolsコンソールは「Webページに対するSSMS」だと思ってください。SSMSで稼働中のDBに直接クエリを打って調査するように、コンソールで動作中のページの状態を調査・実験できます。変更はメモリ上だけなので、リロードすれば元通りです。
+</div>
+
+<h3 id="sec3-5">3.5 最初のスクリプト実行</h3>
+
+<h4>パターン1: Node.jsで実行</h4>
+
+<p class="code-caption">hello.js を作成</p>
+<pre><code>// hello.js
+const name = "世界";
+console.log(`こんにちは、${name}!`);      // テンプレートリテラル(後述)
+console.log("今日は " + new Date().toLocaleDateString("ja-JP"));</code></pre>
+
+<p class="code-caption">実行(PowerShell)</p>
+<pre><code>PS C:\work&gt; node hello.js
+こんにちは、世界!
+今日は 2026/7/5</code></pre>
+
+<h4>パターン2: HTMLから読み込んでブラウザで実行</h4>
+
+<p class="code-caption">index.html を作成(hello.jsと同じフォルダ)</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ja"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;初めてのJavaScript&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1 id="greeting"&gt;読み込み中...&lt;/h1&gt;
+  &lt;script&gt;
+    // DOM(ページの要素)を書き換える
+    const el = document.getElementById("greeting");
+    el.textContent = "こんにちは、JavaScript!";
+    console.log("コンソールにも出力(F12で確認)");
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+<p>index.htmlをダブルクリックしてブラウザで開くと、見出しが書き換わります。F12のConsoleにログも出ています。<strong>同じ言語が、nodeコマンドでもブラウザでも動く</strong>ことを体感してください。</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec4">
+<h2>4. 基本文法</h2>
+
+<h3 id="sec4-1">4.1 文と式</h3>
+
+<p>JavaScriptのコードは<strong>文(statement)</strong>の並びで構成されます。文の中には<strong>式(expression)</strong>が含まれます。</p>
+
+<ul>
+<li><strong>式</strong>: 評価すると<strong>値になる</strong>もの。<code>1 + 2</code>、<code>x * 10</code>、<code>func()</code>、<code>a ? b : c</code></li>
+<li><strong>文</strong>: 処理の単位。<code>if (...) {...}</code>、<code>for (...)</code>、変数宣言など。値にならない</li>
+</ul>
+
+<p class="code-caption">式と文の区別が実益を持つ例</p>
+<pre><code>// if文は「文」なので値を返せない → 三項演算子(式)を使う
+const status = score &gt;= 60 ? "合格" : "不合格";
+
+// 関数の引数には「式」しか書けない
+console.log(score &gt;= 60 ? "合格" : "不合格");   // OK
+// console.log(if (score &gt;= 60) {...});         // 構文エラー!</code></pre>
+
+<div class="compare">
+T-SQLの<code>CASE WHEN ... THEN ... END</code>が「値を返す式」であり、<code>IF ... BEGIN ... END</code>が「値を返さない制御文」であるのと全く同じ関係が、JavaScriptの三項演算子(<code>? :</code>)とif文の間にあります。
+</div>
+
+<h3 id="sec4-2">4.2 セミコロンとASIの罠</h3>
+
+<p>JavaScriptの文はセミコロン(<code>;</code>)で終わります。ただし、<strong>ASI(Automatic Semicolon Insertion:自動セミコロン挿入)</strong>という仕様があり、セミコロンを省略しても多くの場合は行末に自動補完されて動いてしまいます。</p>
+
+<div class="warning">
+<strong>ASIの罠:</strong> 自動挿入のルールは直感に反する場合があります。特に有名なのが「returnの後の改行」です。
+<pre><code>function getUser() {
+  return          // ← ここでASIが「return;」と解釈してしまう!
+  {
+    name: "佐藤"
+  };
+}
+console.log(getUser());   // undefined(オブジェクトが返らない!)
+
+// 正しくは、returnと同じ行で開始する
+function getUser2() {
+  return {
+    name: "佐藤"
+  };
+}</code></pre>
+また、<code>(</code> や <code>[</code> で始まる行は前の行と連結されて解釈される罠もあります。<strong>結論: セミコロンは常に書く</strong>(Prettier等のフォーマッタに任せれば自動で統一されます)。本ガイドのコードもすべてセミコロンを付けます。
+</div>
+
+<h3 id="sec4-3">4.3 コメント</h3>
+
+<p class="code-caption">コメントの書き方</p>
+<pre><code>// 1行コメント
+
+/*
+   複数行コメント
+   (T-SQLと同じ記法)
+*/
+
+/**
+ * JSDocコメント。関数やクラスの説明に使う書式。
+ * VS Codeがこれを読んで補完・型ヒントを出してくれる。
+ * @param {number} price - 税抜価格
+ * @param {number} [rate=0.1] - 税率(省略時0.1)
+ * @returns {number} 税込価格
+ */
+function withTax(price, rate = 0.1) {
+  return Math.round(price * (1 + rate));
+}</code></pre>
+
+<div class="note">
+JSDocは「コメントによる型注釈」で、TypeScriptを導入せずに型チェックの恩恵を一部受けられる仕組みです。C#のXMLドキュメントコメント(<code>///</code>)に相当します。
+</div>
+
+<h3 id="sec4-4">4.4 strictモード</h3>
+
+<p>ES5で導入された<strong>strictモード</strong>は、「昔の緩すぎる仕様」を無効化し、危険なコードをエラーにしてくれる動作モードです。ファイルまたは関数の先頭に<code>"use strict";</code>と書くと有効になります。</p>
+
+<p class="code-caption">strictモードの効果</p>
+<pre><code>"use strict";
+
+x = 10;            // ReferenceError!(非strictでは暗黙のグローバル変数になってしまう)
+delete Object.prototype;   // TypeError!(非strictでは黙って失敗)
+
+function f(a, a) {}        // SyntaxError! 引数名の重複禁止</code></pre>
+
+<div class="note">
+<strong>ESモジュール(import/export を使うファイル)とclass構文の内部は、自動的にstrictモードになります。</strong>モダンな開発では実質常時strictです。古い書き方(CommonJSや素の script タグ)のファイルでは、先頭に<code>"use strict";</code>を書く習慣をつけましょう。
+</div>
+
+<h3 id="sec4-5">4.5 識別子と予約語</h3>
+
+<ul>
+<li>変数・関数名に使える文字: 英字、数字(先頭不可)、<code>_</code>、<code>$</code>(Unicode文字も可だが慣習的に英数字を使う)</li>
+<li><strong>大文字と小文字は区別</strong>: <code>userName</code>と<code>username</code>は別物(T-SQLの既定の照合順序と違うので注意!)</li>
+<li>予約語(<code>if</code>, <code>for</code>, <code>class</code>, <code>return</code>, <code>let</code>, <code>const</code>など)は変数名に使えない</li>
+<li>慣習: 変数・関数は<code>camelCase</code>、クラスは<code>PascalCase</code>、定数は<code>UPPER_SNAKE_CASE</code>(第19章参照)</li>
+</ul>
+
+<h3 id="sec4-6">4.6 リテラル</h3>
+
+<p><strong>リテラル(literal)</strong>とは、コードに直接書く値の表記法です。</p>
+
+<p class="code-caption">数値リテラル</p>
+<pre><code>const int1 = 42;           // 10進数
+const float1 = 3.14;       // 小数
+const exp1 = 1.5e3;        // 指数表記(1500)
+const hex = 0xFF;          // 16進数(255)
+const oct = 0o755;         // 8進数(493)
+const bin = 0b1010;        // 2進数(10)
+const big = 123456789012345678901234567890n;  // BigInt(末尾n)
+const readable = 1_000_000;  // 数値区切り(ES2021)。100万</code></pre>
+
+<p class="code-caption">文字列リテラル ― 3種類の引用符</p>
+<pre><code>const s1 = "ダブルクォート";
+const s2 = 'シングルクォート';   // s1と機能は同じ。チームでどちらかに統一する
+const s3 = `バッククォート(テンプレートリテラル)`;
+
+// テンプレートリテラルの2大機能(ES2015)
+const name = "田中";
+const age = 30;
+
+// ① 式の埋め込み: ${ } の中に任意の式を書ける
+console.log(`${name}さんは${age}歳、来年は${age + 1}歳`);
+// → 田中さんは30歳、来年は31歳
+
+// ② 複数行文字列(改行をそのまま書ける)
+const sql = `
+  SELECT *
+  FROM   Employees
+  WHERE  Age &gt;= ${age}
+`;
+
+// エスケープシーケンス
+const esc = "改行\nタブ\t円記号\\ 引用符\" Unicodeあ";  // あ = あ</code></pre>
+
+<div class="compare">
+テンプレートリテラルの<code>${...}</code>はC#の文字列補間<code>$"{name}さん"</code>と同じ発想です。C#が<code>$"..."</code>と<code>@"..."</code>(逐語)を別々の記号にしているのに対し、JavaScriptのバッククォートは補間と複数行を1つで兼ねます。<strong>注意:</strong> 上のSQL例のように文字列連結でSQLを組み立てるのはSQLインジェクションの温床です。実際のDB接続ではパラメータ化クエリを使います(第18章(c)で詳説)。
+</div>
+
+<p class="code-caption">その他のリテラル</p>
+<pre><code>const flag = true;                  // 真偽値リテラル(true / false)
+const nothing = null;               // nullリテラル
+const re = /\d{3}-\d{4}/g;          // 正規表現リテラル(第15章で詳説)
+
+const person = {                    // オブジェクトリテラル(第9章)
+  name: "鈴木",
+  age: 28,
+};
+
+const list = [1, 2, 3];             // 配列リテラル(第11章)</code></pre>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec5">
+<h2>5. 変数と型</h2>
+
+<h3 id="sec5-1">5.1 var / let / const の違い</h3>
+
+<p>変数宣言のキーワードは3つありますが、<strong>現代のルールは明快です: 基本は<code>const</code>、再代入が必要なときだけ<code>let</code>、<code>var</code>は使わない。</strong></p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>観点</th><th>var(ES5以前・非推奨)</th><th>let(ES2015)</th><th>const(ES2015)</th></tr>
+</thead>
+<tbody>
+<tr><td>再代入</td><td>可</td><td>可</td><td><strong>不可</strong></td></tr>
+<tr><td>再宣言(同名で二度宣言)</td><td>可(バグの温床)</td><td>不可(エラー)</td><td>不可(エラー)</td></tr>
+<tr><td>スコープ</td><td><strong>関数スコープ</strong></td><td>ブロックスコープ</td><td>ブロックスコープ</td></tr>
+<tr><td>ホイスティング時の挙動</td><td>undefinedで初期化される</td><td>TDZ(参照でエラー)</td><td>TDZ(参照でエラー)</td></tr>
+<tr><td>グローバル宣言時</td><td>windowのプロパティになる</td><td>ならない</td><td>ならない</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="code-caption">スコープの違い ― varは「ブロックを無視する」</p>
+<pre><code>function testVar() {
+  if (true) {
+    var x = 1;     // varは関数全体がスコープ
+    let y = 2;     // letはこの { } 内だけがスコープ
+  }
+  console.log(x);  // 1 ← ブロックの外から見えてしまう!
+  console.log(y);  // ReferenceError: y is not defined(正しい挙動)
+}</code></pre>
+
+<p class="code-caption">constの「不変」はあくまで再代入禁止 ― 中身は変えられる</p>
+<pre><code>const n = 1;
+// n = 2;                // TypeError: Assignment to constant variable.
+
+const arr = [1, 2, 3];
+arr.push(4);             // OK! 配列の中身の変更は再代入ではない
+console.log(arr);        // [1, 2, 3, 4]
+
+const obj = { name: "佐藤" };
+obj.name = "鈴木";        // OK! プロパティ変更も再代入ではない
+// obj = {};             // これはTypeError(変数自体の再代入)</code></pre>
+
+<div class="compare">
+C#の<code>const</code>はコンパイル時定数、<code>readonly</code>は再代入禁止フィールドですが、JavaScriptの<code>const</code>はC#の<code>readonly</code>に近い概念です(参照の付け替え禁止であって、参照先オブジェクトの変更は可能)。オブジェクトの中身まで凍結したい場合は<code>Object.freeze()</code>を使います(第9章)。
+</div>
+
+<h3 id="sec5-2">5.2 ホイスティングとTDZ</h3>
+
+<p><strong>ホイスティング(hoisting:巻き上げ)</strong>とは、変数・関数の「宣言」がスコープの先頭に引き上げられたかのように扱われる仕様です。</p>
+
+<p class="code-caption">varのホイスティング ― 静かにundefinedになる罠</p>
+<pre><code>console.log(a);   // undefined(エラーにならない!宣言だけ巻き上げられ、代入はまだ)
+var a = 10;
+console.log(a);   // 10
+
+// 上のコードはエンジンにはこう見えている:
+// var a;             ← 宣言部分が先頭に巻き上げ(undefinedで初期化)
+// console.log(a);    ← undefined
+// a = 10;            ← 代入は元の位置
+// console.log(a);</code></pre>
+
+<p><code>let</code>/<code>const</code>も実は巻き上げ自体は起きますが、<strong>宣言行に到達するまで「未初期化」状態</strong>になり、その間に参照するとエラーになります。この期間を<strong>TDZ(Temporal Dead Zone:一時的死角)</strong>と呼びます。</p>
+
+<p class="code-caption">let/constのTDZ ― 早期にエラーで気づける</p>
+<pre><code>console.log(b);   // ReferenceError: Cannot access 'b' before initialization
+let b = 20;</code></pre>
+
+<div class="warning">
+「varはエラーにならずundefinedが流れてバグが潜伏する」「let/constは即エラーで発見できる」――これがvar非推奨の最大の理由です。既存コードやネット上の古い記事ではvarを見かけますが、新規コードでは使わないでください。
+</div>
+
+<p>関数宣言(<code>function f() {}</code>形式)は<strong>本体ごと</strong>巻き上げられるため、定義より前の行で呼び出せます(第8章参照)。</p>
+
+<h3 id="sec5-3">5.3 データ型 ― プリミティブ7種+オブジェクト</h3>
+
+<p>JavaScriptの値は、<strong>プリミティブ(primitive:基本型)7種類</strong>と<strong>オブジェクト</strong>に大別されます。プリミティブは不変(immutable)な単一の値、オブジェクトはプロパティの集合体です。</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>型</th><th>説明</th><th>例</th><th>C#の近い型</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>number</strong></td><td>数値。整数と小数の区別なし(64bit浮動小数点)</td><td><code>42</code>, <code>3.14</code>, <code>NaN</code>, <code>Infinity</code></td><td>double(int/decimal相当はない!)</td></tr>
+<tr><td><strong>string</strong></td><td>文字列(UTF-16)。文字型(char)はない</td><td><code>"abc"</code></td><td>string</td></tr>
+<tr><td><strong>boolean</strong></td><td>真偽値</td><td><code>true</code>, <code>false</code></td><td>bool</td></tr>
+<tr><td><strong>undefined</strong></td><td>「未定義」。値が代入されていないことを表す</td><td><code>undefined</code></td><td>(相当なし)</td></tr>
+<tr><td><strong>null</strong></td><td>「意図的に空」。開発者が明示的に入れる空値</td><td><code>null</code></td><td>null</td></tr>
+<tr><td><strong>symbol</strong></td><td>一意な識別子(ES2015)。主にライブラリ内部用</td><td><code>Symbol("id")</code></td><td>(相当なし)</td></tr>
+<tr><td><strong>bigint</strong></td><td>任意精度整数(ES2020)。巨大な整数用</td><td><code>9007199254740993n</code></td><td>System.Numerics.BigInteger</td></tr>
+<tr><td><strong>object</strong></td><td>上記以外すべて。配列・関数・日付もobject</td><td><code>{}</code>, <code>[]</code>, <code>function</code></td><td>参照型全般</td></tr>
+</tbody>
+</table>
+</div>
+
+<h4>undefinedとnullの使い分け</h4>
+
+<p class="code-caption">2つの「空」の違い</p>
+<pre><code>let x;                    // 宣言のみ → undefined(システムが与える「未設定」)
+console.log(x);           // undefined
+
+const user = { name: "佐藤" };
+console.log(user.age);    // undefined(存在しないプロパティへのアクセス)
+
+let selectedItem = null;  // 「今は何も選択されていない」を意図的に表現</code></pre>
+
+<div class="compare">
+T-SQLのNULLは「不明・該当なし」を一手に担いますが、JavaScriptは「未設定(undefined)」と「意図的な空(null)」を区別します。実務の使い分けの目安: <strong>自分で空を代入するときはnull、システムが返す未設定はundefined</strong>。なおJSON(第15章)にundefinedは存在せずnullのみです。DBのNULL値はAPI経由ではnullにマップされます。
+</div>
+
+<h3 id="sec5-4">5.4 動的型付けとtypeof</h3>
+
+<p>JavaScriptは<strong>動的型付け(dynamic typing)</strong>です。型は「変数」ではなく「値」に付いており、変数にはどんな型の値でも入れられます。</p>
+
+<p class="code-caption">動的型付けとtypeof演算子</p>
+<pre><code>let v = 42;
+console.log(typeof v);    // "number"
+v = "文字列に変身";         // エラーにならない(C#では考えられない!)
+console.log(typeof v);    // "string"
+v = true;
+console.log(typeof v);    // "boolean"
+v = { x: 1 };
+console.log(typeof v);    // "object"
+v = [1, 2];
+console.log(typeof v);    // "object" ← 配列も"object"!
+v = function () {};
+console.log(typeof v);    // "function" ← 関数だけ特別扱い
+v = undefined;
+console.log(typeof v);    // "undefined"
+v = null;
+console.log(typeof v);    // "object" ←←← 有名なバグ由来の仕様!(修正不能)</code></pre>
+
+<div class="warning">
+<strong><code>typeof null === "object"</code>は初版実装のバグがそのまま仕様化されたもの</strong>です(修正案は互換性の問題で否決済み)。nullチェックは<code>typeof</code>ではなく<code>value === null</code>で行ってください。また配列の判定は<code>Array.isArray(value)</code>を使います。
+</div>
+
+<h3 id="sec5-5">5.5 暗黙の型変換の罠(== と ===)</h3>
+
+<p>JavaScriptは<strong>弱い型付け</strong>でもあり、異なる型同士の演算で自動的に型変換(型強制、coercion)が起こります。これがJavaScript最大の罠ポイントです。</p>
+
+<p class="code-caption">暗黙の型変換の例</p>
+<pre><code>console.log(1 + "2");      // "12"   (数値が文字列化されて連結!)
+console.log("5" - 2);      // 3      (-は文字列を数値化)
+console.log("5" * "2");    // 10     (*も数値化)
+console.log(1 + true);     // 2      (trueは1に)
+console.log([] + []);      // ""     (空文字列!?)
+console.log([] + {});      // "[object Object]"</code></pre>
+
+<p>比較演算子には2種類あります。<strong><code>==</code>(等価)は型変換してから比較</strong>、<strong><code>===</code>(厳密等価)は型が違えば即false</strong>。</p>
+
+<p class="code-caption">== の予測困難な挙動と === の安全性</p>
+<pre><code>console.log(1 == "1");        // true  (文字列"1"が数値化される)
+console.log(0 == false);      // true
+console.log("" == false);     // true
+console.log(null == undefined); // true(この2つだけ互いに等しい)
+console.log(NaN == NaN);      // false(NaNは自分自身とも等しくない!)
+
+console.log(1 === "1");       // false(型が違う)
+console.log(0 === false);     // false
+console.log(null === undefined); // false
+console.log(Number.isNaN(NaN));  // true(NaN判定はこれを使う)</code></pre>
+
+<div class="warning">
+<strong>鉄則: 比較は常に === と !== を使う。</strong>唯一の例外として「<code>x == null</code>はnullとundefinedを同時にチェックできる」イディオムが意図的に使われることがありますが、迷うなら<code>x === null || x === undefined</code>と書けば間違いありません。<br><br>
+<strong>falsy値一覧(if文でfalse扱いになる値)を暗記してください:</strong>
+<code>false</code> / <code>0</code> / <code>-0</code> / <code>0n</code> / <code>""</code>(空文字列) / <code>null</code> / <code>undefined</code> / <code>NaN</code> ―― <strong>この8つだけ</strong>。それ以外はすべてtruthyです。特に注意: <strong>空配列<code>[]</code>と空オブジェクト<code>{}</code>はtruthy</strong>(「配列が空か」は<code>arr.length === 0</code>で判定)。<code>"0"</code>(文字列のゼロ)もtruthyです。
+</div>
+
+<div class="compare">
+T-SQLでは<code>NULL = NULL</code>がUNKNOWNになり<code>IS NULL</code>を使う、という「NULLの3値論理」に慣れているはずです。JavaScriptにも同種の「素直でない比較」(NaN、==の変換規則)があり、対処法も同様に「専用の書き方を使う」(<code>===</code>、<code>Number.isNaN</code>)です。「等号をそのまま信じない」感覚はT-SQL経験者の強みです。
+</div>
+
+<h3 id="sec5-6">5.6 numberは浮動小数点のみ(0.1+0.2問題)</h3>
+
+<p>JavaScriptのnumberは<strong>IEEE 754倍精度浮動小数点数(64bit)のみ</strong>です。C#のようなint/long/decimalの区別がありません。これは金額計算で重大な意味を持ちます。</p>
+
+<p class="code-caption">有名な 0.1 + 0.2 問題</p>
+<pre><code>console.log(0.1 + 0.2);            // 0.30000000000000004 (!)
+console.log(0.1 + 0.2 === 0.3);    // false (!!)
+
+// 10進小数の多く(0.1など)は2進数で正確に表現できないため誤差が出る。
+// これはJavaScript固有ではなくfloat/doubleを使う全言語共通の現象。
+// C#のdoubleでも同じことが起き、だからC#にはdecimalがある。
+
+// 整数の安全圏は ±(2^53 - 1) まで
+console.log(Number.MAX_SAFE_INTEGER);       // 9007199254740991
+console.log(9007199254740992 === 9007199254740993);  // true(精度切れで区別不能!)</code></pre>
+
+<p class="code-caption">実務での対処法</p>
+<pre><code>// 対処1: 最小単位を整数で持つ(金額は「円」の整数、米ドルなら「セント」で計算)
+const priceYen = 1980;
+const taxYen = Math.round(priceYen * 0.1);
+console.log(priceYen + taxYen);   // 2178
+
+// 対処2: 表示時に丸める
+console.log((0.1 + 0.2).toFixed(2));   // "0.30"(文字列になる点に注意)
+
+// 対処3: 巨大整数はBigInt
+const big1 = 9007199254740993n;
+console.log(big1 + 1n);        // 9007199254740994n(正確)
+// 注意: BigIntとnumberは直接混ぜて演算できない(TypeError)
+
+// 対処4: 厳密な10進計算が必要なら decimal.js 等のライブラリを使う</code></pre>
+
+<div class="compare">
+<strong>MSSQLのdecimal(18,2)で金額を扱ってきた方への最重要警告:</strong> JavaScriptには10進固定小数点型が言語標準に存在しません。DBのdecimal値をJavaScriptに持ってくると、numberに変換された時点で浮動小数点の世界に入ります。金額計算の多いシステムでは、(1) DB側で計算を済ませる、(2) 最小通貨単位の整数で受け渡す、(3) 文字列で受け取りdecimal.jsで扱う、のいずれかを設計段階で決めるべきです。なおTC39では10進数型(Decimal)の提案が長年議論中ですが、2026年時点で未標準化です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec6">
+<h2>6. 演算子</h2>
+
+<h3 id="sec6-1">6.1 算術・比較演算子</h3>
+
+<p class="code-caption">算術演算子</p>
+<pre><code>console.log(7 + 3);    // 10
+console.log(7 - 3);    // 4
+console.log(7 * 3);    // 21
+console.log(7 / 3);    // 2.3333333333333335(整数除算はない!C#のint/intと違う)
+console.log(7 % 3);    // 1(剰余)
+console.log(2 ** 10);  // 1024(べき乗。ES2016)
+console.log(Math.trunc(7 / 3));  // 2(整数除算はこう書く)
+
+let i = 5;
+i++;                   // インクリメント(i = 6)
+i--;                   // デクリメント(i = 5)
+i += 10;               // 複合代入(i = 15)。-= *= /= %= **= も同様</code></pre>
+
+<div class="warning">
+<code>/</code>は常に浮動小数点除算です。C#の<code>7 / 3 == 2</code>(int同士)の感覚でいると桁がずれます。また<code>%</code>は「剰余」であり数学的な「モジュロ」ではないため、<code>-7 % 3</code>は<code>-1</code>になります(T-SQLの<code>%</code>と同じ挙動)。
+</div>
+
+<p class="code-caption">比較演算子</p>
+<pre><code>console.log(5 &gt; 3);      // true
+console.log(5 &gt;= 5);     // true
+console.log(5 === 5);    // true(厳密等価。常にこちらを使う)
+console.log(5 !== 4);    // true(厳密不等価)
+// == と != は使わない(第5章参照)
+
+// 文字列比較は辞書順(Unicodeコードポイント順)
+console.log("apple" &lt; "banana");   // true
+console.log("10" &lt; "9");           // true(文字列同士は辞書順なので注意!)</code></pre>
+
+<h3 id="sec6-2">6.2 論理演算子 ― &amp;&amp;と||は「値を返す」</h3>
+
+<p>JavaScriptの<code>&amp;&amp;</code>(AND)と<code>||</code>(OR)は、C#のようにboolを返すのではなく、<strong>オペランドの値そのものを返します</strong>。これは意図的に多用される重要仕様です。</p>
+
+<p class="code-caption">短絡評価(short-circuit)と値の返し方</p>
+<pre><code>// || : 左がtruthyなら左を、falsyなら右を返す
+console.log("A" || "B");        // "A"
+console.log("" || "既定値");     // "既定値"(空文字はfalsy)
+console.log(0 || 100);          // 100(0はfalsy)
+
+// &amp;&amp; : 左がfalsyなら左を、truthyなら右を返す
+console.log("A" &amp;&amp; "B");        // "B"
+console.log(null &amp;&amp; "B");       // null(右は評価すらされない=短絡)
+
+// 実用パターン
+const displayName = inputName || "ゲスト";       // デフォルト値(ただし後述の??推奨)
+isDebug &amp;&amp; console.log("デバッグ情報");           // 条件付き実行
+
+// ! は否定(こちらは必ずbooleanを返す)
+console.log(!0);        // true
+console.log(!!"text");  // true(!!は「truthyかどうかをbooleanに変換」するイディオム)</code></pre>
+
+<h3 id="sec6-3">6.3 Nullish合体(??)とオプショナルチェーン(?.)</h3>
+
+<p>ES2020で導入された2つの演算子は、現代JavaScriptで最頻出の道具です。</p>
+
+<p class="code-caption">?? ― null/undefinedのときだけ右を使う</p>
+<pre><code>// || の問題: 0 や "" という「正当な値」まで既定値に置き換えてしまう
+const count1 = 0 || 10;    // 10(0を使いたかったのに!)
+const count2 = 0 ?? 10;    // 0 (??はnull/undefinedのときだけ右)
+const count3 = null ?? 10; // 10
+const count4 = undefined ?? 10; // 10
+
+// 論理代入演算子(ES2021)
+let config = { retries: 0 };
+config.retries ??= 3;      // null/undefinedなら3を代入 → 0のまま
+config.timeout ??= 5000;   // 存在しない(undefined)ので5000が入る</code></pre>
+
+<p class="code-caption">?. ― 途中がnull/undefinedでも安全にアクセス</p>
+<pre><code>const user = {
+  name: "佐藤",
+  address: null,
+};
+
+// 従来: いちいちチェックが必要だった
+// const city = user.address ? user.address.city : undefined;
+
+const city = user.address?.city;      // undefined(エラーにならない!)
+console.log(city);                    // undefined
+
+// メソッド呼び出しや配列アクセスにも使える
+user.getProfile?.();                  // メソッドが存在すれば呼ぶ
+const first = user.items?.[0];        // 配列があれば先頭を取る
+
+// ?? との合わせ技が定番
+const cityName = user.address?.city ?? "住所未登録";
+console.log(cityName);                // "住所未登録"</code></pre>
+
+<div class="compare">
+C# 6.0以降の<code>?.</code>(null条件演算子)と<code>??</code>(null合体演算子)と完全に同じ発想・ほぼ同じ記法です。C#経験者はそのままの感覚で使えます。T-SQLでいえば<code>??</code>は<code>ISNULL(x, 既定値)</code> / <code>COALESCE</code>に相当します。違いは、JavaScriptの<code>?.</code>はnullだけでなくundefinedにも反応する点です。
+</div>
+
+<h3 id="sec6-4">6.4 スプレッド構文(...)</h3>
+
+<p><strong>スプレッド構文(spread syntax)</strong>は、配列やオブジェクトを「展開」する記法です(ES2015で配列、ES2018でオブジェクトに対応)。</p>
+
+<p class="code-caption">スプレッド構文の主要パターン</p>
+<pre><code>// 配列の展開
+const a = [1, 2, 3];
+const b = [...a, 4, 5];           // [1, 2, 3, 4, 5](aのコピー+追加)
+const merged = [...a, ...b];      // 連結
+
+// 関数呼び出しで展開
+console.log(Math.max(...a));      // 3(Math.max(1, 2, 3)と同じ)
+
+// オブジェクトの展開(浅いコピー+上書き)
+const base = { host: "localhost", port: 1433 };
+const conn = { ...base, port: 14330, user: "sa" };
+console.log(conn);   // { host: 'localhost', port: 14330, user: 'sa' }
+
+// イテラブルを配列化
+const chars = [..."ABC"];         // ['A', 'B', 'C']
+const uniq = [...new Set([1, 1, 2, 3])];  // [1, 2, 3](重複除去イディオム)</code></pre>
+
+<div class="warning">
+スプレッドによるコピーは<strong>浅いコピー(shallow copy)</strong>です。ネストしたオブジェクトは参照が共有されるため、<code>copy.nested.x = 1</code>は元にも影響します。深いコピーには<code>structuredClone(obj)</code>(モダン環境標準)を使います。
+</div>
+
+<h3 id="sec6-5">6.5 分割代入(Destructuring)</h3>
+
+<p><strong>分割代入(destructuring assignment)</strong>は、配列やオブジェクトから値を取り出して一気に変数へ代入する記法です(ES2015)。現代のJavaScriptコードで読めないと困る最頻出構文です。</p>
+
+<p class="code-caption">配列の分割代入</p>
+<pre><code>const rgb = [255, 128, 0];
+const [r, g, bl] = rgb;
+console.log(r, g, bl);            // 255 128 0
+
+const [first, , third] = rgb;     // 2番目をスキップ
+const [head, ...rest] = rgb;      // head=255, rest=[128, 0](レスト要素)
+let x = 1, y = 2;
+[x, y] = [y, x];                  // 変数の入れ替えが1行で!
+console.log(x, y);                // 2 1</code></pre>
+
+<p class="code-caption">オブジェクトの分割代入(プロパティ名で取り出す)</p>
+<pre><code>const emp = { id: 101, name: "高橋", dept: "営業", age: 35 };
+
+const { name, dept } = emp;            // プロパティ名と同名の変数に代入
+console.log(name, dept);               // 高橋 営業
+
+const { name: empName } = emp;         // 別名を付ける(empName = "高橋")
+const { rank = "一般" } = emp;          // 存在しなければデフォルト値
+const { id, ...others } = emp;         // 残りをまとめる
+console.log(others);                   // { name: '高橋', dept: '営業', age: 35 }
+
+// ネストの分割代入
+const res = { data: { items: [1, 2], total: 2 } };
+const { data: { total } } = res;
+console.log(total);                    // 2
+
+// 関数の引数で使う(名前付き引数の代用。超頻出!)
+function connectDb({ server, port = 1433, encrypt = true }) {
+  console.log(`${server}:${port} encrypt=${encrypt}`);
+}
+connectDb({ server: "localhost", encrypt: false });
+// → localhost:1433 encrypt=false</code></pre>
+
+<div class="compare">
+C#のタプル分解<code>var (x, y) = GetPoint();</code>やレコードの<code>with</code>式に近い機能ですが、JavaScriptの分割代入はオブジェクトのプロパティ名ベースで取り出せる点が強力です。「関数にオブジェクトを1個渡して受け側で分割」は、C#の名前付き引数・省略可能引数に相当する日常イディオムです。
+</div>
+
+<h3 id="sec6-6">6.6 演算子の優先順位</h3>
+
+<p>主要な演算子を優先順位の高い順に抜粋します(完全表はMDN参照)。</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>優先度</th><th>演算子</th><th>例</th></tr>
+</thead>
+<tbody>
+<tr><td>高</td><td>グループ化 <code>( )</code></td><td><code>(a + b) * c</code></td></tr>
+<tr><td>↑</td><td>メンバーアクセス <code>.</code> <code>?.</code> <code>[ ]</code>、関数呼び出し <code>( )</code>、<code>new</code></td><td><code>obj.prop</code>, <code>f(x)</code></td></tr>
+<tr><td>│</td><td>後置/前置インクリメント <code>++</code> <code>--</code>、<code>!</code>、<code>typeof</code>、単項<code>-</code></td><td><code>!flag</code>, <code>typeof x</code></td></tr>
+<tr><td>│</td><td>べき乗 <code>**</code>(右結合)</td><td><code>2 ** 3 ** 2</code> = 512</td></tr>
+<tr><td>│</td><td>乗除 <code>*</code> <code>/</code> <code>%</code></td><td></td></tr>
+<tr><td>│</td><td>加減 <code>+</code> <code>-</code></td><td></td></tr>
+<tr><td>│</td><td>比較 <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code>、<code>instanceof</code>、<code>in</code></td><td></td></tr>
+<tr><td>│</td><td>等価 <code>===</code> <code>!==</code>(<code>==</code> <code>!=</code>)</td><td></td></tr>
+<tr><td>│</td><td>論理AND <code>&amp;&amp;</code></td><td></td></tr>
+<tr><td>│</td><td>論理OR <code>||</code>、Nullish <code>??</code></td><td></td></tr>
+<tr><td>│</td><td>三項 <code>? :</code></td><td><code>a ? b : c</code></td></tr>
+<tr><td>低</td><td>代入 <code>=</code> <code>+=</code> <code>??=</code>等、カンマ <code>,</code></td><td></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="warning">
+<code>??</code>を<code>&amp;&amp;</code>や<code>||</code>と直接混ぜて書くと構文エラーになります(<code>a || b ?? c</code>は不可)。仕様として意図的に禁止されており、必ずかっこで<code>(a || b) ?? c</code>のように明示します。迷ったらかっこを付ける――どの言語でも通用する鉄則です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec7">
+<h2>7. 制御構文</h2>
+
+<h3 id="sec7-1">7.1 if / else / switch</h3>
+
+<p class="code-caption">if文 ― C#とほぼ同じ</p>
+<pre><code>const score = 85;
+
+if (score &gt;= 90) {
+  console.log("優");
+} else if (score &gt;= 80) {
+  console.log("良");        // ← これが出力される
+} else if (score &gt;= 60) {
+  console.log("可");
+} else {
+  console.log("不可");
+}
+
+// 条件部はtruthy/falsy判定であることに注意(第5章)
+const items = [];
+if (items.length) {          // 「配列が空でなければ」の慣用句
+  console.log("データあり");
+}</code></pre>
+
+<p class="code-caption">switch文 ― 比較は===で行われる</p>
+<pre><code>const command = "list";
+
+switch (command) {
+  case "add":
+    console.log("追加します");
+    break;                   // breakを忘れると下に落ちる(fall-through)!
+  case "list":
+  case "ls":                 // 複数caseをまとめる(意図的なfall-through)
+    console.log("一覧を表示します");   // ← 出力される
+    break;
+  default:
+    console.log("不明なコマンド");
+}</code></pre>
+
+<div class="warning">
+C#はcase落下(fall-through)をコンパイルエラーにしてくれますが、<strong>JavaScriptは黙って下のcaseまで実行します</strong>。break忘れは頻出バグです。ESLintの<code>no-fallthrough</code>ルールで機械的に検出できます。また、switchの比較は<code>===</code>なので<code>case "1":</code>に数値<code>1</code>はマッチしません。
+</div>
+
+<h3 id="sec7-2">7.2 ループ ― for / while / do...while</h3>
+
+<p class="code-caption">基本のループ構文</p>
+<pre><code>// 古典的for文(C#と同じ)
+for (let i = 0; i &lt; 3; i++) {
+  console.log(`i = ${i}`);
+}
+// i = 0 / i = 1 / i = 2
+
+// while文
+let n = 3;
+while (n &gt; 0) {
+  console.log(n);
+  n--;
+}
+// 3 / 2 / 1
+
+// do...while文(最低1回は実行される)
+let input;
+do {
+  input = getNextInput();   // 仮の関数
+} while (input !== null);</code></pre>
+
+<h3 id="sec7-3">7.3 for...of と for...in の違い</h3>
+
+<p>名前が似ているのに用途が全く違う、最重要の区別ポイントです。</p>
+
+<ul>
+<li><strong><code>for...of</code>(ES2015)</strong>: イテラブル(配列、文字列、Map、Set等)の<strong>値</strong>を順に取り出す。<strong>配列の反復はこちらを使う</strong></li>
+<li><strong><code>for...in</code></strong>: オブジェクトの<strong>プロパティ名(キー)</strong>を列挙する。プロトタイプ継承したキーまで拾う古い構文</li>
+</ul>
+
+<p class="code-caption">for...of ― 値の反復(配列にはこちら!)</p>
+<pre><code>const fruits = ["りんご", "みかん", "ぶどう"];
+
+for (const fruit of fruits) {
+  console.log(fruit);         // りんご / みかん / ぶどう
+}
+
+// インデックスも欲しいときは entries()
+for (const [i, fruit] of fruits.entries()) {
+  console.log(`${i}: ${fruit}`);   // 0: りんご / 1: みかん / 2: ぶどう
+}
+
+// 文字列もイテラブル(サロゲートペアも正しく扱う)
+for (const ch of "𩸽定食") {
+  console.log(ch);            // 𩸽 / 定 / 食
+}</code></pre>
+
+<p class="code-caption">for...in ― キーの列挙(オブジェクト調査用)</p>
+<pre><code>const config = { host: "db01", port: 1433 };
+
+for (const key in config) {
+  console.log(`${key} = ${config[key]}`);   // host = db01 / port = 1433
+}</code></pre>
+
+<div class="warning">
+<strong>配列にfor...inを使ってはいけません。</strong>(1) 取り出されるのが値ではなくインデックスの「文字列」("0", "1"...)、(2) 配列に後付けされたプロパティや継承プロパティまで列挙される、(3) 順序保証が弱い、という3重の罠があります。オブジェクトのキー列挙もfor...inより<code>Object.keys(obj)</code>+for...ofが現代的です(第9章)。
+</div>
+
+<div class="compare">
+C#の<code>foreach (var item in list)</code>に相当するのはJavaScriptでは<code>for (const item of list)</code>です。「C#のinの感覚でfor...inを書くと別物」という、C#経験者が最初に踏む地雷なので強調しておきます。
+</div>
+
+<h3 id="sec7-4">7.4 break / continue / ラベル</h3>
+
+<p class="code-caption">break・continueとラベル構文</p>
+<pre><code>// break: ループを打ち切る / continue: 次の周回へスキップ
+for (let i = 0; i &lt; 10; i++) {
+  if (i % 2 === 0) continue;   // 偶数は飛ばす
+  if (i &gt; 6) break;            // 7以降で打ち切り
+  console.log(i);              // 1 / 3 / 5
+}
+
+// ラベル: 多重ループを一気に抜ける(使用は最小限に)
+outer:
+for (let i = 0; i &lt; 3; i++) {
+  for (let j = 0; j &lt; 3; j++) {
+    if (i * j &gt;= 2) {
+      console.log(`i=${i}, j=${j} で終了`);
+      break outer;             // 外側ループごと抜ける
+    }
+  }
+}
+// → i=1, j=2 で終了</code></pre>
+
+<div class="note">
+多重ループからの脱出は、ラベルよりも「内側を関数に切り出してreturnで抜ける」ほうが読みやすいコードになることが多いです。ラベルは「存在を知っている」レベルで十分です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec8">
+<h2>8. 関数</h2>
+
+<p>JavaScriptにおいて関数は言語の心臓部です。<strong>関数もまた値(オブジェクトの一種)である</strong>という事実が、コールバック、クロージャ、高階関数といったJavaScript的な設計すべての土台になります。</p>
+
+<h3 id="sec8-1">8.1 関数宣言・関数式・アロー関数</h3>
+
+<p>関数の定義方法は主に3つあり、それぞれ挙動が微妙に異なります。</p>
+
+<p class="code-caption">3つの定義方法</p>
+<pre><code>// ① 関数宣言(function declaration)― 本体ごとホイスティングされる
+console.log(add(2, 3));        // 5 ← 定義前でも呼べる!
+function add(a, b) {
+  return a + b;
+}
+
+// ② 関数式(function expression)― 変数に関数を代入する
+const sub = function (a, b) {
+  return a - b;
+};
+console.log(sub(5, 2));        // 3(constのTDZにより定義前は呼べない)
+
+// ③ アロー関数(arrow function、ES2015)― 現代の主流
+const mul = (a, b) =&gt; {
+  return a * b;
+};
+
+// アロー関数の省略形
+const mul2 = (a, b) =&gt; a * b;      // 本体が式1つなら { } と return を省略可
+const square = x =&gt; x * x;          // 引数1つなら ( ) も省略可
+const getPi = () =&gt; 3.14159;        // 引数なしは ( ) 必須
+const getObj = () =&gt; ({ x: 1 });    // オブジェクトを返すときは ( ) で包む(重要!)
+
+console.log(mul2(4, 5));   // 20
+console.log(square(9));    // 81</code></pre>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>観点</th><th>関数宣言</th><th>関数式</th><th>アロー関数</th></tr>
+</thead>
+<tbody>
+<tr><td>ホイスティング</td><td>本体ごと巻き上げ(定義前に呼べる)</td><td>変数の規則に従う</td><td>変数の規則に従う</td></tr>
+<tr><td>this</td><td>呼び出し方で決まる(動的)</td><td>呼び出し方で決まる(動的)</td><td><strong>定義場所のthisを継承(静的)</strong></td></tr>
+<tr><td>arguments</td><td>あり</td><td>あり</td><td>なし(レスト引数を使う)</td></tr>
+<tr><td>コンストラクタ(new)</td><td>可</td><td>可</td><td><strong>不可</strong></td></tr>
+<tr><td>主な用途</td><td>トップレベルの主要関数</td><td>(アローで代替可)</td><td>コールバック、短い関数全般</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note">
+<strong>アロー関数の本質は「短く書ける」ことではなく「thisを持たない」こと</strong>です。アロー関数内のthisは、定義された場所の外側のthisをそのまま使います(レキシカルthis)。この意味は第9章のthis解説で完全に理解できます。使い分けの現代的指針: <strong>コールバックやメソッド以外の関数はアロー関数、オブジェクトのメソッドはメソッド記法</strong>が無難です。
+</div>
+
+<div class="compare">
+アロー関数<code>(a, b) =&gt; a * b</code>はC#のラムダ式<code>(a, b) =&gt; a * b</code>と記法がそっくりです(C#のラムダがJavaScriptに影響を与えました)。ただしC#のラムダは「デリゲート/式木の簡易記法」であるのに対し、JavaScriptのアロー関数は「thisの扱いが異なる別種の関数」という言語仕様上の違いがあります。
+</div>
+
+<h3 id="sec8-2">8.2 引数 ― デフォルト値とレスト引数</h3>
+
+<p class="code-caption">引数の柔軟な仕様</p>
+<pre><code>// JavaScriptは引数の数をチェックしない!
+function greet(name, title) {
+  console.log(`${title ?? ""}${name}さん`);
+}
+greet("田中", "部長 ");   // 部長 田中さん
+greet("田中");            // 田中さん(titleはundefined。エラーにならない)
+greet("田中", "課長", "余分");  // 余分な引数は無視される
+
+// デフォルト引数(ES2015)
+function connect(host, port = 1433, timeout = 30_000) {
+  console.log(`${host}:${port} (timeout=${timeout})`);
+}
+connect("db01");             // db01:1433 (timeout=30000)
+connect("db01", 14330);      // db01:14330 (timeout=30000)
+connect("db01", undefined, 60_000);  // undefinedを渡すとデフォルトが効く
+
+// レスト引数(rest parameters)― 可変長引数を配列で受ける
+function sum(...nums) {          // C#のparams int[] numsに相当
+  return nums.reduce((acc, n) =&gt; acc + n, 0);
+}
+console.log(sum(1, 2, 3, 4));    // 10</code></pre>
+
+<div class="warning">
+「引数が足りなくてもエラーにならず、undefinedが静かに渡る」のはバグの温床です。C#なら即コンパイルエラーになる呼び出しミスが、JavaScriptでは実行時のずっと後で「undefinedのプロパティが読めない」という形で発覚します。この弱点こそがTypeScript(第20章)が普及した最大の理由です。
+</div>
+
+<h3 id="sec8-3">8.3 第一級関数とコールバック</h3>
+
+<p>JavaScriptの関数は<strong>第一級オブジェクト(first-class object)</strong>です。つまり、数値や文字列と同じように、(1) 変数に代入できる、(2) 引数として渡せる、(3) 戻り値として返せる、(4) データ構造に格納できる。</p>
+
+<p><strong>コールバック関数(callback function)</strong>とは、「他の関数に渡して、後で呼び出してもらう関数」のことです。</p>
+
+<p class="code-caption">コールバックの基本</p>
+<pre><code>// 関数を受け取る関数
+function repeat(times, callback) {
+  for (let i = 0; i &lt; times; i++) {
+    callback(i);               // 渡された関数を呼び出す
+  }
+}
+
+repeat(3, (i) =&gt; console.log(`${i}回目`));
+// 0回目 / 1回目 / 2回目
+
+// 実際のAPI例: 配列メソッドはすべてコールバック方式
+const prices = [100, 250, 80];
+const withTax = prices.map(p =&gt; Math.round(p * 1.1));
+console.log(withTax);          // [110, 275, 88]
+
+// イベント処理もコールバック(ブラウザ)
+// button.addEventListener("click", () =&gt; console.log("クリックされた"));
+
+// タイマーもコールバック
+setTimeout(() =&gt; console.log("1秒後に実行"), 1000);</code></pre>
+
+<div class="compare">
+C#のデリゲート(<code>Action</code>/<code>Func</code>)とイベントハンドラの世界観そのものです。<code>list.Select(x =&gt; x * 2)</code>にラムダを渡すのと、<code>array.map(x =&gt; x * 2)</code>にアロー関数を渡すのは同型の操作です。JavaScriptではこのスタイルが言語の隅々まで浸透しており、「関数を渡す」ことに慣れるのが上達の近道です。
+</div>
+
+<h3 id="sec8-4">8.4 クロージャ詳説</h3>
+
+<p><strong>クロージャ(closure)</strong>とは、「関数が、自分の定義されたスコープの変数を記憶し続ける」仕組みです。JavaScriptの最重要概念の一つで、面接の定番質問でもあります。</p>
+
+<p class="code-caption">クロージャの基本 ― 関数が変数を「持ち帰る」</p>
+<pre><code>function createCounter() {
+  let count = 0;              // この変数は関数の外から直接触れない
+
+  return function () {        // 内側の関数がcountを「閉じ込めて」持ち出す
+    count++;
+    return count;
+  };
+}
+
+const counter1 = createCounter();
+const counter2 = createCounter();   // 別のcountを持つ独立したクロージャ
+
+console.log(counter1());   // 1
+console.log(counter1());   // 2
+console.log(counter1());   // 3
+console.log(counter2());   // 1  ← counter1とは別の環境!
+// console.log(count);     // ReferenceError(外からは絶対に触れない)</code></pre>
+
+<p class="code-caption">クロージャの仕組み(テキスト図解)</p>
+<pre><code>createCounter() 呼び出し時:
+┌─────────────────────────────────┐
+│ createCounterの実行環境           │
+│   count = 0   ←──────────┐      │
+│   return 内側の関数        │      │
+└───────────────────────────┼─────┘
+                            │ 通常なら関数終了で環境は破棄されるが…
+ counter1 ──→ [内側の関数] ──┘
+              「countへの参照」を保持しているため
+              環境がGCされず生き続ける = クロージャ
+
+counter1() を呼ぶたびに、生き残ったcountが更新される
+counter2 は createCounter() をもう一度呼んだ結果なので
+別の実行環境(別のcount)を持つ</code></pre>
+
+<p class="code-caption">実用例 ― 設定を焼き込んだ関数を作る(関数ファクトリ)</p>
+<pre><code>function createTaxCalculator(rate) {
+  return (price) =&gt; Math.round(price * (1 + rate));
+}
+
+const withTax10 = createTaxCalculator(0.10);   // rateを記憶
+const withTax8  = createTaxCalculator(0.08);   // 軽減税率版
+
+console.log(withTax10(1000));   // 1100
+console.log(withTax8(1000));    // 1080</code></pre>
+
+<div class="warning">
+<strong>古典的な罠 ― ループ変数とクロージャ:</strong>
+<pre><code>// varを使うと全コールバックが「同じ1つのi」を共有してしまう
+for (var i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 10);
+}
+// 出力: 3 / 3 / 3 (!)ループ完了後のiを全員が参照
+
+// letなら周回ごとに新しいiが作られる
+for (let i = 0; i &lt; 3; i++) {
+  setTimeout(() =&gt; console.log(i), 10);
+}
+// 出力: 0 / 1 / 2(期待どおり)</code></pre>
+「var+ループ+コールバック」は歴史的なバグ量産パターンでした。let/constを使っていれば自然に回避できます。
+</div>
+
+<div class="compare">
+C#のラムダも外側の変数をキャプチャするので、クロージャ自体はC#にもある概念です(C#でも<code>for</code>ループ変数のキャプチャは同じ罠があり、C# 5.0で<code>foreach</code>の挙動が修正された歴史があります)。JavaScriptではプライベート状態の保持・コールバックへの文脈の受け渡しなど、クロージャが設計の中心的役割を担う点が違いです。
+</div>
+
+<h3 id="sec8-5">8.5 即時実行関数(IIFE)</h3>
+
+<p><strong>IIFE(Immediately Invoked Function Expression:即時実行関数式)</strong>は、定義した瞬間に実行する関数です。ES2015以前、「スコープを作って変数の漏れを防ぐ」唯一の手段として多用されました。</p>
+
+<p class="code-caption">IIFEの形と現代的な代替</p>
+<pre><code>// 古典的IIFE ― 関数式を ( ) で包んで即呼び出し
+(function () {
+  var secret = "外に漏れない";
+  console.log("初期化処理");
+})();
+
+// アロー関数版
+(() =&gt; {
+  console.log("実行された");
+})();
+
+// 現代の用途はほぼ1つ: トップレベルでawaitが使えない場所での非同期処理
+(async () =&gt; {
+  const data = await fetchData();
+  console.log(data);
+})();
+
+// ※ ESモジュールなら「トップレベルawait」(ES2022)が使えるのでIIFE不要
+// ※ ブロックスコープが目的なら今は単に { } とlet/constで足りる</code></pre>
+
+<div class="note">
+IIFEは古いコードやライブラリのソースで頻繁に見かけるため、「読める」ことが重要です。新規コードで書く機会は非同期IIFEを除いてほぼありません。
+</div>
+
+<h3 id="sec8-6">8.6 高階関数</h3>
+
+<p><strong>高階関数(higher-order function)</strong>とは、「関数を引数に取る、または関数を返す関数」の総称です。map/filter/reduceも、createTaxCalculatorも高階関数です。</p>
+
+<p class="code-caption">関数を返す高階関数の実用例</p>
+<pre><code>// 関数合成
+const compose = (f, g) =&gt; (x) =&gt; f(g(x));
+const trim = (s) =&gt; s.trim();
+const toUpper = (s) =&gt; s.toUpperCase();
+const clean = compose(toUpper, trim);
+console.log(clean("  hello  "));   // "HELLO"
+
+// メモ化(結果のキャッシュ)― クロージャの実践
+function memoize(fn) {
+  const cache = new Map();
+  return function (arg) {
+    if (!cache.has(arg)) {
+      console.log(`計算実行: ${arg}`);
+      cache.set(arg, fn(arg));
+    }
+    return cache.get(arg);
+  };
+}
+
+const slowSquare = memoize((n) =&gt; n * n);
+console.log(slowSquare(5));   // 計算実行: 5 → 25
+console.log(slowSquare(5));   // 25(2回目はキャッシュから。ログなし)</code></pre>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec9">
+<h2>9. オブジェクト</h2>
+
+<p>JavaScriptのオブジェクトは「キーと値のペアの集まり」であり、C#の「クラスから生成されるインスタンス」とは根本的に異なる、<strong>もっと自由で動的な</strong>存在です。</p>
+
+<h3 id="sec9-1">9.1 オブジェクトリテラルとプロパティ</h3>
+
+<p class="code-caption">オブジェクトの作成とプロパティ操作</p>
+<pre><code>// オブジェクトリテラル ― クラス定義なしでいきなり作れる!
+const server = {
+  host: "db01.example.local",
+  port: 1433,
+  "instance name": "SQLEXPRESS",   // 記号や空白を含むキーは引用符で
+  tags: ["prod", "mssql"],          // 値には何でも入る(配列、オブジェクト、関数…)
+  isOnline() {                      // メソッド(短縮記法、ES2015)
+    return true;
+  },
+};
+
+// アクセス2種
+console.log(server.host);              // ドット記法(基本)
+console.log(server["instance name"]);  // ブラケット記法(動的キー・特殊キー用)
+
+const key = "port";
+console.log(server[key]);              // 1433(変数でキーを指定できる)
+
+// プロパティの動的追加・削除(C#では不可能な操作!)
+server.region = "tokyo";               // 後から追加できる
+delete server.tags;                    // 削除もできる
+console.log("region" in server);       // true(存在チェック)
+console.log(server.tags);              // undefined
+
+// プロパティ名の短縮記法(ES2015)― 変数名をそのままキーに
+const host = "db02";
+const port = 14330;
+const conn = { host, port };           // { host: host, port: port } と同じ
+console.log(conn);                     // { host: 'db02', port: 14330 }
+
+// 計算プロパティ名 ― キーを式で決める
+const field = "userName";
+const record = { [field]: "sato", [`${field}Length`]: 4 };
+console.log(record);                   // { userName: 'sato', userNameLength: 4 }</code></pre>
+
+<div class="compare">
+C#で最も近いのは<code>Dictionary&lt;string, object&gt;</code>と匿名型<code>new { Host = "db01" }</code>の合体です。JavaScriptのオブジェクトは「クラス定義不要・実行時に形を変えられる辞書」であり、JSONと直接対応します。逆に言えばコンパイラが形を保証してくれないため、「あるはずのプロパティ名をタイポしてもエラーにならずundefinedが返る」のが日常的な事故です。
+</div>
+
+<h3 id="sec9-2">9.2 thisの全パターン</h3>
+
+<p><code>this</code>はJavaScript最大の難所です。C#のthisが「常に自インスタンス」を指すのに対し、<strong>JavaScriptのthisは「関数がどう呼ばれたか」で毎回決まります</strong>。定義時ではなく<strong>呼び出し時</strong>に決まる、と覚えてください。</p>
+
+<p class="code-caption">パターン1: メソッド呼び出し ― ドットの左側がthis</p>
+<pre><code>const user = {
+  name: "佐藤",
+  greet() {
+    console.log(`私は${this.name}です`);
+  },
+};
+user.greet();               // 私は佐藤です(this = user。ドットの左側)
+
+const other = { name: "鈴木", greet: user.greet };
+other.greet();              // 私は鈴木です(同じ関数でもthisが変わる!)</code></pre>
+
+<p class="code-caption">パターン2: 単独呼び出し ― undefined(strict)またはグローバル</p>
+<pre><code>const fn = user.greet;      // メソッドを変数に取り出すと…
+fn();                       // TypeError(strictモード: thisはundefined)
+                            // 非strictでは this = グローバルオブジェクト</code></pre>
+
+<p class="code-caption">パターン3: new呼び出し ― 新規オブジェクトがthis</p>
+<pre><code>function Product(name) {
+  this.name = name;         // this = newが作った新しいオブジェクト
+}
+const p = new Product("エアコン");
+console.log(p.name);        // エアコン</code></pre>
+
+<p class="code-caption">パターン4: アロー関数 ― thisを持たず外側を継承</p>
+<pre><code>const timer = {
+  label: "処理A",
+  start() {
+    // 従来の関数だとコールバック内でthisが失われた(歴史的大問題)
+    setTimeout(function () {
+      console.log(this.label);    // undefined(thisはtimerではない!)
+    }, 100);
+
+    // アロー関数は「外側(start)のthis」をそのまま使う → 解決!
+    setTimeout(() =&gt; {
+      console.log(this.label);    // 処理A
+    }, 200);
+  },
+};
+timer.start();</code></pre>
+
+<div class="warning">
+<strong>this早見表(strictモード):</strong>
+<ul>
+<li><code>obj.method()</code> → thisは<code>obj</code>(ドットの左)</li>
+<li><code>fn()</code>(単独) → <code>undefined</code></li>
+<li><code>new Fn()</code> → 新しく作られるオブジェクト</li>
+<li><code>fn.call(x)/apply(x)/bind(x)</code> → 指定した<code>x</code></li>
+<li>アロー関数 → <strong>上記ルール対象外。定義場所の外側のthisを継承</strong></li>
+<li>イベントハンドラ(<code>addEventListener</code>のfunction) → イベント発生元の要素</li>
+</ul>
+「メソッドを変数に代入したり、コールバックとして渡すとthisが剥がれ落ちる」――これがトラブルの9割です。対策は「アロー関数を使う」か「bindする」。
+</div>
+
+<h3 id="sec9-3">9.3 call / apply / bind</h3>
+
+<p>thisを明示的に指定して関数を呼ぶ道具が3つあります。</p>
+
+<p class="code-caption">call / apply / bind の使い分け</p>
+<pre><code>function introduce(greeting, punct) {
+  console.log(`${greeting}、${this.name}です${punct}`);
+}
+
+const sato = { name: "佐藤" };
+
+// call: thisと引数を個別に渡して「即実行」
+introduce.call(sato, "こんにちは", "!");    // こんにちは、佐藤です!
+
+// apply: 引数を配列で渡して「即実行」(Array=applyと覚える)
+introduce.apply(sato, ["おはよう", "。"]);   // おはよう、佐藤です。
+
+// bind: thisを固定した「新しい関数を作る」(実行はしない)
+const satoIntro = introduce.bind(sato);
+satoIntro("こんばんは", "!");               // こんばんは、佐藤です!
+// bindはコールバック渡しでthisを保護する定番手段
+// element.addEventListener("click", this.handleClick.bind(this)); など</code></pre>
+
+<h3 id="sec9-4">9.4 プロトタイプチェーン詳説</h3>
+
+<p>JavaScriptのオブジェクト指向は<strong>プロトタイプベース(prototype-based)</strong>です。これはクラスベースのC#/Javaとの<strong>根本的な違い</strong>なので、丁寧に解説します。</p>
+
+<p>仕組みはシンプルです: <strong>すべてのオブジェクトは「プロトタイプ」と呼ばれる別のオブジェクトへの隠しリンクを持ち、自分にないプロパティはプロトタイプへ、そのまたプロトタイプへ…と順に探しに行く。</strong>このリンクの連なりを<strong>プロトタイプチェーン</strong>と呼びます。</p>
+
+<p class="code-caption">プロトタイプチェーンの図解</p>
+<pre><code>const arr = [1, 2, 3]; のとき:
+
+arr ─────────────→ Array.prototype ────→ Object.prototype ────→ null
+ │ 自身のプロパティ:  │ push, map, filter,   │ toString,
+ │ 0:1, 1:2, 2:3,    │ forEach, slice ...   │ hasOwnProperty ...
+ │ length:3          │                      │
+
+arr.map(...) と書くと:
+ ① arr自身に map があるか? → ない
+ ② Array.prototype に map があるか? → あった!これを実行
+arr.toString() なら ①②で見つからず ③Object.prototype で発見
+最後(null)まで見つからなければ undefined</code></pre>
+
+<p class="code-caption">プロトタイプを実際に触ってみる</p>
+<pre><code>const animal = {
+  eat() { console.log(`${this.name}は食事中`); },
+};
+
+// Object.createで「animalをプロトタイプに持つ」オブジェクトを作る
+const dog = Object.create(animal);
+dog.name = "ポチ";
+dog.bark = function () { console.log("ワン!"); };
+
+dog.bark();       // ワン!(自身のプロパティ)
+dog.eat();        // ポチは食事中(プロトタイプから継承。thisはdog!)
+
+console.log(Object.getPrototypeOf(dog) === animal);   // true
+console.log(dog.hasOwnProperty("eat"));                // false(借り物)
+console.log("eat" in dog);                             // true(チェーン込みなら見える)
+
+// プロトタイプは「生きた」リンク ― 後から足すと全継承者に反映される
+animal.sleep = function () { console.log("zzz"); };
+dog.sleep();      // zzz(dogを作った後に追加したのに使える!)</code></pre>
+
+<div class="compare">
+<strong>クラスベース(C#)との根本的違い:</strong> C#のクラスは「コンパイル時に固定される設計図」で、インスタンスは設計図のコピーに従って作られます。JavaScriptにはコピーは存在せず、<strong>「実物のオブジェクトが別の実物のオブジェクトに委譲(delegate)する」</strong>だけです。メソッドはどこにも複製されず、チェーンをたどって毎回探されます。だから (1) 実行時にプロトタイプへメソッドを追加すると既存の全オブジェクトが即座に使える、(2) 組み込み型(Array等)にすらメソッドを生やせる(モンキーパッチ。行儀は悪い)、というC#では不可能な芸当ができます。ES2015のclass構文(次章)はこの仕組みの上にかぶせた「見た目だけクラス風」の糖衣です。
+</div>
+
+<h3 id="sec9-5">9.5 Object.keys / values / entries</h3>
+
+<p class="code-caption">オブジェクトの中身を配列として取り出す3兄弟</p>
+<pre><code>const stock = { apple: 120, orange: 85, grape: 43 };
+
+console.log(Object.keys(stock));     // ['apple', 'orange', 'grape']
+console.log(Object.values(stock));   // [120, 85, 43]
+console.log(Object.entries(stock));  // [['apple',120], ['orange',85], ['grape',43]]
+
+// entriesとfor...of + 分割代入の組み合わせが定番イディオム
+for (const [name, qty] of Object.entries(stock)) {
+  console.log(`${name}: ${qty}個`);
+}
+// apple: 120個 / orange: 85個 / grape: 43個
+
+// 逆変換: エントリ配列 → オブジェクト(ES2019)
+const doubled = Object.fromEntries(
+  Object.entries(stock).map(([k, v]) =&gt; [k, v * 2])
+);
+console.log(doubled);   // { apple: 240, orange: 170, grape: 86 }
+
+// マージ・コピー
+const defaults = { theme: "light", lang: "ja" };
+const userPrefs = { theme: "dark" };
+const settings = { ...defaults, ...userPrefs };   // 後勝ちマージ
+console.log(settings);   // { theme: 'dark', lang: 'ja' }</code></pre>
+
+<h3 id="sec9-6">9.6 getter / setter と Object.freeze</h3>
+
+<p class="code-caption">アクセサプロパティ ― 読み書きに処理を挟む</p>
+<pre><code>const account = {
+  _balance: 1000,            // _始まりは「内部用」の慣習(強制力はない)
+
+  get balance() {            // 読み取り時に呼ばれる
+    return this._balance;
+  },
+  set balance(value) {       // 代入時に呼ばれる
+    if (value &lt; 0) throw new RangeError("残高は負にできません");
+    this._balance = value;
+  },
+  get balanceJpy() {         // 計算プロパティ(読み取り専用)
+    return `${this._balance.toLocaleString("ja-JP")}円`;
+  },
+};
+
+account.balance = 5000;           // setterが動く
+console.log(account.balance);     // 5000(getterが動く)
+console.log(account.balanceJpy);  // 5,000円
+// account.balance = -1;          // RangeError!</code></pre>
+
+<p class="code-caption">Object.freeze ― オブジェクトの凍結</p>
+<pre><code>const CONFIG = Object.freeze({
+  API_URL: "https://api.example.com",
+  TIMEOUT: 30000,
+});
+
+CONFIG.TIMEOUT = 1;               // 黙って無視される(strictモードではTypeError)
+console.log(CONFIG.TIMEOUT);      // 30000(変わっていない)
+console.log(Object.isFrozen(CONFIG));   // true
+
+// 注意: freezeは浅い(ネストしたオブジェクトは凍らない)
+const deep = Object.freeze({ nested: { x: 1 } });
+deep.nested.x = 999;              // 効いてしまう!
+console.log(deep.nested.x);       // 999</code></pre>
+
+<div class="compare">
+getter/setterはC#のプロパティ<code>public int Balance { get; set; }</code>に相当します。C#と違い、JavaScriptでは「最初は普通のプロパティで公開し、後からgetter/setterに差し替えても呼び出し側のコードが変わらない」ため、C#ほど最初からプロパティで包む文化はありません。<code>Object.freeze</code>はC#のイミュータブルオブジェクト(init専用プロパティやrecord)に近い役割ですが、実行時の機構であり型システムの保証ではありません。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec10">
+<h2>10. クラス構文</h2>
+
+<p>ES2015で導入された<code>class</code>構文により、C#経験者に馴染み深い書き方でオブジェクト指向コードを書けるようになりました。ただし<strong>内部の実体はプロトタイプ</strong>であることを忘れないでください(10.4節)。</p>
+
+<h3 id="sec10-1">10.1 class / constructor / メソッド</h3>
+
+<p class="code-caption">クラスの基本形</p>
+<pre><code>class Product {
+  // フィールド宣言(ES2022)― 初期値を直接書ける
+  category = "未分類";
+
+  // コンストラクタ(クラス名ではなくconstructorという名前で書く)
+  constructor(name, price) {
+    this.name = name;         // this.xxx = で「インスタンスのプロパティ」を作る
+    this.price = price;
+  }
+
+  // メソッド(functionキーワード不要。カンマも不要)
+  describe() {
+    return `${this.name}(${this.priceWithTax}円)`;
+  }
+
+  // getter / setter
+  get priceWithTax() {
+    return Math.round(this.price * 1.1);
+  }
+  set priceWithTax(value) {
+    this.price = Math.round(value / 1.1);
+  }
+}
+
+const ac = new Product("ルームエアコン", 128000);
+console.log(ac.describe());       // ルームエアコン(140800円)
+console.log(ac.category);         // 未分類
+console.log(ac instanceof Product);   // true</code></pre>
+
+<div class="warning">
+C#との相違点に注意: (1) コンストラクタ名は常に<code>constructor</code>(オーバーロード不可。引数パターンを変えたければデフォルト引数か静的ファクトリメソッドで対応)、(2) メソッドのオーバーロードもない(同名定義は後勝ち)、(3) <code>new</code>を忘れて<code>Product("x", 1)</code>と呼ぶとTypeError、(4) アクセス修飾子<code>public/private/protected</code>キーワードはない(privateは<code>#</code>記法。10.3節)。
+</div>
+
+<h3 id="sec10-2">10.2 継承 ― extends と super</h3>
+
+<p class="code-caption">クラス継承</p>
+<pre><code>class Equipment {
+  constructor(name) {
+    this.name = name;
+  }
+  inspect() {
+    return `${this.name}: 点検OK`;
+  }
+}
+
+class AirConditioner extends Equipment {
+  constructor(name, refrigerant) {
+    super(name);                    // 親のconstructor呼び出し(this使用より前に必須!)
+    this.refrigerant = refrigerant;
+  }
+
+  inspect() {                       // オーバーライド(virtualキーワード等は不要)
+    const base = super.inspect();   // 親のメソッドを呼ぶ
+    return `${base} / 冷媒${this.refrigerant}漏れなし`;
+  }
+}
+
+const unit = new AirConditioner("室外機A-101", "R32");
+console.log(unit.inspect());
+// 室外機A-101: 点検OK / 冷媒R32漏れなし
+
+console.log(unit instanceof AirConditioner);  // true
+console.log(unit instanceof Equipment);       // true(チェーンをたどる)</code></pre>
+
+<div class="compare">
+C#の<code>class AirConditioner : Equipment</code>+<code>base(name)</code>とほぼ同じ書き味です。ただしC#と違い、(1) すべてのメソッドが実質virtual(子で同名定義すれば必ず上書きされる)、(2) 多重継承もインターフェースもない(TypeScriptにはinterfaceがあります)、(3) sealedやabstractの直接対応もない、というシンプルさです。継承よりも「オブジェクト合成やモジュール分割で済ませる」文化が強く、深い継承階層はJavaScriptではむしろ稀です。
+</div>
+
+<h3 id="sec10-3">10.3 静的メンバーとプライベートフィールド</h3>
+
+<p class="code-caption">static と #(プライベート)</p>
+<pre><code>class TemperatureLog {
+  // プライベートフィールド(ES2022)― #で始まる名前はクラス外から絶対に触れない
+  #records = [];
+  static #instanceCount = 0;          // プライベート静的フィールド
+
+  // 静的プロパティ・メソッド(インスタンスではなくクラスに属する)
+  static MAX_RECORDS = 1000;
+
+  static createCelsius() {            // 静的ファクトリメソッド
+    TemperatureLog.#instanceCount++;
+    return new TemperatureLog("celsius");
+  }
+
+  constructor(unit) {
+    this.unit = unit;
+  }
+
+  add(value) {
+    if (this.#records.length &gt;= TemperatureLog.MAX_RECORDS) {
+      throw new Error("記録上限に達しました");
+    }
+    this.#records.push({ value, at: new Date() });
+  }
+
+  get count() {
+    return this.#records.length;
+  }
+
+  // プライベートメソッド
+  #validate(v) {
+    return typeof v === "number" &amp;&amp; !Number.isNaN(v);
+  }
+}
+
+const log = TemperatureLog.createCelsius();
+log.add(23.5);
+log.add(24.1);
+console.log(log.count);                    // 2
+console.log(TemperatureLog.MAX_RECORDS);   // 1000
+// console.log(log.#records);              // SyntaxError! 外からは構文レベルで禁止</code></pre>
+
+<div class="note">
+<code>#</code>による private は「構文レベルの完全な遮断」で、C#のprivateより厳格です(リフレクション相当の手段でも原則触れません)。<code>_name</code>のようなアンダースコア接頭辞は「触らないでね」という紳士協定にすぎない歴史的慣習で、ES2022以降の新規コードでは<code>#</code>が正式な手段です。
+</div>
+
+<h3 id="sec10-4">10.4 クラスはプロトタイプの糖衣構文</h3>
+
+<p><code>class</code>は新しいオブジェクトモデルを導入したのではなく、<strong>第9章のプロトタイプ機構を読みやすく書くための構文糖衣(syntactic sugar)</strong>です。証拠を見てみましょう。</p>
+
+<p class="code-caption">classの正体を暴く</p>
+<pre><code>class Dog {
+  constructor(name) { this.name = name; }
+  bark() { return `${this.name}:ワン!`; }
+}
+
+console.log(typeof Dog);                     // "function" ← クラスの正体は関数!
+console.log(Dog.prototype.bark);             // ƒ bark() ← メソッドはprototypeに置かれる
+const pochi = new Dog("ポチ");
+console.log(Object.getPrototypeOf(pochi) === Dog.prototype);   // true
+
+// つまり上のclassは、ES5時代のこのコードとほぼ等価:
+function DogOld(name) {
+  this.name = name;
+}
+DogOld.prototype.bark = function () {
+  return this.name + ":ワン!";
+};
+
+const taro = new DogOld("タロー");
+console.log(taro.bark());                    // タロー:ワン!</code></pre>
+
+<p>この事実を知っていると、(1) 古いライブラリのソース(prototype直書き)が読める、(2) 「メソッドは全インスタンスで共有される1つの関数」だと理解できる、(3) thisの挙動(呼び出し時決定)がクラスでも変わらない理由がわかる、という実益があります。</p>
+
+<div class="warning">
+クラスのメソッドをコールバックとして渡すとthisが剥がれる問題は、class構文でも健在です。
+<pre><code>class Button {
+  label = "送信";
+  handleClick() { console.log(this.label); }
+}
+const btn = new Button();
+setTimeout(btn.handleClick, 100);            // undefined!(thisが失われた)
+setTimeout(() =&gt; btn.handleClick(), 100);    // 送信(アローで包めば安全)
+// または class内で handleClick = () =&gt; {...} とアロー関数フィールドで定義する</code></pre>
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec11">
+<h2>11. 配列とコレクション</h2>
+
+<h3 id="sec11-1">11.1 配列の基本</h3>
+
+<p class="code-caption">配列の作成と基本操作</p>
+<pre><code>const list = ["a", "b", "c"];
+console.log(list.length);      // 3
+console.log(list[0]);          // "a"(0始まり)
+console.log(list.at(-1));      // "c"(負のインデックスはat()で。ES2022)
+list[1] = "B";                 // 書き換え
+
+// JavaScriptの配列は「何でも入る・長さ可変」
+const mixed = [1, "two", { three: 3 }, [4]];   // 型混在もOK(推奨はしない)
+
+// 末尾操作(高速)
+list.push("d");                // 末尾に追加 → 長さを返す
+const last = list.pop();       // 末尾を取り除いて返す
+// 先頭操作(全要素がずれるので遅い)
+list.unshift("z");             // 先頭に追加
+const first = list.shift();    // 先頭を取り除いて返す
+
+// 部分配列・連結・検索
+const arr = [10, 20, 30, 40, 50];
+console.log(arr.slice(1, 3));      // [20, 30](元は変えない。終端は含まない)
+console.log(arr.concat([60]));     // [10,20,30,40,50,60]
+console.log(arr.indexOf(30));      // 2
+console.log(arr.includes(99));     // false
+console.log(arr.join(" / "));      // "10 / 20 / 30 / 40 / 50"</code></pre>
+
+<div class="warning">
+<code>splice</code>(破壊的に切り貼り)と<code>slice</code>(非破壊コピー)は名前が似た全くの別物です。また、<strong>配列のコピーは<code>const b = a;</code>では参照の共有にしかなりません</strong>。コピーは<code>[...a]</code>または<code>a.slice()</code>(浅い)、<code>structuredClone(a)</code>(深い)で行います。
+</div>
+
+<h3 id="sec11-2">11.2 主要メソッド網羅(map/filter/reduce他)</h3>
+
+<p>モダンJavaScriptでは、forループの代わりに<strong>配列メソッドチェーン</strong>でデータを加工するのが基本スタイルです。</p>
+
+<p class="code-caption">変換系 ― map / flat / flatMap</p>
+<pre><code>const nums = [1, 2, 3, 4, 5];
+
+// map: 全要素を変換した新しい配列(元は不変)
+console.log(nums.map(n =&gt; n * 10));        // [10, 20, 30, 40, 50]
+
+// flat: ネスト配列を平坦化
+console.log([1, [2, 3], [4, [5]]].flat());     // [1, 2, 3, 4, [5]]
+console.log([1, [2, [3, [4]]]].flat(Infinity)); // [1, 2, 3, 4]
+
+// flatMap: map + flat(1階層)
+const lines = ["a,b", "c,d"];
+console.log(lines.flatMap(l =&gt; l.split(","))); // ['a', 'b', 'c', 'd']</code></pre>
+
+<p class="code-caption">絞り込み・検索系 ― filter / find / some / every</p>
+<pre><code>const staff = [
+  { name: "佐藤", dept: "保守", age: 42 },
+  { name: "鈴木", dept: "営業", age: 29 },
+  { name: "高橋", dept: "保守", age: 35 },
+];
+
+// filter: 条件を満たす要素の新しい配列
+console.log(staff.filter(s =&gt; s.dept === "保守").length);   // 2
+
+// find / findIndex / findLast: 最初(最後)に合致した1件
+console.log(staff.find(s =&gt; s.age &lt; 30));      // { name:'鈴木', ... }
+console.log(staff.findIndex(s =&gt; s.age &lt; 30)); // 1(なければ-1)
+
+// some: 1つでも満たすか / every: 全部満たすか
+console.log(staff.some(s =&gt; s.age &gt; 40));      // true
+console.log(staff.every(s =&gt; s.age &gt;= 25));    // true</code></pre>
+
+<p class="code-caption">集約系 ― reduce</p>
+<pre><code>// reduce: 配列を「畳み込んで」1つの値にする最強メソッド
+const total = [100, 250, 80].reduce((acc, price) =&gt; acc + price, 0);
+//                            累積値↑    要素↑              初期値↑
+console.log(total);   // 430
+
+// グループ化(ES2024のObject.groupByでさらに簡単に)
+const byDept = Object.groupBy(staff, s =&gt; s.dept);
+console.log(byDept);
+// { 保守: [{佐藤...},{高橋...}], 営業: [{鈴木...}] }</code></pre>
+
+<p class="code-caption">並べ替え ― sortの罠と非破壊版</p>
+<pre><code>const points = [40, 100, 1, 5, 25, 10];
+
+// 罠: 引数なしsortは「文字列として」辞書順ソートする!
+console.log([...points].sort());          // [1, 10, 100, 25, 40, 5] (!)
+
+// 数値は比較関数を渡す(負=aが前、正=bが前)
+console.log([...points].sort((a, b) =&gt; a - b));   // [1, 5, 10, 25, 40, 100]
+console.log([...points].sort((a, b) =&gt; b - a));   // [100, 40, 25, 10, 5, 1]
+
+// sortは破壊的(元の配列を並び替えてしまう)。
+// ES2023からは非破壊版 toSorted / toReversed / toSpliced / with が使える
+const sorted = points.toSorted((a, b) =&gt; a - b);
+console.log(points);   // [40, 100, 1, 5, 25, 10] ← 元のまま!
+console.log(sorted);   // [1, 5, 10, 25, 40, 100]
+
+// 日本語のソートはlocaleCompare(第15章Intl参照)
+const names = ["田中", "青木", "渡辺"];
+console.log(names.toSorted((a, b) =&gt; a.localeCompare(b, "ja")));</code></pre>
+
+<div class="warning">
+<strong>破壊的メソッドと非破壊メソッドの区別は事故防止に必須です。</strong>
+<ul>
+<li><strong>元の配列を変更する(破壊的)</strong>: push, pop, shift, unshift, splice, sort, reverse, fill, copyWithin</li>
+<li><strong>新しい配列を返す(非破壊)</strong>: map, filter, slice, concat, flat, flatMap, toSorted, toReversed, toSpliced, with</li>
+</ul>
+React等のフレームワークは「元データの不変性」を前提とするため、破壊的メソッドの誤用は画面が更新されないバグに直結します。
+</div>
+
+<h3 id="sec11-3">11.3 LINQとの対応表</h3>
+
+<div class="compare">
+C#のLINQに慣れているなら、配列メソッドは「メソッド構文のLINQ」とほぼ1対1で対応します。この表だけでJavaScriptのデータ処理の8割は書けます。
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>C# LINQ</th><th>JavaScript配列</th><th>備考</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Select(x =&gt; ...)</code></td><td><code>map(x =&gt; ...)</code></td><td>変換</td></tr>
+<tr><td><code>Where(x =&gt; ...)</code></td><td><code>filter(x =&gt; ...)</code></td><td>絞り込み</td></tr>
+<tr><td><code>FirstOrDefault(x =&gt; ...)</code></td><td><code>find(x =&gt; ...)</code></td><td>JSは見つからないとundefined</td></tr>
+<tr><td><code>Any(x =&gt; ...)</code></td><td><code>some(x =&gt; ...)</code></td><td>存在チェック</td></tr>
+<tr><td><code>All(x =&gt; ...)</code></td><td><code>every(x =&gt; ...)</code></td><td>全件チェック</td></tr>
+<tr><td><code>Aggregate(seed, (a,x) =&gt; ...)</code></td><td><code>reduce((a,x) =&gt; ..., seed)</code></td><td>畳み込み(引数順が逆!)</td></tr>
+<tr><td><code>OrderBy(x =&gt; key)</code></td><td><code>toSorted((a,b) =&gt; ...)</code></td><td>JSは比較関数方式</td></tr>
+<tr><td><code>SelectMany</code></td><td><code>flatMap</code></td><td>展開しつつ変換</td></tr>
+<tr><td><code>GroupBy(x =&gt; key)</code></td><td><code>Object.groupBy(arr, x =&gt; key)</code></td><td>ES2024</td></tr>
+<tr><td><code>Distinct()</code></td><td><code>[...new Set(arr)]</code></td><td>イディオム</td></tr>
+<tr><td><code>Contains(v)</code></td><td><code>includes(v)</code></td><td></td></tr>
+<tr><td><code>Count(x =&gt; ...)</code></td><td><code>filter(x =&gt; ...).length</code></td><td></td></tr>
+<tr><td><code>Sum(x =&gt; v)</code></td><td><code>reduce((a,x) =&gt; a + v, 0)</code></td><td>専用メソッドなし</td></tr>
+<tr><td><code>Skip(n).Take(m)</code></td><td><code>slice(n, n + m)</code></td><td></td></tr>
+<tr><td><code>ToList() / ToArray()</code></td><td>(不要。常に配列)</td><td>LINQと違い<strong>即時評価</strong></td></tr>
+</tbody>
+</table>
+</div>
+重要な違いが1つ: <strong>LINQは遅延評価、JavaScriptの配列メソッドは即時評価</strong>です。<code>arr.filter().map()</code>は中間配列をその都度生成します。巨大データで遅延評価が欲しい場合はES2025のイテレータヘルパー(<code>arr.values().filter(...).map(...).take(10).toArray()</code>)が使えます。
+</div>
+
+<h3 id="sec11-4">11.4 Map / Set / WeakMap</h3>
+
+<p>ES2015で「本物のコレクションクラス」が導入されました。</p>
+
+<p class="code-caption">Map ― 何でもキーにできる本格的な辞書</p>
+<pre><code>const inventory = new Map();
+inventory.set("R32", 12);          // 追加(チェーン可能)
+inventory.set("R410A", 5);
+console.log(inventory.get("R32"));     // 12
+console.log(inventory.has("R22"));     // false
+console.log(inventory.size);           // 2
+inventory.delete("R410A");
+
+// 初期化はエントリ配列で
+const codeNames = new Map([
+  [200, "OK"],
+  [404, "Not Found"],   // 数値キー!(オブジェクトのキーは文字列化されるがMapはされない)
+]);
+
+for (const [code, text] of codeNames) {    // 挿入順で反復可能
+  console.log(`${code}: ${text}`);
+}</code></pre>
+
+<div class="note">
+<strong>オブジェクトとMapの使い分け:</strong> 構造が決まった「レコード」はオブジェクト、実行時に増減する「辞書・索引」はMapが適します。MapはC#の<code>Dictionary&lt;TKey, TValue&gt;</code>に相当し、キーの型が保たれる・順序保証・sizeが O(1)・頻繁な追加削除に強い、という利点があります。
+</div>
+
+<p class="code-caption">Set ― 重複しない値の集合</p>
+<pre><code>const visited = new Set();
+visited.add("A101").add("B202").add("A101");   // 重複は無視される
+console.log(visited.size);           // 2
+console.log(visited.has("A101"));    // true
+
+// 重複除去イディオム
+const ids = [3, 1, 3, 2, 1];
+console.log([...new Set(ids)]);      // [3, 1, 2]
+
+// 集合演算(ES2025)
+const a = new Set([1, 2, 3, 4]);
+const b = new Set([3, 4, 5]);
+console.log([...a.intersection(b)]);        // [3, 4](積集合)
+console.log([...a.union(b)]);               // [1, 2, 3, 4, 5](和集合)
+console.log([...a.difference(b)]);          // [1, 2](差集合)
+console.log(a.isSupersetOf(new Set([1, 2])));   // true</code></pre>
+
+<p><strong>WeakMap / WeakSet</strong>は「キーへの参照が弱い」特殊版です。キーのオブジェクトが他から参照されなくなるとGCで回収され、エントリも消えます。DOM要素にメタデータを紐づける、キャッシュを作る、といった「本体の寿命に道連れにしたいデータ」に使います(反復不可・size取得不可)。日常的には使いませんが、ライブラリの内部実装で頻出します。</p>
+
+<h3 id="sec11-5">11.5 イテレータとイテラブルプロトコル</h3>
+
+<p>「for...ofで回せるもの」の正体を明かします。JavaScriptには<strong>イテラブルプロトコル(iterable protocol)</strong>という取り決めがあります: <code>[Symbol.iterator]</code>メソッドを持つオブジェクトは「イテラブル」であり、そのメソッドが返す「イテレータ」(<code>next()</code>で<code>{ value, done }</code>を返すオブジェクト)を通じて反復されます。</p>
+
+<p class="code-caption">イテレータを手動で回して仕組みを見る</p>
+<pre><code>const arr = ["a", "b"];
+const it = arr[Symbol.iterator]();     // イテレータを取得
+
+console.log(it.next());   // { value: 'a', done: false }
+console.log(it.next());   // { value: 'b', done: false }
+console.log(it.next());   // { value: undefined, done: true }
+
+// for...of、スプレッド、分割代入はすべてこのプロトコルの上に成立している
+// 配列・文字列・Map・Set・NodeList・argumentsはすべてイテラブル
+
+// 自作イテラブル: このプロトコルを実装すれば自分のクラスもfor...ofで回せる
+const countdown = {
+  from: 3,
+  [Symbol.iterator]() {
+    let n = this.from;
+    return {
+      next: () =&gt; (n &gt; 0 ? { value: n--, done: false } : { value: undefined, done: true }),
+    };
+  },
+};
+console.log([...countdown]);   // [3, 2, 1]</code></pre>
+
+<div class="compare">
+C#の<code>IEnumerable&lt;T&gt;</code>/<code>IEnumerator&lt;T&gt;</code>と完全に同じ設計思想です(<code>GetEnumerator()</code> ≒ <code>[Symbol.iterator]()</code>、<code>MoveNext()+Current</code> ≒ <code>next()</code>)。C#でforeach対応クラスを作った経験があれば、概念はそのまま流用できます。
+</div>
+
+<h3 id="sec11-6">11.6 ジェネレータ関数</h3>
+
+<p><strong>ジェネレータ関数(generator function)</strong>は、イテレータを簡単に作るための特殊な関数です。<code>function*</code>で定義し、<code>yield</code>で値を1つずつ「産出」します。呼び出すと即実行されず、<code>next()</code>のたびに次のyieldまで進む「一時停止できる関数」です。</p>
+
+<p class="code-caption">ジェネレータの基本</p>
+<pre><code>function* idGenerator() {
+  let id = 1;
+  while (true) {          // 無限ループでもOK(要求されるまで実行されない=遅延評価)
+    yield id++;
+  }
+}
+
+const gen = idGenerator();
+console.log(gen.next().value);   // 1
+console.log(gen.next().value);   // 2
+console.log(gen.next().value);   // 3
+
+// 有限ジェネレータはfor...ofやスプレッドで使える
+function* range(start, end, step = 1) {
+  for (let i = start; i &lt; end; i += step) {
+    yield i;
+  }
+}
+console.log([...range(0, 10, 3)]);   // [0, 3, 6, 9]
+
+// yield* で他のイテラブルに委譲
+function* combined() {
+  yield* range(1, 3);
+  yield* ["x", "y"];
+}
+console.log([...combined()]);        // [1, 2, 'x', 'y']</code></pre>
+
+<div class="compare">
+C#の<code>yield return</code>を使ったイテレータメソッドと同じ機能です。C#と同様、「巨大なリストを全部メモリに作らず、1件ずつ生成しながら処理する」遅延評価パイプラインに向きます。ES2025のイテレータヘルパーと組み合わせると<code>range(1, 1e9).filter(...).take(5).toArray()</code>のようなLINQ風の遅延処理が書けます。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec12">
+<h2>12. 非同期処理</h2>
+
+<p>第2章で見たとおり、JavaScriptはシングルスレッドであり、I/O待ちをブロックせず非同期で処理します。<strong>非同期処理はJavaScriptの必修科目</strong>です。歴史的に「コールバック → Promise → async/await」と進化してきたので、その順に学ぶと全体像がつかめます。</p>
+
+<h3 id="sec12-1">12.1 コールバックとコールバック地獄</h3>
+
+<p class="code-caption">コールバック方式の非同期処理(伝統的スタイル)</p>
+<pre><code>console.log("処理開始");
+
+setTimeout(() =&gt; {
+  console.log("2秒経過(この間、他の処理はブロックされていない)");
+}, 2000);
+
+console.log("処理継続");   // setTimeoutを「待たずに」先に実行される
+// 出力順: 処理開始 → 処理継続 → (2秒後)2秒経過</code></pre>
+
+<p>問題は、非同期処理を「順番に」つなげたいときです。コールバックの中にコールバックを書くしかなく、ネストが深くなります。これが悪名高い<strong>コールバック地獄(callback hell)</strong>です。</p>
+
+<p class="code-caption">コールバック地獄の例(こう書いてはいけない見本)</p>
+<pre><code>// 「ユーザー取得→注文取得→明細取得→表示」を古いスタイルで書くと…
+getUser(userId, (err, user) =&gt; {
+  if (err) { handleError(err); return; }
+  getOrders(user.id, (err, orders) =&gt; {
+    if (err) { handleError(err); return; }
+    getDetails(orders[0].id, (err, details) =&gt; {
+      if (err) { handleError(err); return; }
+      render(details);      // → どんどん右にずれていく「破滅のピラミッド」
+    });
+  });
+});</code></pre>
+
+<h3 id="sec12-2">12.2 Promise詳説</h3>
+
+<p><strong>Promise(プロミス)</strong>は「将来完了する処理の結果を表すオブジェクト」です(ES2015)。「結果はまだないが、できたら渡すという約束手形」だと思ってください。</p>
+
+<p>Promiseは3つの状態を持ち、<strong>一方通行で1回だけ</strong>遷移します。</p>
+
+<p class="code-caption">Promiseの状態遷移図</p>
+<pre><code>              ┌─────────────────┐
+              │    pending       │  待機中(結果待ち)
+              │  (未確定)        │
+              └───┬─────────┬───┘
+        成功: resolve(値)   失敗: reject(理由)
+              ▼             ▼
+   ┌────────────────┐  ┌────────────────┐
+   │   fulfilled     │  │   rejected      │
+   │  (成功・値あり)  │  │ (失敗・理由あり) │
+   └────────────────┘  └────────────────┘
+     一度確定(settled)したら二度と変わらない</code></pre>
+
+<p class="code-caption">Promiseの作成と消費</p>
+<pre><code>// 作る側: new Promiseにexecutor関数を渡す(通常はライブラリが作ってくれる)
+function delay(ms) {
+  return new Promise((resolve, reject) =&gt; {
+    if (ms &lt; 0) {
+      reject(new Error("負の時間は指定できません"));
+      return;
+    }
+    setTimeout(() =&gt; resolve(`${ms}ms待ちました`), ms);
+  });
+}
+
+// 使う側: then(成功時) / catch(失敗時) / finally(どちらでも)
+delay(1000)
+  .then((result) =&gt; {
+    console.log(result);            // "1000ms待ちました"
+    return delay(500);              // thenの中でPromiseを返すと「連鎖」する
+  })
+  .then((result) =&gt; {
+    console.log(result);            // "500ms待ちました"
+    return "完了";                   // 普通の値を返すと次のthenにそのまま渡る
+  })
+  .then((msg) =&gt; console.log(msg))  // "完了"
+  .catch((err) =&gt; {
+    console.error("どこかで失敗:", err.message);   // 連鎖のどこで失敗してもここに集約
+  })
+  .finally(() =&gt; {
+    console.log("後始末(成功でも失敗でも実行)");
+  });</code></pre>
+
+<p>コールバック地獄と違い、<strong>thenの連鎖は平坦</strong>で、エラー処理も末尾のcatchに一本化できます。thenのコールバックは常に<strong>マイクロタスク</strong>として実行される(第2章)ことも思い出してください。</p>
+
+<h3 id="sec12-3">12.3 Promiseの合成 ― all / allSettled / race / any</h3>
+
+<p class="code-caption">複数のPromiseをまとめて扱う静的メソッド4種</p>
+<pre><code>const p1 = delay(300).then(() =&gt; "A");
+const p2 = delay(100).then(() =&gt; "B");
+const p3 = delay(200).then(() =&gt; "C");
+
+// all: 全部成功したら結果の配列。1つでも失敗すると即rejected
+const results = await Promise.all([p1, p2, p3]);
+console.log(results);   // ['A', 'B', 'C'](渡した順。並列実行なので最大300msで完了)
+
+// allSettled: 失敗があっても全件の結果を待つ(ES2020)。一括処理の集計に最適
+const settled = await Promise.allSettled([delay(100), delay(-1)]);
+console.log(settled);
+// [ { status: 'fulfilled', value: '100ms待ちました' },
+//   { status: 'rejected',  reason: Error: 負の時間は... } ]
+
+// race: 最初に決着した1つを採用(成功でも失敗でも)。タイムアウト実装の定番
+const winner = await Promise.race([
+  fetchData(),
+  delay(5000).then(() =&gt; { throw new Error("タイムアウト"); }),
+]);
+
+// any: 最初に「成功」した1つを採用。全滅したらAggregateError(ES2021)
+const fastest = await Promise.any([mirror1(), mirror2(), mirror3()]);</code></pre>
+
+<div class="note">
+<strong>並列化はPromise.allの最重要ユースケースです。</strong>互いに依存しない3つのAPI呼び出しを<code>await a; await b; await c;</code>と書くと直列(合計時間=和)になります。<code>await Promise.all([a, b, c])</code>なら並列(合計時間=最大値)です。
+</div>
+
+<h3 id="sec12-4">12.4 async / await 詳説</h3>
+
+<p><strong>async/await</strong>(ES2017)は、Promiseを「同期コードのような見た目」で書ける構文です。現代の非同期コードの標準形であり、内部的にはPromiseとマイクロタスクの糖衣構文です。</p>
+
+<p class="code-caption">async/awaitの基本ルール</p>
+<pre><code>// asyncを付けた関数は「必ずPromiseを返す」関数になる
+async function getGreeting() {
+  return "こんにちは";        // 戻り値は自動でPromiseに包まれる
+}
+getGreeting().then(v =&gt; console.log(v));   // こんにちは
+
+// awaitは「Promiseの決着を待って値を取り出す」(async関数内で使用)
+async function main() {
+  console.log("開始");
+  const r1 = await delay(1000);    // ここで1秒「待つ」(スレッドはブロックしない!)
+  console.log(r1);                 // 1000ms待ちました
+  const r2 = await delay(500);
+  console.log(r2);                 // 500ms待ちました
+  console.log("終了");
+}
+main();
+console.log("main()の後の行");   // ←「開始」の直後に出力される(mainは待たれない)
+
+// エラー処理は普通のtry/catchが使える(これが最大の利点)
+async function loadUser(id) {
+  try {
+    const res = await fetch(`/api/users/${id}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    console.error("取得失敗:", err.message);
+    return null;               // フォールバック値
+  } finally {
+    console.log("読み込み処理終了");
+  }
+}</code></pre>
+
+<p class="code-caption">直列と並列の書き分け(頻出パターン)</p>
+<pre><code>// ×遅い: 依存関係がないのに直列に待っている(合計 = t1 + t2)
+const user = await fetchUser();
+const news = await fetchNews();
+
+// ○速い: 先にPromiseを走らせてからまとめて待つ(合計 = max(t1, t2))
+const [user2, news2] = await Promise.all([fetchUser(), fetchNews()]);
+
+// ループ内のawaitにも注意
+const ids = [1, 2, 3];
+// 直列(1件ずつ順番に)― 順序が重要な処理・DB負荷制御にはこちら
+for (const id of ids) {
+  await processItem(id);
+}
+// 並列(全件同時)― 独立した処理はこちら
+await Promise.all(ids.map(id =&gt; processItem(id)));</code></pre>
+
+<div class="warning">
+<strong>awaitの付け忘れは最頻出バグです。</strong><code>const data = fetchData();</code>(await忘れ)はエラーにならず、dataには「Promiseオブジェクト」が入ります。後段で<code>data.name</code>がundefinedになる、<code>[object Promise]</code>という文字列が表示される、などの症状が出たらawait忘れを疑ってください。ESLintの<code>@typescript-eslint/no-floating-promises</code>(TS環境)等で機械検出できます。
+</div>
+
+<div class="compare">
+C#の<code>async Task&lt;T&gt;</code>/<code>await</code>とほぼ同じ書き味で、対応関係も明確です: <code>Task&lt;T&gt;</code> ≒ <code>Promise&lt;T相当&gt;</code>、<code>Task.WhenAll</code> ≒ <code>Promise.all</code>、<code>Task.WhenAny</code> ≒ <code>Promise.race</code>。ただし重要な違いが2つ。(1) C#のTaskはスレッドプールで動く場合がありますが、<strong>JavaScriptのawaitはスレッドを1本も増やしません</strong>(イベントループへの譲り渡しだけ)。(2) C#の<code>Task.Result</code>や<code>Wait()</code>のような「同期的に待つ」手段はJavaScriptに存在せず、非同期は呼び出し側へ連鎖的に伝播します(いわゆる async の伝染)。
+</div>
+
+<h3 id="sec12-5">12.5 fetch API</h3>
+
+<p><strong>fetch</strong>はHTTP通信の標準APIです。元はブラウザAPIでしたが、Node.js 18以降には標準搭載され、どこでも同じコードで書けます。</p>
+
+<p class="code-caption">fetchの基本(GET)</p>
+<pre><code>async function getTodo() {
+  const res = await fetch("https://jsonplaceholder.typicode.com/todos/1");
+
+  // 重要: fetchは404や500でもrejectしない!(ネットワーク断のみreject)
+  if (!res.ok) {                       // res.ok は status 200-299 のとき true
+    throw new Error(`HTTP ${res.status} ${res.statusText}`);
+  }
+
+  const data = await res.json();       // ボディのJSON解析も非同期
+  console.log(data);
+  // { userId: 1, id: 1, title: 'delectus aut autem', completed: false }
+}
+getTodo();</code></pre>
+
+<p class="code-caption">POST・タイムアウト・並列取得</p>
+<pre><code>// POST(JSON送信)
+const res = await fetch("https://api.example.com/items", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ name: "フィルタ", qty: 10 }),
+});
+
+// タイムアウト付きfetch(AbortSignal.timeout ― モダン環境)
+const res2 = await fetch(url, { signal: AbortSignal.timeout(5000) });
+
+// 複数URLの並列取得
+const urls = ["/api/a", "/api/b", "/api/c"];
+const jsons = await Promise.all(
+  urls.map(async (u) =&gt; {
+    const r = await fetch(u);
+    if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`);
+    return r.json();
+  })
+);</code></pre>
+
+<div class="compare">
+C#の<code>HttpClient</code>+<code>GetFromJsonAsync</code>に相当します。「404でも例外にならない」点はHttpClientの<code>EnsureSuccessStatusCode()</code>を呼ばない状態と同じで、<code>res.ok</code>チェックがその代わりです。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec13">
+<h2>13. エラー処理</h2>
+
+<h3 id="sec13-1">13.1 try / catch / finally</h3>
+
+<p class="code-caption">基本構文 ― C#とほぼ同じ</p>
+<pre><code>function parseConfig(text) {
+  try {
+    const config = JSON.parse(text);       // 不正なJSONはSyntaxErrorをthrow
+    console.log("解析成功");
+    return config;
+  } catch (err) {                           // 型別のcatch句はない(C#と違う)
+    if (err instanceof SyntaxError) {       // 型での分岐はinstanceofで行う
+      console.error("JSONの形式が不正:", err.message);
+    } else {
+      throw err;                            // 想定外のエラーは握りつぶさず再throw
+    }
+    return null;
+  } finally {
+    console.log("後片付け(returnやthrowがあっても必ず実行)");
+  }
+}
+
+parseConfig('{"port": 1433}');   // 解析成功 → 後片付け
+parseConfig("{port: 1433}");     // JSONの形式が不正... → 後片付け
+
+// エラー変数が不要ならcatch (err)の(err)を省略できる(ES2019)
+try {
+  riskyOperation();
+} catch {
+  console.log("失敗したが理由は問わない");
+}</code></pre>
+
+<div class="compare">
+C#の<code>catch (SqlException ex) { } catch (Exception ex) { }</code>のような型別多段catchはJavaScriptにありません。catchは1つだけで、中で<code>instanceof</code>により分岐します。また、<strong>JavaScriptはエラー以外の値(文字列や数値)もthrowできてしまう</strong>点に注意。必ず<code>Error</code>系オブジェクトをthrowするのが規約です(<code>throw new Error("...")</code>であって<code>throw "..."</code>ではない)。
+</div>
+
+<h3 id="sec13-2">13.2 Errorオブジェクトの階層</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>エラー型</th><th>発生場面</th><th>例</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Error</code></td><td>汎用の基底クラス。自分でthrowする際の既定</td><td><code>throw new Error("業務エラー")</code></td></tr>
+<tr><td><code>SyntaxError</code></td><td>構文の誤り、JSON.parseの失敗</td><td><code>JSON.parse("{")</code></td></tr>
+<tr><td><code>TypeError</code></td><td>型が不正な操作。<strong>最頻出</strong></td><td><code>null.foo</code>、<code>undefined()</code></td></tr>
+<tr><td><code>ReferenceError</code></td><td>未宣言の変数参照</td><td><code>console.log(notDefined)</code></td></tr>
+<tr><td><code>RangeError</code></td><td>値が許容範囲外</td><td><code>new Array(-1)</code></td></tr>
+<tr><td><code>URIError</code></td><td>URIエンコード関連の不正</td><td><code>decodeURI("%")</code></td></tr>
+<tr><td><code>AggregateError</code></td><td>複数エラーの束(Promise.any全滅時など)</td><td><code>err.errors</code>で個々にアクセス</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="code-caption">Errorオブジェクトの主要プロパティ</p>
+<pre><code>try {
+  null.foo;
+} catch (err) {
+  console.log(err.name);      // "TypeError"
+  console.log(err.message);   // "Cannot read properties of null (reading 'foo')"
+  console.log(err.stack);     // スタックトレース(発生位置の特定に必須)
+}
+
+// ES2022: cause ― 元のエラーを包んで文脈を追加する
+try {
+  await fetchData();
+} catch (original) {
+  throw new Error("マスタデータの取得に失敗しました", { cause: original });
+  // 上位のcatchで err.cause から根本原因をたどれる
+}</code></pre>
+
+<h3 id="sec13-3">13.3 throwとカスタムエラー</h3>
+
+<p class="code-caption">カスタムエラークラスの定番パターン</p>
+<pre><code>class ValidationError extends Error {
+  constructor(field, message) {
+    super(message);
+    this.name = "ValidationError";   // nameを上書き(既定は"Error")
+    this.field = field;              // 独自プロパティを追加できる
+  }
+}
+
+class DbConnectionError extends Error {
+  constructor(server, options) {
+    super(`DB接続失敗: ${server}`, options);
+    this.name = "DbConnectionError";
+    this.server = server;
+  }
+}
+
+function validateAge(age) {
+  if (typeof age !== "number" || Number.isNaN(age)) {
+    throw new ValidationError("age", "年齢は数値で入力してください");
+  }
+  if (age &lt; 0 || age &gt; 150) {
+    throw new ValidationError("age", "年齢は0〜150の範囲で入力してください");
+  }
+}
+
+try {
+  validateAge(-5);
+} catch (err) {
+  if (err instanceof ValidationError) {
+    console.log(`入力エラー [${err.field}]: ${err.message}`);
+    // → 入力エラー [age]: 年齢は0〜150の範囲で入力してください
+  } else {
+    throw err;    // 自分が処理できないエラーは上に流す(握りつぶし禁止)
+  }
+}</code></pre>
+
+<h3 id="sec13-4">13.4 非同期処理のエラー伝播</h3>
+
+<p class="code-caption">非同期エラーの3つの顔</p>
+<pre><code>// ① async/await + try/catch(推奨。同期と同じ書き方でOK)
+async function safeLoad() {
+  try {
+    const data = await fetchData();     // rejectはthrowに変換される
+    return data;
+  } catch (err) {
+    console.error("捕捉:", err.message);
+  }
+}
+
+// ② Promiseチェーンなら .catch
+fetchData()
+  .then(d =&gt; process(d))
+  .catch(err =&gt; console.error("捕捉:", err));   // 連鎖上のどこの失敗もここへ
+
+// ③ 罠: 同期のtry/catchは非同期コールバック内のthrowを捕まえられない!
+try {
+  setTimeout(() =&gt; {
+    throw new Error("非同期の中で発生");
+  }, 100);
+} catch (err) {
+  // ここには絶対に来ない!(tryブロックはとっくに抜けている)
+}</code></pre>
+
+<div class="warning">
+<strong>未処理のPromise拒否(unhandled rejection)</strong>に注意。catchされないままrejectedになったPromiseは、ブラウザではコンソール警告、<strong>Node.jsでは既定でプロセス終了(クラッシュ)</strong>を引き起こします。「投げっぱなしの非同期処理」(await せず catch も付けない呼び出し)を作らないこと。最終防衛ラインとして<code>process.on("unhandledRejection", handler)</code>(Node)や<code>window.addEventListener("unhandledrejection", handler)</code>(ブラウザ)でログを残す構成が実務では一般的です。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec14">
+<h2>14. モジュール</h2>
+
+<h3 id="sec14-1">14.1 モジュール前史とCommonJS</h3>
+
+<p>初期のJavaScriptにはファイル分割の仕組みがなく、複数の<code>&lt;script&gt;</code>タグで読んだコードはすべて同じグローバル空間を共有していました(名前衝突の地獄)。この問題を最初に本格解決したのが、Node.jsが採用した<strong>CommonJS(CJS)</strong>方式です。</p>
+
+<p class="code-caption">CommonJS ― require と module.exports(Node.js独自の伝統方式)</p>
+<pre><code>// tax.js(提供側)
+function withTax(price) {
+  return Math.round(price * 1.1);
+}
+const RATE = 0.1;
+module.exports = { withTax, RATE };    // 公開したいものを代入
+
+// app.js(利用側)
+const { withTax, RATE } = require("./tax");   // 同期的に読み込み
+console.log(withTax(1000));   // 1100</code></pre>
+
+<p>CommonJSはNode.jsの世界で長く標準でしたが、ブラウザでは動かず(requireは同期読み込みでネットワーク向きでない)、言語標準でもありませんでした。そこでES2015で言語仕様として<strong>ESModules(ESM)</strong>が策定され、現在はESMが正式な標準です。</p>
+
+<h3 id="sec14-2">14.2 ESModules(import / export)詳説</h3>
+
+<p class="code-caption">名前付きエクスポート/インポート</p>
+<pre><code>// ---- utils/tax.js(提供側)----
+export const RATE = 0.1;                    // 宣言と同時にexport
+
+export function withTax(price) {
+  return Math.round(price * (1 + RATE));
+}
+
+function internalHelper() {}                 // exportしないものは外から見えない
+
+// まとめてexportする書き方も可
+// export { withTax, RATE };
+
+// ---- main.js(利用側)----
+import { withTax, RATE } from "./utils/tax.js";     // 名前を指定して取り込む
+import { withTax as calcTax } from "./utils/tax.js"; // 別名を付ける
+import * as tax from "./utils/tax.js";               // 全部をオブジェクトとして
+
+console.log(withTax(1000));    // 1100
+console.log(tax.RATE);         // 0.1</code></pre>
+
+<p class="code-caption">デフォルトエクスポート ― モジュールの「主役」を1つ</p>
+<pre><code>// ---- logger.js ----
+export default class Logger {        // 1ファイルに1つだけ
+  info(msg) { console.log(`[INFO] ${msg}`); }
+}
+export const LOG_LEVELS = ["info", "warn", "error"];   // 名前付きとの併用可
+
+// ---- main.js ----
+import Logger, { LOG_LEVELS } from "./logger.js";
+//     ↑デフォルトは好きな名前で受けられる({ }なし)
+const log = new Logger();
+log.info("起動しました");   // [INFO] 起動しました</code></pre>
+
+<div class="note">
+<strong>ESMの重要な性質:</strong> (1) import/exportはファイルのトップレベルにのみ書ける(静的解析可能=未使用コード削除〈tree shaking〉が効く)、(2) importされる値は「生きた参照」(エクスポート側で変更されると反映される)、(3) モジュールは何度importされても<strong>1回だけ評価</strong>されキャッシュされる(C#のstaticコンストラクタ的な初期化保証)、(4) ファイル先頭が自動的にstrictモード。ブラウザでは<code>&lt;script type="module"&gt;</code>で有効になります。
+</div>
+
+<h3 id="sec14-3">14.3 package.jsonの"type"と使い分け</h3>
+
+<p>Node.jsはCJSとESMの両方をサポートしており、どちらで解釈するかは次のルールで決まります。</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>拡張子 / 設定</th><th>解釈</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.mjs</code></td><td>常にESM</td></tr>
+<tr><td><code>.cjs</code></td><td>常にCommonJS</td></tr>
+<tr><td><code>.js</code>(package.jsonに<code>"type": "module"</code>あり)</td><td>ESM</td></tr>
+<tr><td><code>.js</code>(<code>"type"</code>未指定または<code>"commonjs"</code>)</td><td>CommonJS(歴史的既定)</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="code-caption">新規プロジェクトの推奨設定(package.json)</p>
+<pre><code>{
+  "name": "my-app",
+  "version": "1.0.0",
+  "type": "module",              // ← 新規開発はESM一択。これを必ず入れる
+  "main": "src/index.js"
+}</code></pre>
+
+<div class="warning">
+<strong>「require is not defined」「Cannot use import statement outside a module」</strong>という2大エラーは、ほぼ100%このCJS/ESM設定の不整合が原因です。エラーが出たら (1) package.jsonの<code>"type"</code>、(2) 拡張子、(3) 使っている構文(require vs import)の3点を確認してください。なお、ESMからCJSパッケージはimportできますが(Node.jsが変換)、逆方向は最近のNode.js(v22以降)で条件付き対応になった、という歴史的経緯があります。古いnpmパッケージのREADMEにrequire例しかなくても、通常はimportで読み込めます。
+</div>
+
+<h3 id="sec14-4">14.4 動的import</h3>
+
+<p class="code-caption">import() ― 必要になった時点で読み込む(ES2020)</p>
+<pre><code>// 静的importと違い、関数のように呼べてPromiseを返す
+const buttonHandler = async () =&gt; {
+  // 巨大なライブラリを「ボタンが押されたときだけ」読む(初期表示の高速化)
+  const { generatePdf } = await import("./heavy-pdf-lib.js");
+  generatePdf();
+};
+
+// 条件付き読み込み
+if (process.env.NODE_ENV === "development") {
+  const { setupDevTools } = await import("./devtools.js");
+  setupDevTools();
+}</code></pre>
+
+<div class="compare">
+モジュールシステム全体をC#に対応させると: <code>export</code> ≒ publicメンバー、モジュールファイル ≒ 名前空間+internal既定、<code>import { x } from</code> ≒ <code>using static</code>に近い明示的取り込み、npmパッケージ ≒ NuGetパッケージ、動的import ≒ <code>Assembly.Load</code>によるプラグイン遅延読み込み。「ファイル=カプセル化の単位」である点がC#(クラス単位)との最大の違いです。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec15">
+<h2>15. 標準組み込みオブジェクト</h2>
+
+<h3 id="sec15-1">15.1 String</h3>
+
+<p class="code-caption">文字列の主要メソッド(すべて非破壊 ― 文字列は不変)</p>
+<pre><code>const s = "  Hello, JavaScript!  ";
+
+// 整形
+console.log(s.trim());                  // "Hello, JavaScript!"(前後の空白除去)
+console.log(s.trimStart());             // 先頭のみ / trimEnd() 末尾のみ
+console.log("abc".toUpperCase());       // "ABC"
+console.log("ABC".toLowerCase());       // "abc"
+console.log("5".padStart(3, "0"));      // "005"(ゼロ埋めの定番)
+console.log("ab".repeat(3));            // "ababab"
+
+// 検索・判定
+const t = "Hello, JavaScript!";
+console.log(t.includes("Java"));        // true
+console.log(t.startsWith("Hello"));     // true
+console.log(t.endsWith("!"));           // true
+console.log(t.indexOf("a"));            // 8(なければ-1)
+
+// 抽出・分割・置換
+console.log(t.slice(7, 17));            // "JavaScript"
+console.log(t.split(", "));             // ['Hello', 'JavaScript!']
+console.log("a-b-c".replace("-", "/"));    // "a/b-c"(最初の1つだけ!)
+console.log("a-b-c".replaceAll("-", "/")); // "a/b/c"(ES2021)
+
+// lengthはUTF-16コード単位数。絵文字等は見た目と違うことがある
+console.log("𩸽".length);               // 2(サロゲートペア)
+console.log([..."𩸽"].length);           // 1(コードポイント単位で数える方法)</code></pre>
+
+<div class="compare">
+T-SQLの<code>SUBSTRING/CHARINDEX/LTRIM/REPLACE</code>にそれぞれ<code>slice/indexOf/trimStart/replaceAll</code>が対応します。ただし<strong>インデックスが0始まり</strong>(T-SQLは1始まり)である点と、<strong>NVARCHARと同じUTF-16</strong>なのでlengthの数え方の癖も共通である点を押さえてください。
+</div>
+
+<h3 id="sec15-2">15.2 Number と Math</h3>
+
+<p class="code-caption">数値の変換・判定・整形</p>
+<pre><code>// 文字列→数値の変換4種(挙動が違う!)
+console.log(Number("42"));        // 42
+console.log(Number("42px"));      // NaN(全体が数値でないとダメ)
+console.log(parseInt("42px"));    // 42(先頭の数値部分を取る)
+console.log(parseFloat("3.14m")); // 3.14
+console.log(+"42");               // 42(単項+による短縮イディオム)
+
+// 判定
+console.log(Number.isInteger(42));       // true
+console.log(Number.isNaN(NaN));          // true(グローバルのisNaNより厳密)
+console.log(Number.isFinite(Infinity));  // false
+
+// 整形(数値→文字列)
+const n = 12345.6789;
+console.log(n.toFixed(2));          // "12345.68"(小数点以下桁数固定)
+console.log(n.toPrecision(4));      // "1.235e+4"
+console.log((255).toString(16));    // "ff"(基数変換)
+console.log(n.toLocaleString("ja-JP"));  // "12,345.679"(桁区切り)
+
+// Mathの主要メンバー
+console.log(Math.round(2.5));   // 3(四捨五入) ※負数は-2.5→-2に注意
+console.log(Math.floor(2.9));   // 2(切り捨て)/ Math.ceil 切り上げ
+console.log(Math.trunc(-2.9));  // -2(0方向への切り捨て)
+console.log(Math.abs(-5));      // 5
+console.log(Math.max(1, 9, 3)); // 9
+console.log(Math.random());     // 0以上1未満の乱数
+console.log(Math.floor(Math.random() * 6) + 1);   // サイコロ(1〜6)</code></pre>
+
+<h3 id="sec15-3">15.3 Date と Temporal API</h3>
+
+<p class="code-caption">Dateの基本操作(と、その癖)</p>
+<pre><code>const now = new Date();                       // 現在日時
+const d = new Date(2026, 6, 5, 14, 30);       // 2026年7月5日14:30 ←月が0始まり!!
+const fromIso = new Date("2026-07-05T14:30:00+09:00");   // ISO 8601文字列から
+
+console.log(d.getFullYear());   // 2026
+console.log(d.getMonth());      // 6 ← 7月なのに6!(0=1月〜11=12月)
+console.log(d.getDate());       // 5(日)
+console.log(d.getDay());        // 0(曜日: 0=日曜〜6=土曜)
+console.log(d.getHours());      // 14
+
+// 表示
+console.log(d.toISOString());               // "2026-07-05T05:30:00.000Z"(常にUTC表記)
+console.log(d.toLocaleString("ja-JP"));     // "2026/7/5 14:30:00"(ローカル時刻)
+
+// 日付計算は「ミリ秒の引き算」か「setDateのはみ出し」で行う伝統芸
+const tomorrow = new Date(now);
+tomorrow.setDate(now.getDate() + 1);        // 月末を自動繰り上げしてくれる
+const diffDays = (d2 - d1) / (1000 * 60 * 60 * 24);   // Date同士の減算はミリ秒差</code></pre>
+
+<div class="warning">
+Dateの三大罠: <strong>(1) 月が0始まり</strong>(getMonth()の7月は6)、<strong>(2) 可変(mutable)</strong>でsetXXXが自身を書き換える、<strong>(3) タイムゾーンの扱いが曖昧</strong>(実行環境のローカルTZに依存)。SQL Serverのdatetimeoffsetで厳密にTZ管理してきた方は特に注意してください。DBとの受け渡しは<strong>ISO 8601文字列(UTC)で統一</strong>するのが定石です。
+</div>
+
+<div class="note">
+<strong>Temporal API ― Dateの後継(2026年時点の状況):</strong> 長年の懸案だったDateの欠陥を根本解決する新API「Temporal」が2026年にTC39 Stage 4へ到達し、Chrome 144+/Firefox 139+/Edgeで利用可能になりました(Safariはプレビュー段階。未対応環境はポリフィルで対応)。<code>Temporal.PlainDate</code>(日付のみ)、<code>Temporal.ZonedDateTime</code>(TZ付き日時)など、SQL Serverのdate/datetime2/datetimeoffsetに似た「用途別の型」を持ち、すべてイミュータブルです。
+<pre><code>// Temporalの例(対応環境)
+const today = Temporal.Now.plainDateISO();          // 2026-07-05
+const nextMonth = today.add({ months: 1 });          // 2026-08-05(非破壊)
+const meeting = Temporal.ZonedDateTime.from(
+  "2026-07-05T14:30:00+09:00[Asia/Tokyo]");          // TZを厳密に保持
+console.log(today.daysInMonth);                      // 31</code></pre>
+新規学習者は「Dateは読めるように、新規コードは可能ならTemporalか日付ライブラリ(date-fns等)で」という構えが2026年の現実解です。
+</div>
+
+<h3 id="sec15-4">15.4 JSON(parse / stringify)</h3>
+
+<p><strong>JSON(JavaScript Object Notation)</strong>はJavaScriptのオブジェクトリテラルに由来するデータ交換形式で、Web APIの共通語です。</p>
+
+<p class="code-caption">JSON.stringify と JSON.parse</p>
+<pre><code>const order = {
+  id: 1001,
+  customer: "株式会社サンプル",
+  items: [{ code: "F-100", qty: 2 }],
+  deliveredAt: null,
+  note: undefined,          // undefinedのプロパティはJSON化で消える!
+};
+
+// オブジェクト → JSON文字列
+const json = JSON.stringify(order);
+console.log(json);
+// {"id":1001,"customer":"株式会社サンプル","items":[{"code":"F-100","qty":2}],"deliveredAt":null}
+
+// 整形出力(第3引数=インデント)。設定ファイルやログに
+console.log(JSON.stringify(order, null, 2));
+
+// 特定プロパティだけ出力(第2引数=replacer)
+console.log(JSON.stringify(order, ["id", "customer"]));
+// {"id":1001,"customer":"株式会社サンプル"}
+
+// JSON文字列 → オブジェクト
+const restored = JSON.parse(json);
+console.log(restored.items[0].qty);   // 2
+
+// 注意: Dateは文字列になって戻らない
+const withDate = JSON.parse(JSON.stringify({ at: new Date() }));
+console.log(typeof withDate.at);      // "string"(Dateには自動復元されない)
+// 復元にはreviver(第2引数)を使う
+const revived = JSON.parse(json2, (key, value) =&gt;
+  key === "at" ? new Date(value) : value
+);</code></pre>
+
+<div class="compare">
+C#の<code>System.Text.Json</code>(<code>JsonSerializer.Serialize/Deserialize</code>)に相当しますが、決定的に楽な点があります: JavaScriptではJSONの構造がそのまま言語のオブジェクトなので、<strong>デシリアライズ先のクラス定義が不要</strong>です(その代わり型保証もありません)。T-SQLの<code>FOR JSON PATH / OPENJSON</code>で生成・解析していたJSONを、そのまま自然に扱えるのがJavaScriptの世界です。
+</div>
+
+<h3 id="sec15-5">15.5 RegExp(正規表現)詳説</h3>
+
+<p class="code-caption">正規表現の作成とフラグ</p>
+<pre><code>// リテラル記法(通常はこちら)と、コンストラクタ記法(パターンを動的に作る場合)
+const re1 = /\d{3}-\d{4}/;
+const re2 = new RegExp("\\d{3}-\\d{4}");   // 文字列なので\をエスケープ
+
+// 主なフラグ
+// g: 全件マッチ / i: 大小無視 / m: 複数行 / s: .が改行にも一致
+// u: Unicodeモード / y: 先頭固定 / d: 位置情報 / v: 拡張Unicode(ES2024)
+const re3 = /error/gi;</code></pre>
+
+<p class="code-caption">主要な使い方 ― test / match / replace</p>
+<pre><code>// test: マッチするか(boolean)。入力チェックの主力
+const zipRe = /^\d{3}-\d{4}$/;
+console.log(zipRe.test("100-0001"));   // true
+console.log(zipRe.test("1000001"));    // false
+
+// match / matchAll: マッチ内容の取得
+const log = "2026-07-05 ERROR disk full; 2026-07-06 WARN slow";
+console.log(log.match(/ERROR|WARN/g));   // ['ERROR', 'WARN']
+
+// 名前付きキャプチャグループ(ES2018)― 抽出結果に名前でアクセス
+const dateRe = /(?&lt;year&gt;\d{4})-(?&lt;month&gt;\d{2})-(?&lt;day&gt;\d{2})/;
+const m = "2026-07-05".match(dateRe);
+console.log(m.groups.year, m.groups.month);   // "2026" "07"
+
+// matchAll: 全マッチをグループ付きで反復(ES2020)
+for (const hit of log.matchAll(/(?&lt;date&gt;\d{4}-\d{2}-\d{2}) (?&lt;level&gt;\w+)/g)) {
+  console.log(`${hit.groups.date}: ${hit.groups.level}`);
+}
+// 2026-07-05: ERROR / 2026-07-06: WARN
+
+// replaceで後方参照・関数置換
+console.log("2026-07-05".replace(dateRe, "$&lt;day&gt;/$&lt;month&gt;/$&lt;year&gt;"));
+// "05/07/2026"
+console.log("price: 1980".replace(/\d+/, (n) =&gt; Number(n) * 1.1));
+// "price: 2178.0000000000002" ← 浮動小数点に注意(第5章)
+
+// RegExp.escape(ES2025)― ユーザー入力を安全にパターンへ埋め込む
+const userInput = "1.5 (税込)";
+const safeRe = new RegExp(RegExp.escape(userInput));   // .や(が文字として扱われる</code></pre>
+
+<div class="compare">
+パターン文法自体は.NETの<code>System.Text.RegularExpressions</code>とほぼ共通です(名前付きグループはJSが<code>(?&lt;name&gt;)</code>で.NETと同記法)。T-SQLの<code>LIKE '%...%'</code>や<code>PATINDEX</code>よりはるかに強力なので、文字列検証・ログ解析ではJavaScript側で正規表現を使う場面が増えるはずです。
+</div>
+
+<h3 id="sec15-6">15.6 Intl(国際化API)</h3>
+
+<p class="code-caption">Intl ― 日本語表記のフォーマットを標準APIだけで</p>
+<pre><code>// 通貨
+const yen = new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" });
+console.log(yen.format(1234567));    // "¥1,234,567"
+
+// 日時
+const fmt = new Intl.DateTimeFormat("ja-JP", {
+  dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tokyo",
+});
+console.log(fmt.format(new Date()));  // "2026年7月5日日曜日 14:30"
+
+// 相対時間
+const rtf = new Intl.RelativeTimeFormat("ja", { numeric: "auto" });
+console.log(rtf.format(-1, "day"));   // "昨日"
+console.log(rtf.format(3, "hour"));   // "3 時間後"
+
+// 照合(ソート順)― 日本語の五十音ソートに必須
+const names = ["ばなな", "リンゴ", "いちご"];
+console.log(names.toSorted(new Intl.Collator("ja").compare));
+// ['いちご', 'ばなな', 'リンゴ']
+
+// リスト整形
+console.log(new Intl.ListFormat("ja").format(["東京", "大阪", "福岡"]));
+// "東京、大阪、福岡"</code></pre>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec16">
+<h2>16. ブラウザAPI入門</h2>
+
+<h3 id="sec16-1">16.1 DOMとは何か</h3>
+
+<p><strong>DOM(Document Object Model)</strong>は、HTMLをJavaScriptから操作可能なオブジェクトの木として表現したものです。ブラウザはHTMLを読み込むと次のようなツリーを構築します。</p>
+
+<p class="code-caption">HTMLとDOMツリーの対応</p>
+<pre><code>HTML:                              DOMツリー:
+&lt;body&gt;                             document
+  &lt;h1&gt;タイトル&lt;/h1&gt;                  └─ html
+  &lt;ul id="list"&gt;                        └─ body
+    &lt;li&gt;項目1&lt;/li&gt;                          ├─ h1 ("タイトル")
+    &lt;li&gt;項目2&lt;/li&gt;                          └─ ul#list
+  &lt;/ul&gt;                                        ├─ li ("項目1")
+&lt;/body&gt;                                        └─ li ("項目2")</code></pre>
+
+<p>JavaScriptからは<code>document</code>という入口オブジェクトを通じてこのツリーの検索・変更・追加・削除ができ、変更は即座に画面へ反映されます。</p>
+
+<h3 id="sec16-2">16.2 要素の取得と操作</h3>
+
+<p class="code-caption">要素の取得 ― querySelector系(CSSセレクタで指定)</p>
+<pre><code>// 最初の1件を取得(見つからなければnull)
+const title = document.querySelector("h1");
+const list  = document.querySelector("#list");       // id指定
+const first = document.querySelector(".item.active"); // class指定
+const cell  = document.querySelector("table tr:nth-child(2) td");  // 複雑な指定も可
+
+// 全件取得(NodeList ― for...ofで回せる)
+const items = document.querySelectorAll("#list li");
+for (const li of items) {
+  console.log(li.textContent);
+}
+
+// 旧来のAPI(古いコードで頻出): getElementById / getElementsByClassName</code></pre>
+
+<p class="code-caption">要素の変更・作成・削除</p>
+<pre><code>const el = document.querySelector("#message");
+
+// テキストとHTML
+el.textContent = "純粋なテキストとして設定(安全)";
+el.innerHTML = "&lt;strong&gt;HTMLとして解釈&lt;/strong&gt;";   // ←ユーザー入力を入れるな!
+
+// 属性・クラス・スタイル
+el.setAttribute("title", "ツールチップ");
+el.classList.add("highlight");        // クラス追加
+el.classList.remove("hidden");        // 削除
+el.classList.toggle("open");          // あれば消し、なければ付ける
+el.style.color = "crimson";           // インラインスタイル(CSSプロパティはcamelCase)
+el.dataset.userId = "42";             // data-user-id="42" として保存
+
+// 要素の作成と追加
+const li = document.createElement("li");
+li.textContent = "新しい項目";
+document.querySelector("#list").append(li);    // 末尾に追加(prependで先頭)
+
+// 削除
+li.remove();</code></pre>
+
+<div class="warning">
+<strong><code>innerHTML</code>にユーザー入力を渡すとXSS(クロスサイトスクリプティング)脆弱性になります。</strong>SQLインジェクションのHTML版だと考えてください。テキストを表示するだけなら常に<code>textContent</code>を使う――これが鉄則です。
+</div>
+
+<h3 id="sec16-3">16.3 イベントとイベント伝播</h3>
+
+<p class="code-caption">addEventListener ― イベント処理の基本</p>
+<pre><code>const btn = document.querySelector("#save");
+
+btn.addEventListener("click", (event) =&gt; {
+  console.log("クリックされた");
+  console.log(event.target);     // イベントが発生した要素
+});
+
+// よく使うイベント: click / input(入力の都度) / change(確定時) /
+// submit(フォーム送信) / keydown / mouseover / DOMContentLoaded(DOM構築完了)
+
+// フォーム送信のキャンセル(SPAの定番)
+document.querySelector("form").addEventListener("submit", (e) =&gt; {
+  e.preventDefault();            // 既定動作(ページ遷移)を止める
+  console.log("JavaScriptで送信処理を行う");
+});</code></pre>
+
+<p><strong>イベント伝播(event propagation)</strong>: 要素をクリックすると、イベントは (1) documentから対象要素へ降りる<strong>キャプチャ段階</strong>、(2) 対象要素の<strong>ターゲット段階</strong>、(3) 対象要素からdocumentへ昇る<strong>バブリング段階</strong>の3段階で伝わります。通常のaddEventListenerはバブリング段階で発火します。</p>
+
+<p class="code-caption">バブリングを利用した「イベントデリゲーション」(重要パターン)</p>
+<pre><code>// 100個のliに個別にリスナーを付ける代わりに、親のulに1つだけ付ける
+document.querySelector("#list").addEventListener("click", (e) =&gt; {
+  const li = e.target.closest("li");   // クリック位置から最寄りのliを探す
+  if (li) {
+    console.log(`${li.textContent} がクリックされた`);
+  }
+});
+// 後から追加されたliにも自動で効く、メモリも節約 ― 実務の定石
+
+// 伝播の制御
+// e.stopPropagation()  … これ以上親に伝えない
+// { capture: true }    … キャプチャ段階で受け取る(第3引数)
+// { once: true }       … 1回実行したら自動解除</code></pre>
+
+<h3 id="sec16-4">16.4 localStorage</h3>
+
+<p class="code-caption">localStorage ― ブラウザ内の永続キーバリュー保存</p>
+<pre><code>// 保存(値は文字列のみ。オブジェクトはJSONにして保存する)
+localStorage.setItem("theme", "dark");
+localStorage.setItem("prefs", JSON.stringify({ fontSize: 14, lang: "ja" }));
+
+// 取得(存在しなければnull)
+console.log(localStorage.getItem("theme"));          // "dark"
+const prefs = JSON.parse(localStorage.getItem("prefs") ?? "{}");
+console.log(prefs.fontSize);                          // 14
+
+// 削除
+localStorage.removeItem("theme");
+localStorage.clear();     // 全削除(同一サイト分)
+
+// sessionStorageは同API・タブを閉じると消える版</code></pre>
+
+<div class="note">
+localStorageはドメイン単位で約5MB、<strong>同期API</strong>(巨大データには不向き)、ユーザーが消去可能、という特性があります。「サーバに置くほどでない画面設定」程度に使うのが適切で、機密情報(トークン等)の保存には注意が必要です。
+</div>
+
+<h3 id="sec16-5">16.5 動く完全例 ― カウンターアプリ</h3>
+
+<p>ここまでの知識を組み合わせた、コピペで動く完全なHTMLです。ファイルに保存してブラウザで開いてください。</p>
+
+<p class="code-caption">counter.html(完全版 ― DOM操作+イベント+localStorage)</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ja"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;title&gt;カウンター&lt;/title&gt;
+&lt;style&gt;
+  body { font-family: sans-serif; text-align: center; padding-top: 3rem; }
+  #count { font-size: 4rem; font-weight: bold; }
+  button { font-size: 1.5rem; padding: 0.5rem 1.5rem; margin: 0.5rem; cursor: pointer; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;クリックカウンター&lt;/h1&gt;
+  &lt;div id="count"&gt;0&lt;/div&gt;
+  &lt;button id="dec"&gt;−1&lt;/button&gt;
+  &lt;button id="inc"&gt;+1&lt;/button&gt;
+  &lt;button id="reset"&gt;リセット&lt;/button&gt;
+
+  &lt;script&gt;
+    "use strict";
+
+    // 状態: localStorageから復元(なければ0)
+    let count = Number(localStorage.getItem("count") ?? 0);
+
+    const countEl = document.querySelector("#count");
+
+    // 状態を画面と保存領域に反映する関数(単一の更新経路にするのがコツ)
+    function render() {
+      countEl.textContent = count;
+      countEl.style.color = count &lt; 0 ? "crimson" : "inherit";
+      localStorage.setItem("count", count);
+    }
+
+    document.querySelector("#inc").addEventListener("click", () =&gt; {
+      count++;
+      render();
+    });
+    document.querySelector("#dec").addEventListener("click", () =&gt; {
+      count--;
+      render();
+    });
+    document.querySelector("#reset").addEventListener("click", () =&gt; {
+      count = 0;
+      render();
+    });
+
+    render();   // 初期表示(リロードしても値が残っていることを確認!)
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+<div class="note">
+この「状態(count)→render関数→画面」という一方向の流れは、ReactやVueが洗練させた設計の原型です。素のDOM操作でこの規律を体験しておくと、フレームワーク学習が一気に楽になります。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec17">
+<h2>17. Node.js入門</h2>
+
+<h3 id="sec17-1">17.1 npmとpackage.json詳説</h3>
+
+<p><strong>npm(Node Package Manager)</strong>はNode.js付属のパッケージ管理ツールで、世界最大のソフトウェアレジストリ(200万パッケージ超)への入口です。</p>
+
+<p class="code-caption">プロジェクトの開始とパッケージ導入</p>
+<pre><code>PS C:\work&gt; mkdir my-app; cd my-app
+PS C:\work\my-app&gt; npm init -y          # package.jsonを生成
+PS C:\work\my-app&gt; npm install express          # 実行に必要なパッケージ
+PS C:\work\my-app&gt; npm install --save-dev eslint   # 開発時だけ必要なパッケージ
+PS C:\work\my-app&gt; npm uninstall express        # 削除
+PS C:\work\my-app&gt; npm outdated                 # 更新可能なパッケージ一覧
+PS C:\work\my-app&gt; npm audit                    # 既知の脆弱性チェック</code></pre>
+
+<p class="code-caption">package.json の構造(各フィールドの意味)</p>
+<pre><code>{
+  "name": "my-app",
+  "version": "1.0.0",
+  "type": "module",                  // ESMを使う宣言(第14章)
+  "main": "src/index.js",            // エントリポイント
+  "scripts": {                       // npm run で呼べるコマンド集
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",   // --watch: 変更時自動再起動
+    "test": "node --test",
+    "lint": "eslint ."
+  },
+  "dependencies": {                  // 本番実行に必要(npm install xxx)
+    "express": "^5.1.0",
+    "mssql": "^11.0.1"
+  },
+  "devDependencies": {               // 開発時のみ必要(--save-dev)
+    "eslint": "^9.30.0",
+    "prettier": "^3.6.0"
+  }
+}</code></pre>
+
+<p><strong>バージョン指定の記号</strong>: <code>^5.1.0</code>は「5.x.xの範囲で最新」(メジャー固定)、<code>~5.1.0</code>は「5.1.xの範囲」(マイナー固定)、<code>5.1.0</code>は完全固定。セマンティックバージョニング(major.minor.patch、破壊的変更はmajorを上げる)が前提の仕組みです。</p>
+
+<div class="note">
+<strong>package-lock.json(lockファイル)</strong>は、実際にインストールされた全依存関係(依存の依存まで)の正確なバージョンを記録するファイルです。<strong>必ずGit等にコミットしてください。</strong>これにより「自分の環境では動くのに他の環境で壊れる」を防ぎます。CIサーバ等では<code>npm ci</code>(lockファイル通りの厳密インストール)を使います。<code>node_modules</code>フォルダ(実体)は巨大なのでコミットせず、<code>.gitignore</code>に入れます。
+</div>
+
+<div class="compare">
+npm ≒ NuGet、package.json ≒ .csproj(のPackageReference部分)、package-lock.json ≒ packages.lock.json、npmレジストリ ≒ nuget.org、<code>npm run xxx</code> ≒ MSBuildターゲット/タスクランナー。違いは規模と粒度で、npmは「左詰め関数1個」レベルの微小パッケージも多く、依存ツリーが巨大化しがちです。<code>npm audit</code>による脆弱性管理が.NET以上に重要になります。
+</div>
+
+<h3 id="sec17-2">17.2 fs / path モジュール</h3>
+
+<p class="code-caption">ファイル操作 ― fs/promises(async版を使うのが現代流)</p>
+<pre><code>import { readFile, writeFile, appendFile, mkdir, readdir, stat, rm }
+  from "node:fs/promises";      // node: プレフィックスで組み込みモジュールを明示
+import path from "node:path";
+
+// 読み書き
+await writeFile("memo.txt", "1行目\n", "utf8");
+await appendFile("memo.txt", "2行目\n");
+const text = await readFile("memo.txt", "utf8");
+console.log(text);            // 1行目\n2行目\n
+
+// JSONファイルの読み書き(設定ファイルの定番)
+const config = JSON.parse(await readFile("config.json", "utf8"));
+await writeFile("config.json", JSON.stringify(config, null, 2));
+
+// ディレクトリ操作
+await mkdir("logs/2026", { recursive: true });   // -p 相当
+const entries = await readdir(".", { withFileTypes: true });
+for (const e of entries) {
+  console.log(`${e.isDirectory() ? "[D]" : "[F]"} ${e.name}`);
+}
+
+// pathモジュール ― OS差(\ と /)を吸収する
+const full = path.join("logs", "2026", "app.log");
+console.log(full);                    // Windowsでは "logs\2026\app.log"
+console.log(path.extname(full));      // ".log"
+console.log(path.basename(full));     // "app.log"
+console.log(path.resolve(full));      // 絶対パスに変換
+// ESMで「このファイルのあるフォルダ」を得る定番(CJSの__dirname相当)
+const dir = import.meta.dirname;      // Node 20.11+</code></pre>
+
+<div class="warning">
+Windowsではパス区切りに<code>\</code>を直接書きたくなりますが、文字列リテラル内の<code>\</code>はエスケープ文字です(<code>"C:\temp"</code>の<code>\t</code>はタブになる!)。<code>path.join</code>を使うか、スラッシュ<code>/</code>で書いてください(Node.jsのfsはWindowsでも<code>/</code>を受け付けます)。
+</div>
+
+<h3 id="sec17-3">17.3 httpモジュール</h3>
+
+<p class="code-caption">依存ゼロのWebサーバ(組み込みhttpモジュール)</p>
+<pre><code>// server.js
+import { createServer } from "node:http";
+
+const server = createServer((req, res) =&gt; {
+  console.log(`${req.method} ${req.url}`);
+
+  if (req.url === "/api/health") {
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ status: "ok", time: new Date().toISOString() }));
+  } else {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end("&lt;h1&gt;Node.jsサーバが動いています&lt;/h1&gt;");
+  }
+});
+
+server.listen(3000, () =&gt; {
+  console.log("http://localhost:3000 で待機中(Ctrl+Cで停止)");
+});</code></pre>
+
+<p><code>node server.js</code>で起動し、ブラウザで http://localhost:3000 を開くと表示されます。実務ではルーティング等を備えたExpress(第18章(e))を使いますが、「その正体はこのhttpモジュールの薄いラッパー」だと知っておくことが重要です。</p>
+
+<h3 id="sec17-4">17.4 環境変数</h3>
+
+<p class="code-caption">process.env ― 接続文字列やパスワードをコードから外す</p>
+<pre><code>// 環境変数の読み取り
+const dbPassword = process.env.DB_PASSWORD;      // 未設定ならundefined
+const port = Number(process.env.PORT ?? 3000);   // デフォルト値の定番イディオム
+
+// Node.js 20+: --env-file オプションで .env ファイルを読み込める
+//   .env ファイル(Gitにはコミットしない!):
+//     DB_SERVER=localhost
+//     DB_PASSWORD=P@ssw0rd!
+//   実行:
+//     node --env-file=.env app.js
+
+// コマンドライン引数
+// node app.js --mode=batch → process.argv に格納される
+const args = process.argv.slice(2);
+console.log(args);        // ['--mode=batch']</code></pre>
+
+<div class="compare">
+「接続文字列を設定ファイル(web.config/appsettings.json)に置き、本番はサーバの環境変数で上書き」というASP.NETの慣習と同じ思想です。JavaScript界隈では<code>.env</code>ファイル+環境変数が標準で、<strong>.envは必ず.gitignoreに入れる</strong>のがセキュリティの基本です(PowerShellでは<code>$env:DB_PASSWORD = "..."</code>で一時設定できます)。
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec18">
+<h2>18. 実装例集</h2>
+
+<p>この章はすべて「そのまま動かせる完全コード+解説」です。特に(c)のSQL Server接続は、あなたの既存スキルとJavaScriptを直結させる最重要パートです。</p>
+
+<h3 id="sec18-1">18.1 (a) コンソール電卓(Node.js)</h3>
+
+<p class="code-caption">calc.js ― 対話式電卓(readline/promises使用)</p>
+<pre><code>// 実行: node calc.js
+import readline from "node:readline/promises";
+import { stdin, stdout } from "node:process";
+
+const rl = readline.createInterface({ input: stdin, output: stdout });
+
+// 式を安全に解析する(evalは使わない!)
+function calculate(expr) {
+  // 「数値 演算子 数値」の形式のみ受け付ける
+  const m = expr.match(/^\s*(-?[\d.]+)\s*([+\-*/%])\s*(-?[\d.]+)\s*$/);
+  if (!m) return null;
+
+  const a = Number(m[1]);
+  const b = Number(m[3]);
+  switch (m[2]) {
+    case "+": return a + b;
+    case "-": return a - b;
+    case "*": return a * b;
+    case "/": return b === 0 ? NaN : a / b;
+    case "%": return a % b;
+  }
+}
+
+console.log("電卓です。「12 * 34」のように入力(qで終了)");
+
+while (true) {
+  const input = await rl.question("&gt; ");        // トップレベルawait(ESM)
+  if (input.toLowerCase() === "q") break;
+
+  const result = calculate(input);
+  if (result === null) {
+    console.log("形式が不正です。例: 12 + 34");
+  } else {
+    console.log(`= ${result}`);
+  }
+}
+
+rl.close();
+console.log("終了します");
+
+/* 実行例:
+   &gt; 12 * 34
+   = 408
+   &gt; 10 / 4
+   = 2.5
+   &gt; q
+   終了します                */</code></pre>
+
+<div class="warning">
+文字列をコードとして実行する<code>eval()</code>を使えば電卓は1行で書けますが、<strong>evalは任意コード実行の脆弱性そのもの</strong>であり実務では禁じ手です(ESLintでもエラー扱いが標準)。上記のように正規表現等で入力を構造化して処理します。
+</div>
+
+<h3 id="sec18-2">18.2 (b) ファイル/CSV処理(fs)</h3>
+
+<p class="code-caption">csv-report.js ― CSVを読み、集計し、結果をJSONで書き出す</p>
+<pre><code>// 実行: node csv-report.js
+// 前提: 同じフォルダに sales.csv を置く
+//   date,branch,amount
+//   2026-07-01,東京,120000
+//   2026-07-01,大阪,98000
+//   2026-07-02,東京,135000
+//   2026-07-02,大阪,87000
+
+import { readFile, writeFile } from "node:fs/promises";
+
+// --- 1. 読み込み ---
+const raw = await readFile("sales.csv", "utf8");
+
+// --- 2. 解析(ヘッダー行を使ってオブジェクトの配列へ)---
+const [headerLine, ...dataLines] = raw.trim().split(/\r?\n/);   // 改行コード両対応
+const headers = headerLine.split(",");
+
+const records = dataLines.map((line) =&gt; {
+  const values = line.split(",");
+  // ヘッダーと値をzipしてオブジェクト化
+  return Object.fromEntries(headers.map((h, i) =&gt; [h, values[i]]));
+});
+// records = [{ date:'2026-07-01', branch:'東京', amount:'120000' }, ...]
+
+// --- 3. 集計(支店別合計)― T-SQLのGROUP BY相当 ---
+const byBranch = {};
+for (const r of records) {
+  const amount = Number(r.amount);            // CSVの値は全部文字列。数値化を忘れずに
+  byBranch[r.branch] = (byBranch[r.branch] ?? 0) + amount;
+}
+
+// --- 4. 整形して出力 ---
+const report = {
+  generatedAt: new Date().toISOString(),
+  totalCount: records.length,
+  totalAmount: records.reduce((sum, r) =&gt; sum + Number(r.amount), 0),
+  byBranch,
+};
+
+console.table(byBranch);            // コンソールに表形式で表示(便利!)
+await writeFile("report.json", JSON.stringify(report, null, 2), "utf8");
+console.log("report.json を出力しました");
+
+/* console.tableの出力:
+   ┌─────────┬────────┐
+   │ (index) │ Values │
+   ├─────────┼────────┤
+   │  東京    │ 255000 │
+   │  大阪    │ 185000 │
+   └─────────┴────────┘  */</code></pre>
+
+<div class="note">
+この手書きパースは学習用の簡易版です(値内のカンマや引用符に非対応)。実務のCSVは<code>csv-parse</code>や<code>papaparse</code>といった実績あるnpmパッケージで解析してください。Excel出力なら<code>exceljs</code>が定番です。
+</div>
+
+<h3 id="sec18-3">18.3 (c) node-mssqlでSQL Serverに接続してCRUD【最重要】</h3>
+
+<p>Node.jsからSQL Serverへ接続する現在の標準は<strong>mssqlパッケージ(node-mssql)</strong>です。内部で純JavaScript製TDSドライバの<strong>tedious</strong>を使用しており、Microsoftも公式ドキュメントでこの構成を案内しています。ODBC等のネイティブ依存なしで動くのが利点です。</p>
+
+<h4>準備</h4>
+
+<p class="code-caption">プロジェクト作成とインストール(PowerShell)</p>
+<pre><code>PS C:\work&gt; mkdir mssql-demo; cd mssql-demo
+PS C:\work\mssql-demo&gt; npm init -y
+PS C:\work\mssql-demo&gt; npm pkg set type=module
+PS C:\work\mssql-demo&gt; npm install mssql        # 2026年7月時点 v11系</code></pre>
+
+<p class="code-caption">SQL Server側の準備(SSMSで実行)</p>
+<pre><code>-- テスト用DB・テーブル・SQL認証ユーザー
+CREATE DATABASE DemoDb;
+GO
+USE DemoDb;
+GO
+CREATE TABLE dbo.Equipment (
+    Id        INT IDENTITY(1,1) PRIMARY KEY,
+    Name      NVARCHAR(100) NOT NULL,
+    Location  NVARCHAR(100) NOT NULL,
+    CheckedAt DATETIME2     NULL
+);
+GO
+CREATE LOGIN app_user WITH PASSWORD = 'YourStrong!Pass1';
+CREATE USER app_user FOR LOGIN app_user;
+ALTER ROLE db_datareader ADD MEMBER app_user;
+ALTER ROLE db_datawriter ADD MEMBER app_user;
+GO</code></pre>
+
+<div class="warning">
+<strong>接続できない場合のチェックリスト(ほぼこの4つ):</strong>
+<ol>
+<li><strong>TCP/IPが無効</strong> ― SQL Server構成マネージャー →「SQL Serverネットワークの構成」→ TCP/IPを「有効」にしてサービス再起動(既定で無効のエディションが多い)</li>
+<li><strong>SQL Server認証が無効</strong> ― SSMSでサーバーのプロパティ → セキュリティ →「SQL Server認証モードとWindows認証モード」に変更(tediousの基本はSQL認証。Windows統合認証はNTLM設定または<code>msnodesqlv8</code>ドライバが必要)</li>
+<li><strong>ポート/ファイアウォール</strong> ― 既定インスタンスはTCP 1433。名前付きインスタンス(SQLEXPRESS等)は動的ポートのためSQL Server Browserサービスの起動+UDP 1434開放、または接続設定で<code>options.instanceName</code>を指定</li>
+<li><strong>証明書エラー</strong> ― 開発環境の自己署名証明書では<code>trustServerCertificate: true</code>が必要(本番では正式な証明書を使いfalseに)</li>
+</ol>
+</div>
+
+<h4>接続設定とCRUD完全版</h4>
+
+<p class="code-caption">db.js ― 接続設定と接続プール(全体で共有する部品)</p>
+<pre><code>import sql from "mssql";
+
+// 接続設定 ― パスワードは環境変数から(node --env-file=.env db.js)
+const config = {
+  server: process.env.DB_SERVER ?? "localhost",   // 例: "db01.example.local"
+  database: process.env.DB_NAME ?? "DemoDb",
+  user: process.env.DB_USER ?? "app_user",        // SQL Server認証
+  password: process.env.DB_PASSWORD,
+  port: 1433,                        // 既定インスタンスの場合
+  options: {
+    encrypt: true,                   // 通信の暗号化(既定でtrue推奨)
+    trustServerCertificate: true,    // 開発用: 自己署名証明書を許容。本番はfalse!
+    // instanceName: "SQLEXPRESS",   // 名前付きインスタンスの場合はportの代わりに
+  },
+  pool: { max: 10, min: 0, idleTimeoutMillis: 30000 },   // 接続プール設定
+};
+
+// 接続プールを1つ作って使い回す(リクエストごとにconnectしないこと!)
+export const pool = await sql.connect(config);
+export { sql };</code></pre>
+
+<p class="code-caption">crud.js ― CRUD一巡の完全サンプル</p>
+<pre><code>// 実行: node --env-file=.env crud.js
+import { pool, sql } from "./db.js";
+
+// ---------- CREATE(INSERT)----------
+// .input()によるパラメータ化クエリが大原則(SQLインジェクション対策+実行プラン再利用)
+async function createEquipment(name, location) {
+  const result = await pool
+    .request()
+    .input("name", sql.NVarChar(100), name)        // @name に型付きでバインド
+    .input("location", sql.NVarChar(100), location)
+    .query(`
+      INSERT INTO dbo.Equipment (Name, Location)
+      OUTPUT INSERTED.Id
+      VALUES (@name, @location)
+    `);
+  return result.recordset[0].Id;                   // OUTPUT句で新IDを受け取る
+}
+
+// ---------- READ(SELECT)----------
+async function listEquipment(location) {
+  const result = await pool
+    .request()
+    .input("location", sql.NVarChar(100), location)
+    .query(`
+      SELECT Id, Name, Location, CheckedAt
+      FROM   dbo.Equipment
+      WHERE  Location = @location
+      ORDER  BY Id
+    `);
+  return result.recordset;      // 行の配列。各行は { Id: 1, Name: '...', ... } 形式
+}
+
+// ---------- UPDATE ----------
+async function markChecked(id) {
+  const result = await pool
+    .request()
+    .input("id", sql.Int, id)
+    .query(`
+      UPDATE dbo.Equipment
+      SET    CheckedAt = SYSDATETIME()
+      WHERE  Id = @id
+    `);
+  return result.rowsAffected[0];     // 影響行数(@@ROWCOUNT相当)
+}
+
+// ---------- DELETE ----------
+async function removeEquipment(id) {
+  const result = await pool
+    .request()
+    .input("id", sql.Int, id)
+    .query("DELETE FROM dbo.Equipment WHERE Id = @id");
+  return result.rowsAffected[0];
+}
+
+// ---------- トランザクション ----------
+async function transferAll(from, to) {
+  const tx = new sql.Transaction(pool);
+  await tx.begin();                            // BEGIN TRAN
+  try {
+    const req = new sql.Request(tx);           // このrequestはトランザクションに参加
+    await req
+      .input("from", sql.NVarChar(100), from)
+      .input("to", sql.NVarChar(100), to)
+      .query("UPDATE dbo.Equipment SET Location = @to WHERE Location = @from");
+    await tx.commit();                         // COMMIT
+  } catch (err) {
+    await tx.rollback();                       // ROLLBACK
+    throw err;
+  }
+}
+
+// ---------- 実行デモ ----------
+try {
+  const id1 = await createEquipment("パッケージエアコン PA-500", "本社ビル3F");
+  const id2 = await createEquipment("全熱交換器 ERV-200", "本社ビル3F");
+  console.log(`登録完了: Id=${id1}, ${id2}`);
+
+  console.table(await listEquipment("本社ビル3F"));
+  //  ┌─────────┬────┬──────────────────────────────┬──────────────┬───────────┐
+  //  │ (index) │ Id │ Name                         │ Location     │ CheckedAt │
+  //  ├─────────┼────┼──────────────────────────────┼──────────────┼───────────┤
+  //  │    0    │ 1  │ 'パッケージエアコン PA-500'      │ '本社ビル3F'  │   null    │
+  //  ...
+
+  console.log(`点検記録: ${await markChecked(id1)}行更新`);
+  await transferAll("本社ビル3F", "別館1F");
+  console.log(`削除: ${await removeEquipment(id2)}行`);
+} catch (err) {
+  // ConnectionError / RequestError などが飛んでくる
+  console.error("DBエラー:", err.message);
+} finally {
+  await pool.close();     // バッチ処理では最後にプールを閉じる(サーバ常駐なら閉じない)
+}</code></pre>
+
+<div class="compare">
+ADO.NETとの対応で覚えると早いです: <code>sql.connect(config)</code>+プール ≒ <code>SqlConnection</code>+接続プール、<code>request.input("name", sql.NVarChar, v)</code> ≒ <code>SqlParameter</code>、<code>result.recordset</code> ≒ <code>SqlDataReader</code>を全部読んだ<code>List&lt;T&gt;</code>、<code>rowsAffected</code> ≒ <code>ExecuteNonQuery()</code>の戻り値、<code>sql.Transaction</code> ≒ <code>SqlTransaction</code>。ストアドプロシージャは<code>pool.request().input(...).execute("dbo.MyProc")</code>で呼べます。<strong>テンプレートリテラルでSQLに値を直接埋め込むのは絶対禁止</strong>――これはC#で文字列連結SQLを書かないのと同じ鉄則です。
+</div>
+
+<div class="note">
+発展: 生SQLを隠蔽したい場合はORM(Prisma、TypeORM、Sequelize等。EF Core相当)がSQL Serverに対応しています。ただしT-SQLを書ける人にとってはmssqlパッケージ直書きの方がチューニングしやすく、既存の資産(ストアド、ビュー)も素直に活かせます。
+</div>
+
+<h3 id="sec18-4">18.4 (d) fetchでWeb API呼び出し</h3>
+
+<p class="code-caption">weather.js ― 外部Web API(Open-Meteo)から天気を取得</p>
+<pre><code>// 実行: node weather.js (APIキー不要の公開APIを使用)
+const LOCATIONS = [
+  { name: "東京", lat: 35.68, lon: 139.76 },
+  { name: "大阪", lat: 34.69, lon: 135.50 },
+];
+
+async function fetchWeather({ name, lat, lon }) {
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  url.searchParams.set("latitude", lat);          // クエリ文字列を安全に組み立て
+  url.searchParams.set("longitude", lon);
+  url.searchParams.set("current", "temperature_2m,relative_humidity_2m");
+  url.searchParams.set("timezone", "Asia/Tokyo");
+
+  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
+
+  const data = await res.json();
+  return {
+    name,
+    temp: data.current.temperature_2m,
+    humidity: data.current.relative_humidity_2m,
+  };
+}
+
+try {
+  // 2都市を並列取得(Promise.all)
+  const results = await Promise.all(LOCATIONS.map(fetchWeather));
+  for (const r of results) {
+    console.log(`${r.name}: ${r.temp}°C / 湿度${r.humidity}%`);
+  }
+  // 出力例:
+  // 東京: 31.4°C / 湿度78%
+  // 大阪: 33.1°C / 湿度71%
+} catch (err) {
+  console.error("取得失敗:", err.message);
+}</code></pre>
+
+<h3 id="sec18-5">18.5 (e) Expressで最小Web API</h3>
+
+<p><strong>Express</strong>はNode.jsで最も広く使われるWebフレームワークです。ここでは18.3のDB関数を組み合わせ、SQL Serverを裏に持つREST APIを作ります。</p>
+
+<p class="code-caption">インストールと起動</p>
+<pre><code>PS C:\work\mssql-demo&gt; npm install express     # 2026年時点はv5系が標準
+PS C:\work\mssql-demo&gt; node --env-file=.env server.js</code></pre>
+
+<p class="code-caption">server.js ― Equipment REST API(GET/POST/PUT/DELETE)</p>
+<pre><code>import express from "express";
+import { pool, sql } from "./db.js";
+
+const app = express();
+app.use(express.json());        // JSONボディの自動解析(ミドルウェア)
+
+// GET /api/equipment ― 一覧
+app.get("/api/equipment", async (req, res, next) =&gt; {
+  try {
+    const result = await pool.request()
+      .query("SELECT Id, Name, Location, CheckedAt FROM dbo.Equipment ORDER BY Id");
+    res.json(result.recordset);              // 配列がそのままJSONで返る
+  } catch (err) { next(err); }               // エラーは共通ハンドラへ
+});
+
+// GET /api/equipment/:id ― 1件取得(URLパラメータ)
+app.get("/api/equipment/:id", async (req, res, next) =&gt; {
+  try {
+    const result = await pool.request()
+      .input("id", sql.Int, Number(req.params.id))
+      .query("SELECT Id, Name, Location, CheckedAt FROM dbo.Equipment WHERE Id = @id");
+    const row = result.recordset[0];
+    if (!row) return res.status(404).json({ error: "not found" });
+    res.json(row);
+  } catch (err) { next(err); }
+});
+
+// POST /api/equipment ― 新規作成
+app.post("/api/equipment", async (req, res, next) =&gt; {
+  try {
+    const { name, location } = req.body;     // 分割代入で取り出し
+    if (!name || !location) {
+      return res.status(400).json({ error: "name と location は必須です" });
+    }
+    const result = await pool.request()
+      .input("name", sql.NVarChar(100), name)
+      .input("location", sql.NVarChar(100), location)
+      .query(`INSERT INTO dbo.Equipment (Name, Location)
+              OUTPUT INSERTED.* VALUES (@name, @location)`);
+    res.status(201).json(result.recordset[0]);
+  } catch (err) { next(err); }
+});
+
+// DELETE /api/equipment/:id
+app.delete("/api/equipment/:id", async (req, res, next) =&gt; {
+  try {
+    const result = await pool.request()
+      .input("id", sql.Int, Number(req.params.id))
+      .query("DELETE FROM dbo.Equipment WHERE Id = @id");
+    if (result.rowsAffected[0] === 0) {
+      return res.status(404).json({ error: "not found" });
+    }
+    res.status(204).end();
+  } catch (err) { next(err); }
+});
+
+// 共通エラーハンドラ(4引数のミドルウェアが最後の砦)
+app.use((err, req, res, next) =&gt; {
+  console.error(err);
+  res.status(500).json({ error: "internal server error" });
+});
+
+app.listen(3000, () =&gt; console.log("API起動: http://localhost:3000"));</code></pre>
+
+<p class="code-caption">動作確認(PowerShellから)</p>
+<pre><code>PS&gt; Invoke-RestMethod http://localhost:3000/api/equipment
+
+PS&gt; Invoke-RestMethod http://localhost:3000/api/equipment -Method Post `
+      -ContentType "application/json" `
+      -Body '{"name":"冷却塔 CT-300","location":"屋上"}'
+
+# curl.exeでも可:
+PS&gt; curl.exe -X DELETE http://localhost:3000/api/equipment/1 -i</code></pre>
+
+<div class="compare">
+ASP.NET Core Minimal APIの<code>app.MapGet("/api/equipment", ...)</code>とほぼ同型です。Expressの特徴は<strong>ミドルウェア</strong>(リクエスト処理のパイプラインに関数を差し込む仕組み。ASP.NET Coreのミドルウェアの元ネタの一つ)で、<code>app.use()</code>で認証・ログ・CORS等を積み重ねます。IISのような外部ホストは不要で、Node.jsプロセス自体がWebサーバになります(本番ではWindowsサービス化やリバースプロキシ、PM2等のプロセスマネージャを併用)。
+</div>
+
+<h3 id="sec18-6">18.6 (f) ブラウザで動くTODOリスト(DOM操作の総合演習)</h3>
+
+<p>第16章の集大成です。1ファイルで完結し、追加・完了切替・削除・件数表示・永続化(localStorage)を備えます。</p>
+
+<p class="code-caption">todo.html(完全版。保存してブラウザで開く)</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ja"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+&lt;title&gt;TODOリスト&lt;/title&gt;
+&lt;style&gt;
+  body { font-family: sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+  form { display: flex; gap: 0.5rem; }
+  #new-todo { flex: 1; padding: 0.5rem; font-size: 1rem; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;
+       border-bottom: 1px solid #ddd; }
+  li.done .title { text-decoration: line-through; color: #999; }
+  .title { flex: 1; }
+  .del { color: crimson; border: none; background: none; cursor: pointer; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;TODOリスト&lt;/h1&gt;
+  &lt;form id="todo-form"&gt;
+    &lt;input id="new-todo" placeholder="やることを入力してEnter" autocomplete="off"&gt;
+    &lt;button type="submit"&gt;追加&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;ul id="todo-list"&gt;&lt;/ul&gt;
+  &lt;p id="summary"&gt;&lt;/p&gt;
+
+  &lt;script&gt;
+    "use strict";
+
+    // ===== 状態管理 =====
+    // todos: { id, title, done } の配列。「状態が唯一の真実」でDOMは常に再構築する
+    let todos = JSON.parse(localStorage.getItem("todos") ?? "[]");
+
+    const listEl = document.querySelector("#todo-list");
+    const summaryEl = document.querySelector("#summary");
+    const formEl = document.querySelector("#todo-form");
+    const inputEl = document.querySelector("#new-todo");
+
+    function save() {
+      localStorage.setItem("todos", JSON.stringify(todos));
+    }
+
+    // ===== 描画 =====
+    function render() {
+      listEl.textContent = "";               // 一旦空にして状態から作り直す
+
+      for (const todo of todos) {
+        const li = document.createElement("li");
+        li.dataset.id = todo.id;             // data-id属性にIDを保持
+        if (todo.done) li.classList.add("done");
+
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.checked = todo.done;
+
+        const span = document.createElement("span");
+        span.className = "title";
+        span.textContent = todo.title;       // textContentなのでXSS安全
+
+        const del = document.createElement("button");
+        del.className = "del";
+        del.textContent = "✕";
+
+        li.append(check, span, del);
+        listEl.append(li);
+      }
+
+      const doneCount = todos.filter(t =&gt; t.done).length;
+      summaryEl.textContent =
+        todos.length === 0 ? "タスクはありません"
+                           : `全${todos.length}件中 ${doneCount}件完了`;
+    }
+
+    // ===== イベント =====
+    // 追加(フォームsubmit ― Enterキーでも発火する)
+    formEl.addEventListener("submit", (e) =&gt; {
+      e.preventDefault();
+      const title = inputEl.value.trim();
+      if (!title) return;
+
+      todos.push({ id: crypto.randomUUID(), title, done: false });
+      inputEl.value = "";
+      save();
+      render();
+    });
+
+    // 完了切替・削除(イベントデリゲーション: 親ul 1つで全liを処理)
+    listEl.addEventListener("click", (e) =&gt; {
+      const li = e.target.closest("li");
+      if (!li) return;
+      const id = li.dataset.id;
+
+      if (e.target.matches("input[type=checkbox]")) {
+        // 非破壊更新: mapで新しい配列を作る(Reactに繋がる作法)
+        todos = todos.map(t =&gt; t.id === id ? { ...t, done: !t.done } : t);
+      } else if (e.target.matches(".del")) {
+        todos = todos.filter(t =&gt; t.id !== id);
+      } else {
+        return;
+      }
+      save();
+      render();
+    });
+
+    render();   // 初期描画
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+<p><strong>このコードに詰まっている学習要素:</strong> 状態と描画の分離(render関数)/イベントデリゲーション/分割代入とスプレッドによる非破壊更新/localStorage永続化/XSS対策(textContent)/crypto.randomUUID()によるID生成。ここまで理解できれば、React等のフレームワークが「renderの自動化・効率化装置」であることが自然に見えてきます。</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec19">
+<h2>19. コーディング規約とベストプラクティス</h2>
+
+<h3 id="sec19-1">19.1 命名慣習</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>対象</th><th>規約</th><th>例</th></tr>
+</thead>
+<tbody>
+<tr><td>変数・関数</td><td>camelCase</td><td><code>userName</code>, <code>fetchOrders()</code></td></tr>
+<tr><td>クラス・コンストラクタ</td><td>PascalCase</td><td><code>OrderRepository</code></td></tr>
+<tr><td>定数(真に固定の値)</td><td>UPPER_SNAKE_CASE</td><td><code>MAX_RETRY_COUNT</code></td></tr>
+<tr><td>プライベート(慣習)</td><td>_接頭辞(旧)/ #(ES2022正式)</td><td><code>#connection</code></td></tr>
+<tr><td>ファイル名</td><td>kebab-case または camelCase(チームで統一)</td><td><code>order-service.js</code></td></tr>
+<tr><td>boolean変数</td><td>is/has/can + 形容詞</td><td><code>isValid</code>, <code>hasPermission</code></td></tr>
+<tr><td>イベントハンドラ</td><td>handle / on + 対象</td><td><code>handleClick</code>, <code>onSubmit</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="compare">
+C#との違いで注意すべきは<strong>メソッド・関数名も小文字始まりのcamelCase</strong>である点です(C#のPascalCaseメソッドの癖が出やすい)。中かっこは「同じ行の末尾に開く」K&amp;Rスタイルが標準で、C#のAllmanスタイル(次の行に<code>{</code>)で書くとASIの罠(第4章)を踏む危険すらあるため、必ず行末開きにしてください。
+</div>
+
+<h3 id="sec19-2">19.2 ESLintとPrettier</h3>
+
+<p>コード品質はツールで機械的に守るのが現代の常識です。役割分担は明確です:</p>
+
+<ul>
+<li><strong>ESLint</strong> = 静的解析(バグの芽・悪いパターンの検出)。「==を使うな」「未使用変数」「no-fallthrough」等</li>
+<li><strong>Prettier</strong> = コード整形(インデント・引用符・改行の統一)。議論の余地をなくす</li>
+</ul>
+
+<p class="code-caption">導入(プロジェクト単位)</p>
+<pre><code>PS&gt; npm install --save-dev eslint @eslint/js prettier
+PS&gt; npx eslint --init      # 対話式で設定ファイル(eslint.config.js)生成
+
+# 実行
+PS&gt; npx eslint .           # 検査
+PS&gt; npx prettier --write . # 全ファイル整形</code></pre>
+
+<p class="code-caption">eslint.config.js の最小構成(フラット設定・ESLint 9系)</p>
+<pre><code>import js from "@eslint/js";
+
+export default [
+  js.configs.recommended,       // 推奨ルール一式
+  {
+    rules: {
+      eqeqeq: "error",          // === を強制
+      "no-var": "error",        // var禁止
+      "prefer-const": "warn",   // 再代入しない変数はconstに
+    },
+  },
+];</code></pre>
+
+<div class="note">
+VS Codeでは拡張機能を入れた上で「保存時に自動整形(editor.formatOnSave)+ESLint自動修正」を設定するのが定番です。チーム開発ではAirbnbスタイルガイドやGoogleスタイルガイドをベースにすることも多いですが、まずは<code>recommended</code>+Prettierで十分です。
+</div>
+
+<h3 id="sec19-3">19.3 よくある落とし穴総まとめ</h3>
+
+<p>本ガイドで登場した罠の一覧表です。デバッグ時のチェックリストとして使ってください。</p>
+
+<div class="warning">
+<strong>【型と比較】</strong>
+<ul>
+<li><code>==</code>の暗黙変換 → <strong>常に===/!==</strong>(第5章)</li>
+<li>falsy値は8つだけ。<code>[]</code>や<code>{}</code>や<code>"0"</code>はtruthy(第5章)</li>
+<li><code>typeof null === "object"</code> / 配列判定は<code>Array.isArray</code>(第5章)</li>
+<li><code>NaN === NaN</code>はfalse → <code>Number.isNaN</code>(第5章)</li>
+<li><code>0.1 + 0.2 !== 0.3</code>。金額は最小単位の整数で(第5章)</li>
+<li><code>1 + "2"</code>は<code>"12"</code>。フォーム入力値・CSV値は常に文字列なので<code>Number()</code>で明示変換(第6章)</li>
+</ul>
+</div>
+
+<div class="warning">
+<strong>【変数とスコープ】</strong>
+<ul>
+<li>varのホイスティングと関数スコープ → <strong>const/letのみ使用</strong>(第5章)</li>
+<li>constは再代入禁止であって不変ではない(中身は変わる)(第5章)</li>
+<li>ループ変数のクロージャ共有はvar特有。letで解決(第8章)</li>
+</ul>
+</div>
+
+<div class="warning">
+<strong>【this・関数】</strong>
+<ul>
+<li>thisは「呼ばれ方」で決まる。メソッドの切り離しでthisが剥がれる → アロー関数かbind(第9章)</li>
+<li>アロー関数はthisを持たない=オブジェクトのメソッド定義には向かない(第8章)</li>
+<li>引数不足はエラーにならずundefinedが渡る(第8章)</li>
+</ul>
+</div>
+
+<div class="warning">
+<strong>【構文】</strong>
+<ul>
+<li>ASI: returnの後で改行するとundefinedが返る(第4章)</li>
+<li>switchのbreak忘れ(fall-through)(第7章)</li>
+<li>配列にfor...inを使わない。値の反復はfor...of(第7章)</li>
+<li>引数なし<code>sort()</code>は辞書順。数値は<code>(a, b) =&gt; a - b</code>(第11章)</li>
+<li>破壊的メソッド(sort/splice/reverse)と非破壊(toSorted等)の区別(第11章)</li>
+</ul>
+</div>
+
+<div class="warning">
+<strong>【非同期】</strong>
+<ul>
+<li>awaitの付け忘れ → 「[object Promise]」やundefinedの症状(第12章)</li>
+<li>fetchは404でもrejectしない → <code>res.ok</code>チェック必須(第12章)</li>
+<li>独立した処理を直列awaitしない → <code>Promise.all</code>で並列化(第12章)</li>
+<li>未処理のPromise拒否はNode.jsをクラッシュさせる(第13章)</li>
+<li>同期try/catchは非同期コールバック内のthrowを捕まえられない(第13章)</li>
+</ul>
+</div>
+
+<div class="warning">
+<strong>【セキュリティ】</strong>
+<ul>
+<li>SQLは必ずパラメータ化(<code>.input()</code>)。テンプレートリテラル埋め込み禁止(第18章)</li>
+<li><code>innerHTML</code>にユーザー入力を入れない(XSS)→ textContent(第16章)</li>
+<li><code>eval()</code>禁止(第18章)</li>
+<li>接続情報・秘密は環境変数へ。.envはコミットしない(第17章)</li>
+<li><code>npm audit</code>で依存パッケージの脆弱性を定期確認(第17章)</li>
+</ul>
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="sec20">
+<h2>20. エコシステムと学習リソース</h2>
+
+<h3 id="sec20-1">20.1 フロントエンドの地図</h3>
+
+<p>素のJavaScript(Vanilla JS)でのDOM操作は、アプリが大きくなると状態とDOMの同期が破綻しがちです。そこで「状態を書けばUIが自動で追従する」宣言的UIフレームワークが主流になりました。</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>名前</th><th>特徴</th><th>こんな人・案件に</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>React</strong></td><td>最大シェア。UI=関数という思想。JSX記法。エコシステム(Next.js等)が圧倒的</td><td>求人数・情報量最優先ならこれ。業務系SPAの本命</td></tr>
+<tr><td><strong>Vue</strong></td><td>HTMLテンプレートベースで学習が滑らか。日本語ドキュメントが充実</td><td>小〜中規模、既存画面への部分導入</td></tr>
+<tr><td><strong>Svelte</strong></td><td>コンパイラ方式で実行時が軽量。記述量最少クラス</td><td>パフォーマンス重視、新しもの好き</td></tr>
+<tr><td><strong>Angular</strong></td><td>Google製フルスタックFW。TypeScript必須、DI等企業向け構造</td><td>大規模・長期保守の業務システム(C#経験者に馴染む思想)</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>周辺ツールとして、開発サーバ&amp;バンドラの<strong>Vite</strong>(現在の標準ビルドツール)、Reactベースのフルスタックフレームワーク<strong>Next.js</strong>も頻出単語です。フレームワークに進む前に、本ガイドの第16章レベル(素のDOM操作)を体験しておくことが遠回りに見えて最短路です。</p>
+
+<h3 id="sec20-2">20.2 バックエンドの地図</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>名前</th><th>特徴</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Express</strong></td><td>最小限・伝統・情報最多。まずこれ(第18章(e))。2024年に待望のv5が正式リリース</td></tr>
+<tr><td><strong>Fastify</strong></td><td>Expressの高速・モダン版。スキーマバリデーション内蔵</td></tr>
+<tr><td><strong>NestJS</strong></td><td>DI・デコレータ・モジュール構造を持つ「Node.js版ASP.NET Core/Spring」。TypeScript前提。<strong>C#経験者が最も違和感なく書ける</strong>FW</td></tr>
+<tr><td><strong>Hono</strong></td><td>超軽量・Web標準準拠。エッジ環境(Cloudflare Workers等)で人気急上昇</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="compare">
+キャリア戦略の観点: あなたのように「Windows + MSSQL」の資産がある場合、<strong>Node.js(NestJSまたはExpress)+mssql+TypeScript</strong>という構成は、既存のDB知識を100%活かしながらWeb技術を獲得できる合理的な進路です。フロントエンドでReactまで押さえれば、DBからUIまで一人で貫通できる「フルスタック」になれます。
+</div>
+
+<h3 id="sec20-3">20.3 TypeScriptへの導線</h3>
+
+<p><strong>TypeScript(TS)</strong>は、JavaScriptに静的型システムを追加したMicrosoft製の上位互換言語です(設計者はC#と同じAnders Hejlsberg!)。本ガイドで学んだ「引数不足もタイポもundefinedで潜伏する」というJavaScriptの弱点を、コンパイル時チェックで塞ぎます。</p>
+
+<p class="code-caption">TypeScriptの雰囲気(JavaScriptとの差分)</p>
+<pre><code>// JavaScriptに「型注釈」を足しただけ ― 学んだ知識はすべてそのまま有効
+interface Equipment {
+  id: number;
+  name: string;
+  checkedAt: Date | null;      // 「Dateまたはnull」を型で表現
+}
+
+function markChecked(eq: Equipment): Equipment {
+  return { ...eq, checkedAt: new Date() };
+}
+
+// markChecked({ id: 1 });     // ←コンパイルエラー: nameがない(実行前に検出!)</code></pre>
+
+<p>実務の新規開発は現在TypeScriptが多数派です。ただし<strong>TypeScriptはJavaScriptの理解を前提とする技術</strong>であり、型を消せば本ガイドのJavaScriptそのものです。本ガイドの内容を身につけてから、<a href="typescript.html">TypeScript編</a>へ進んでください。C#の型感覚を持つあなたなら、TypeScriptはむしろ「帰ってきた安心感」を覚えるはずです。</p>
+
+<h3 id="sec20-4">20.4 公式リソース・学習サイトURL集</h3>
+
+<ul>
+<li><strong><a target="_blank" rel="noopener" href="https://developer.mozilla.org/ja/docs/Web/JavaScript">MDN Web Docs ― JavaScript(日本語)</a></strong> ― 事実上の公式リファレンス。迷ったらまずここ。ガイドとリファレンスの両方が秀逸</li>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/ja/docs/Web/JavaScript/Guide">MDN JavaScriptガイド</a> ― 体系的な言語ガイド</li>
+<li><a target="_blank" rel="noopener" href="https://tc39.es/ecma262/">ECMA-262仕様書(TC39)</a> ― 言語仕様の原典(上級者向け)</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/tc39/proposals">TC39 Proposals</a> ― 次期ECMAScript機能の提案一覧</li>
+<li><a target="_blank" rel="noopener" href="https://nodejs.org/ja">Node.js公式(日本語)</a> / <a target="_blank" rel="noopener" href="https://nodejs.org/docs/latest/api/">Node.js APIドキュメント</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.npmjs.com/">npm公式レジストリ</a> ― パッケージ検索(<a target="_blank" rel="noopener" href="https://www.npmjs.com/package/mssql">mssqlパッケージ</a>)</li>
+<li><a target="_blank" rel="noopener" href="https://tediousjs.github.io/node-mssql/">node-mssql公式ドキュメント</a> ― SQL Server接続の詳細</li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/sql/connect/node-js/node-js-driver-for-sql-server">Microsoft Learn ― SQL Server用Node.jsドライバー</a></li>
+<li><a target="_blank" rel="noopener" href="https://ja.javascript.info/">JavaScript.info(現代のJavaScriptチュートリアル・日本語)</a> ― 無料で最良級の体系的教材</li>
+<li><a target="_blank" rel="noopener" href="https://jsprimer.net/">jsprimer</a> ― 日本語で書かれた定番のJavaScript入門書(無料公開)</li>
+<li><a target="_blank" rel="noopener" href="https://caniuse.com/">Can I use</a> ― ブラウザ対応状況の確認</li>
+<li><a target="_blank" rel="noopener" href="https://expressjs.com/">Express公式</a> / <a target="_blank" rel="noopener" href="https://www.typescriptlang.org/">TypeScript公式</a></li>
+</ul>
+
+<div class="note">
+<strong>学習の推奨ルート(本サイト内):</strong> 本ページ(基礎文法→非同期→Node.js→MSSQL連携)を写経しながら一巡 → 第18章(f)のTODOを自力で改造(期限フィールド追加など)→ 第18章(c)(e)を組み合わせて自分の業務データでAPIを1本作る → <a href="typescript.html">TypeScript編</a>へ。ここまでやれば「JavaScriptができる」と言える水準です。
+</div>
+
+</section>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+
+<footer>
+  <p>JavaScript 完全ガイド ― プログラミング言語学習ガイド</p>
+  <p>作成日: 2026年7月 / 対象バージョン: ECMAScript 2026、Node.js 24 LTS(v26 Current)、mssql(node-mssql)v11系、Express v5系</p>
+  <p>確認した主な情報源:
+    <a target="_blank" rel="noopener" href="https://developer.mozilla.org/ja/docs/Web/JavaScript">MDN Web Docs</a> /
+    <a target="_blank" rel="noopener" href="https://tc39.es/ecma262/">ECMA-262(TC39)</a> /
+    <a target="_blank" rel="noopener" href="https://nodejs.org/ja">Node.js公式</a> /
+    <a target="_blank" rel="noopener" href="https://tediousjs.github.io/node-mssql/">node-mssql公式</a> /
+    <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/sql/connect/node-js/node-js-driver-for-sql-server">Microsoft Learn(SQL Server Node.jsドライバー)</a> /
+    <a target="_blank" rel="noopener" href="https://caniuse.com/temporal">Can I use(Temporal)</a>
+  </p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,3087 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 完全ガイド | プログラミング言語学習ガイド</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="container">
+
+<nav class="site-nav" id="top">
+  <a href="index.html">🏠 総合インデックス</a>
+  <a href="fundamentals.html">共通基礎</a>
+  <a href="csharp.html">C#</a>
+  <a href="python.html" class="current">Python</a>
+  <a href="javascript.html">JavaScript</a>
+  <a href="typescript.html">TypeScript</a>
+  <a href="java.html">Java</a>
+  <a href="go.html">Go</a>
+  <a href="rust.html">Rust</a>
+</nav>
+
+<header class="lang-header">
+  <h1>Python</h1>
+  <p class="subtitle">読みやすさを最優先に設計された動的型付け言語 — AI・データ分析・自動化・Webまで、世界で最も使われる汎用言語の全容を、Windows/C#/SQL Serverの知識を土台に徹底解説</p>
+  <div class="meta">
+    <span class="version-badge">最新: Python 3.14(3.14.6 / 2026年6月)</span>
+    <span class="version-badge">処理系: CPython(公式)</span>
+    <span class="version-badge">パラダイム: マルチパラダイム(手続き/OOP/関数型)</span>
+    <span class="version-badge">型付け: 動的・強い型付け+型ヒント</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#sec1">Pythonとは</a>
+      <ol>
+        <li><a href="#s1-1">誕生と歴史 — Guido van Rossum</a></li>
+        <li><a href="#s1-2">設計思想 — The Zen of Python</a></li>
+        <li><a href="#s1-3">なぜAI/データ分析で覇権を握ったか</a></li>
+        <li><a href="#s1-4">処理系 — CPython / PyPy ほか</a></li>
+        <li><a href="#s1-5">バージョン史 — 2→3の断絶と3.8〜3.14の機能表</a></li>
+        <li><a href="#s1-6">GILとfree-threaded Pythonの現在(2026年)</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec2">実行モデル</a>
+      <ol>
+        <li><a href="#s2-1">インタプリタ実行の仕組み(バイトコードと.pyc)</a></li>
+        <li><a href="#s2-2">動的型付けとは何か</a></li>
+        <li><a href="#s2-3">メモリ管理 — 参照カウント+循環GC</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec3">環境構築(Windows)</a>
+      <ol>
+        <li><a href="#s3-1">インストール方法の選択肢(2026年版)</a></li>
+        <li><a href="#s3-2">python.orgインストーラの手順とPATHの注意</a></li>
+        <li><a href="#s3-3">py launcherと複数バージョン共存</a></li>
+        <li><a href="#s3-4">venv — 仮想環境はなぜ必要か</a></li>
+        <li><a href="#s3-5">uv — 新世代ツールの紹介</a></li>
+        <li><a href="#s3-6">VS Code + Python拡張のセットアップ</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec4">基本文法</a>
+      <ol>
+        <li><a href="#s4-1">インデントによるブロック構造</a></li>
+        <li><a href="#s4-2">コメントと識別子</a></li>
+        <li><a href="#s4-3">リテラル(数値/文字列/f-string/raw文字列/bytes)</a></li>
+        <li><a href="#s4-4">行継続と文の区切り</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec5">変数と型</a>
+      <ol>
+        <li><a href="#s5-1">動的型付けの動作とtype()</a></li>
+        <li><a href="#s5-2">主要組み込み型</a></li>
+        <li><a href="#s5-3">ミュータブルとイミュータブル(最重要)</a></li>
+        <li><a href="#s5-4">変数は「名前の束縛」— id()、is と ==</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec6">演算子</a>
+      <ol>
+        <li><a href="#s6-1">算術演算子(// % **)</a></li>
+        <li><a href="#s6-2">比較演算子と比較の連鎖</a></li>
+        <li><a href="#s6-3">論理演算子と truthy / falsy</a></li>
+        <li><a href="#s6-4">in / not in とセイウチ演算子 :=</a></li>
+        <li><a href="#s6-5">演算子の優先順位表</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec7">制御構文</a>
+      <ol>
+        <li><a href="#s7-1">if / elif / else</a></li>
+        <li><a href="#s7-2">whileループとwhile-else</a></li>
+        <li><a href="#s7-3">forループ・range・for-else</a></li>
+        <li><a href="#s7-4">break / continue / pass</a></li>
+        <li><a href="#s7-5">match文 — 構造的パターンマッチング</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec8">データ構造</a>
+      <ol>
+        <li><a href="#s8-1">list — リスト(メソッド網羅・スライス詳説)</a></li>
+        <li><a href="#s8-2">tuple — タプル</a></li>
+        <li><a href="#s8-3">dict — 辞書(メソッド網羅・順序保証)</a></li>
+        <li><a href="#s8-4">set / frozenset — 集合</a></li>
+        <li><a href="#s8-5">内包表記(リスト/辞書/集合/ジェネレータ式)</a></li>
+        <li><a href="#s8-6">collectionsモジュール</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec9">関数</a>
+      <ol>
+        <li><a href="#s9-1">defと戻り値</a></li>
+        <li><a href="#s9-2">引数の全種類</a></li>
+        <li><a href="#s9-3">docstringとlambda</a></li>
+        <li><a href="#s9-4">高階関数(map/filter/sorted)</a></li>
+        <li><a href="#s9-5">クロージャ</a></li>
+        <li><a href="#s9-6">デコレータ詳説</a></li>
+        <li><a href="#s9-7">ジェネレータとyield詳説</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec10">オブジェクト指向</a>
+      <ol>
+        <li><a href="#s10-1">class定義・__init__・self</a></li>
+        <li><a href="#s10-2">インスタンス変数とクラス変数</a></li>
+        <li><a href="#s10-3">メソッド種別(インスタンス/クラス/静的)</a></li>
+        <li><a href="#s10-4">継承と多重継承(MRO)</a></li>
+        <li><a href="#s10-5">ダンダーメソッド網羅</a></li>
+        <li><a href="#s10-6">プロパティ(@property)</a></li>
+        <li><a href="#s10-7">dataclass詳説</a></li>
+        <li><a href="#s10-8">抽象基底クラス(ABC)とダックタイピング</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec11">型ヒント</a>
+      <ol>
+        <li><a href="#s11-1">なぜ動的言語に型注釈か</a></li>
+        <li><a href="#s11-2">基本記法</a></li>
+        <li><a href="#s11-3">typingモジュールと型チェッカー(mypy/pyright)</a></li>
+        <li><a href="#s11-4">Protocolによる構造的型付け</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec12">例外処理</a>
+      <ol>
+        <li><a href="#s12-1">try / except / else / finally</a></li>
+        <li><a href="#s12-2">例外階層とraise / from</a></li>
+        <li><a href="#s12-3">カスタム例外</a></li>
+        <li><a href="#s12-4">with文とコンテキストマネージャ詳説</a></li>
+        <li><a href="#s12-5">EAFPとLBYL — Python流の文化</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec13">モジュールとパッケージ</a>
+      <ol>
+        <li><a href="#s13-1">importの仕組みと__name__ == "__main__"</a></li>
+        <li><a href="#s13-2">パッケージと__init__.py</a></li>
+        <li><a href="#s13-3">pip詳説とrequirements.txt</a></li>
+        <li><a href="#s13-4">pyproject.tomlとvenv運用・uv/poetry</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec14">標準ライブラリ主要API</a>
+      <ol>
+        <li><a href="#s14-1">os / pathlib — ファイル操作</a></li>
+        <li><a href="#s14-2">datetime — 日付と時刻</a></li>
+        <li><a href="#s14-3">json / csv</a></li>
+        <li><a href="#s14-4">re — 正規表現</a></li>
+        <li><a href="#s14-5">logging</a></li>
+        <li><a href="#s14-6">sqlite3</a></li>
+        <li><a href="#s14-7">urllib / http</a></li>
+        <li><a href="#s14-8">itertools / functools</a></li>
+        <li><a href="#s14-9">subprocess — PowerShell連携</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec15">並行・非同期処理</a>
+      <ol>
+        <li><a href="#s15-1">threading — GILの制約</a></li>
+        <li><a href="#s15-2">multiprocessing</a></li>
+        <li><a href="#s15-3">concurrent.futures</a></li>
+        <li><a href="#s15-4">asyncio詳説 — async / await</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec16">実装例集</a>
+      <ol>
+        <li><a href="#s16-1">(a) コンソール電卓</a></li>
+        <li><a href="#s16-2">(b) ファイル/CSV処理</a></li>
+        <li><a href="#s16-3">(c) pyodbcでSQL ServerにCRUD(最重要)</a></li>
+        <li><a href="#s16-4">(d) SQLAlchemyで同じCRUD(ORM入門)</a></li>
+        <li><a href="#s16-5">(e) requestsでWeb API呼び出し</a></li>
+        <li><a href="#s16-6">(f) FastAPIの最小API</a></li>
+        <li><a href="#s16-7">(g) pandasでデータ集計</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec17">コーディング規約</a>
+      <ol>
+        <li><a href="#s17-1">PEPとは何か</a></li>
+        <li><a href="#s17-2">PEP 8詳説</a></li>
+        <li><a href="#s17-3">ruff / black と自動整形のVS Code設定</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec18">テスト</a>
+      <ol>
+        <li><a href="#s18-1">pytestの最小例とassert</a></li>
+        <li><a href="#s18-2">フィクスチャの触り</a></li>
+      </ol>
+    </li>
+    <li><a href="#sec19">エコシステムと学習リソース</a>
+      <ol>
+        <li><a href="#s19-1">分野別ライブラリ地図</a></li>
+        <li><a href="#s19-2">公式ドキュメントとコミュニティ</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="sec1">
+<h2>1. Pythonとは</h2>
+
+<h3 id="s1-1">1.1 誕生と歴史 — Guido van Rossum</h3>
+<p>Python(パイソン)は、オランダ人プログラマの<strong>Guido van Rossum(グイド・ヴァンロッサム)</strong>が1989年のクリスマス休暇に開発を始め、<strong>1991年に最初のバージョンを公開</strong>したプログラミング言語です。名前の由来はヘビではなく、イギリスのコメディ番組「空飛ぶモンティ・パイソン(Monty Python's Flying Circus)」です。公式ドキュメントに時々コメディ由来の単語(spam、eggなど)が登場するのはこのためです。</p>
+<p>Guidoは長年「BDFL(Benevolent Dictator For Life:優しい終身の独裁者)」として言語の最終決定権を持っていましたが、2018年に引退を表明し、現在は<strong>Steering Council(運営評議会)</strong>という5人の選出メンバーによる合議制で言語の方向性が決められています。開発は非営利団体<strong>Python Software Foundation(PSF)</strong>が支えています。なお、Guido自身は2020年からMicrosoftに在籍し、後述するCPython高速化プロジェクト(Faster CPython)を主導していたことでも知られます。</p>
+
+<div class="compare">
+<p>C#がMicrosoftという一企業の設計・主導で進化するのに対し、Pythonは<strong>コミュニティ主導のオープンソースプロジェクト</strong>です。言語仕様の変更は「PEP(Python Enhancement Proposal:Python拡張提案)」という公開文書で提案・議論され、誰でも経緯を読めます。C#の言語仕様がGitHubのdotnet/csharplangで議論されるようになったのは比較的最近ですが、PythonのPEPプロセスは2000年から続く伝統です。</p>
+</div>
+
+<h3 id="s1-2">1.2 設計思想 — The Zen of Python</h3>
+<p>Pythonの設計思想は<strong>The Zen of Python(PEP 20)</strong>という19行の格言集にまとめられています。Pythonの対話シェルで <code>import this</code> と入力すると全文が表示されます。代表的なものを挙げます。</p>
+<ul>
+  <li><strong>Beautiful is better than ugly.</strong>(醜いより美しい方がよい)</li>
+  <li><strong>Explicit is better than implicit.</strong>(暗黙より明示的な方がよい)</li>
+  <li><strong>Simple is better than complex.</strong>(複雑より単純な方がよい)</li>
+  <li><strong>Readability counts.</strong>(読みやすさは重要である)</li>
+  <li><strong>There should be one-- and preferably only one --obvious way to do it.</strong>(何かをする明白な方法は1つ、できれば1つだけであるべきだ)</li>
+</ul>
+<p>特に最後の格言は重要です。Perlという言語が「やり方は1つじゃない(TMTOWTDI)」を掲げたのに対し、Pythonは<strong>「誰が書いても似たコードになる」こと</strong>を美徳とします。インデント(字下げ)を文法の一部にした大胆な設計(第4章)もこの思想の表れで、結果として「他人のコードが読みやすい言語」という評価を確立しました。</p>
+
+<h3 id="s1-3">1.3 なぜAI/データ分析で覇権を握ったか</h3>
+<p>PythonがAI・機械学習・データ分析の分野で事実上の標準言語になった理由は複合的です。</p>
+<ol>
+  <li><strong>科学計算ライブラリの歴史的蓄積</strong> — 1990年代後半から数値計算ライブラリ(Numeric、後のNumPy)が発達し、2000年代にSciPy・pandas・matplotlibという「科学計算スタック」が完成していました。深層学習ブーム(2012年〜)が来たとき、研究者がすぐ使える土台があったのです。</li>
+  <li><strong>グルー言語(接着剤言語)としての性質</strong> — Python自体の実行速度は遅いのですが、計算の重い部分はC/C++/Fortran/CUDAで書かれたライブラリを呼び出す構造になっています。NumPyの行列演算やPyTorchのGPU計算は、Pythonは「指揮者」でしかなく、実際の計算はネイティブコードが行います。「書きやすさ」と「速さ」の両立に成功しました。</li>
+  <li><strong>学習コストの低さ</strong> — 数学者・統計学者・物理学者など「プログラミングが本業でない人」が最短で使える文法。米国の大学の入門プログラミング講義はほぼPythonに置き換わりました。</li>
+  <li><strong>対話的な実行環境</strong> — Jupyter Notebookに代表される「1行ずつ試しながら分析する」スタイルが、探索的データ分析(EDA)と極めて相性が良かった。</li>
+  <li><strong>コミュニティとエコシステムの正のスパイラル</strong> — 使う人が増える→ライブラリが増える→さらに使う人が増える、という循環。PyPI(パッケージレジストリ)には60万を超えるパッケージが登録されています。</li>
+</ol>
+<p>TIOBE・IEEE Spectrum・Stack Overflow開発者調査など主要な言語人気ランキングで、Pythonは2020年代を通じて首位ないし最上位を維持しています。</p>
+
+<h3 id="s1-4">1.4 処理系 — CPython / PyPy ほか</h3>
+<p>「Python」という言葉は正確には<strong>言語仕様</strong>の名前で、それを実行するソフトウェア(処理系・実装)は複数あります。</p>
+<div class="table-wrap">
+<table>
+  <tr><th>処理系</th><th>実装言語</th><th>特徴</th></tr>
+  <tr><td><strong>CPython</strong></td><td>C</td><td><strong>公式リファレンス実装</strong>。python.orgで配布されているのはこれ。単に「Python」と言えば通常CPythonを指す。C拡張(NumPy等)との互換性が完全。本ガイドもCPython前提。</td></tr>
+  <tr><td><strong>PyPy</strong></td><td>RPython(Python方言)</td><td>JITコンパイラ(実行時にネイティブコードへ変換する仕組み)内蔵の高速実装。純Pythonコードなら平均4〜5倍高速。ただしC拡張の互換性に制約がある。</td></tr>
+  <tr><td><strong>Jython</strong></td><td>Java</td><td>JVM上で動きJavaクラスを直接呼べる。Python 2系までで開発は停滞気味。</td></tr>
+  <tr><td><strong>IronPython</strong></td><td>C#</td><td>.NET上で動く実装。.NETライブラリを直接呼べる。3.x対応版が存在するが利用は限定的。</td></tr>
+  <tr><td><strong>MicroPython / CircuitPython</strong></td><td>C</td><td>マイコン(組込み機器)向けの軽量実装。Raspberry Pi Picoなどで動く。</td></tr>
+</table>
+</div>
+
+<div class="compare">
+<p>C#で言えば「C#言語仕様」に対して .NET(CoreCLR)、Mono、Unityのランタイムなど複数の実行環境があるのと同じ関係です。CPythonは .NET公式ランタイムに相当する「本家」です。ただしC#と違い、CPythonは事前コンパイルを行わないインタプリタ型である点が大きく異なります(第2章で詳説)。</p>
+</div>
+
+<h3 id="s1-5">1.5 バージョン史 — 2→3の断絶と3.8〜3.14の主要機能</h3>
+<h4>Python 2 → 3 の大断絶</h4>
+<p>2008年にリリースされた<strong>Python 3.0</strong>は、言語をクリーンにするために<strong>後方互換性を意図的に捨てた</strong>バージョンです。<code>print</code>が文から関数になった、文字列がデフォルトでUnicodeになった、整数除算の挙動が変わった、などの非互換変更により、既存資産の移行に世界中で10年以上を要しました。Python 2は<strong>2020年1月1日にサポート終了(EOL)</strong>しており、現在Python 2を新規に学ぶ・使う理由は一切ありません。ただしWeb上の古い記事には2系のコード(<code>print "hello"</code> のように括弧がない等)が残っているため、見分けられるようにしておきましょう。</p>
+
+<h4>Python 3.8〜3.14 主要機能表</h4>
+<p>Pythonは<strong>毎年10月に新しいマイナーバージョン</strong>をリリースし、各バージョンは約5年間サポートされます(最初の2年はバグ修正、残りはセキュリティ修正のみ)。</p>
+<div class="table-wrap">
+<table>
+  <tr><th>バージョン</th><th>リリース</th><th>主要な新機能</th></tr>
+  <tr><td>3.8</td><td>2019年10月</td><td>セイウチ演算子 <code>:=</code>、位置専用引数 <code>/</code>、f-stringの <code>=</code> 指定子</td></tr>
+  <tr><td>3.9</td><td>2020年10月</td><td>辞書のマージ演算子 <code>|</code>、組み込み型でのジェネリクス(<code>list[int]</code> 記法)</td></tr>
+  <tr><td>3.10</td><td>2021年10月</td><td><strong>match文(構造的パターンマッチング)</strong>、Union型の <code>X | Y</code> 記法、エラーメッセージの大幅改善</td></tr>
+  <tr><td>3.11</td><td>2022年10月</td><td><strong>大幅高速化(平均1.25倍)</strong>— Faster CPythonプロジェクトの成果、例外グループ、<code>tomllib</code></td></tr>
+  <tr><td>3.12</td><td>2023年10月</td><td>型パラメータ構文 <code>class C[T]:</code>、f-stringの制限撤廃、さらなる高速化</td></tr>
+  <tr><td>3.13</td><td>2024年10月</td><td><strong>実験的free-threaded(GILなし)ビルド</strong>、<strong>実験的JITコンパイラ</strong>、対話シェル(REPL)の刷新(色付き・複数行編集)</td></tr>
+  <tr><td>3.14</td><td>2025年10月</td><td><strong>free-threadedビルドが正式サポート(PEP 779)</strong>、テンプレート文字列 t-string(PEP 750)、標準ライブラリでの複数インタプリタ(PEP 734)、遅延評価アノテーション(PEP 649)</td></tr>
+</table>
+</div>
+<p>2026年7月時点の最新安定版は<strong>Python 3.14.6</strong>(2026年6月10日リリース)です。次期バージョン3.15は2026年10月リリース予定でベータ版が公開されています。新規学習・新規開発では3.13以降を使えば問題ありません。</p>
+
+<div class="note">
+<p>バージョン番号「3.14.6」の読み方:「3」がメジャー、「14」がマイナー(毎年増える)、「6」がマイクロ(バグ修正のみ、数か月ごと)。ライブラリの対応表などで「Python 3.10+」とあれば「3.10以上で動く」という意味です。</p>
+</div>
+
+<h3 id="s1-6">1.6 GILとfree-threaded Pythonの現在(2026年)</h3>
+<p><strong>GIL(Global Interpreter Lock:グローバルインタプリタロック)</strong>とは、CPythonの内部にある「同時に1つのスレッドしかPythonバイトコードを実行できない」という排他ロックです。メモリ管理(参照カウント)を単純かつ安全に保つための設計ですが、その代償として<strong>マルチスレッドでCPUを使う処理を並列化できない</strong>という、Python最大の弱点として長年批判されてきました。</p>
+<p>この状況は近年劇的に動いています。</p>
+<ul>
+  <li><strong>Python 3.13(2024年)</strong> — GILを除去した<strong>free-threaded(フリースレッド)ビルド</strong>が実験的に登場。</li>
+  <li><strong>Python 3.14(2025年)</strong> — PEP 779によりfree-threadedビルドが<strong>「実験的」から「正式サポート」に昇格</strong>。シングルスレッドの速度低下は3.13の約40%から1桁%台まで改善され、マルチスレッドCPU処理では約3倍のスループット向上が報告されています。ただしGILありビルドと比べてメモリ使用量は15〜20%増。python.orgのWindowsインストーラでもfree-threaded版を選択インストールできます。</li>
+  <li><strong>JITコンパイラ</strong> — 3.13から実験的なJIT(Just-In-Time:実行時コンパイル)が搭載され、3.14ではWindows/macOSの公式バイナリに同梱されています(既定では無効、環境変数で有効化)。まだ効果は限定的で「実験的」の位置づけですが、将来の高速化の柱です。なおfree-threadedビルドとJITは現状併用できません。</li>
+</ul>
+<p>2026年時点の実務的な結論:<strong>通常はGILあり(デフォルト)ビルドを使い</strong>、マルチスレッド並列が本当に必要になったらfree-threaded版やmultiprocessing(第15章)を検討する、が標準です。NumPyなど主要ライブラリのfree-threaded対応は急速に進んでいますが、全エコシステムが追従するにはまだ時間がかかります。</p>
+
+<div class="compare">
+<p>C#(.NET)ではスレッドは当たり前にCPU並列で動きます。<code>Parallel.For</code> や <code>Task.Run</code> で複数コアをフル活用できるのは、CLRがGILのようなグローバルロックを持たないからです。「Pythonのthreadingは(GILありでは)I/O待ちの並行化にしか効かない」という点は、C#経験者が最も驚くPythonの特性なので、第15章で詳しく扱います。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec2">
+<h2>2. 実行モデル</h2>
+
+<h3 id="s2-1">2.1 インタプリタ実行の仕組み(バイトコードと.pycファイル)</h3>
+<p>Pythonは<strong>インタプリタ言語(interpreted language)</strong>と呼ばれますが、正確には「ソースコードを1行ずつ解釈する」わけではありません。CPythonの実行は次の2段階です。</p>
+<ol>
+  <li><strong>コンパイル</strong> — ソースコード(.py)を<strong>バイトコード(bytecode)</strong>という中間表現に変換する。これは実行のたびに自動で行われ、開発者が意識する必要はない。</li>
+  <li><strong>実行</strong> — <strong>PVM(Python Virtual Machine:Python仮想マシン)</strong>がバイトコードを1命令ずつ解釈・実行する。</li>
+</ol>
+<p>importされたモジュールのバイトコードは <code>__pycache__</code> フォルダに <strong>.pycファイル</strong>としてキャッシュされ、2回目以降のimportではコンパイルが省略されます(ソースが変更されたら自動で再コンパイル)。.pycは削除しても害はなく、Gitにはコミットしません。</p>
+
+<p class="code-caption">バイトコードを覗いてみる(disモジュール)</p>
+<pre><code>import dis
+
+def add(a, b):
+    return a + b
+
+dis.dis(add)
+# 実行結果(3.14の例。仮想マシンの命令列が見える):
+#   RESUME                   0
+#   LOAD_FAST_BORROW_LOAD_FAST_BORROW 1 (a, b)
+#   BINARY_OP                0 (+)
+#   RETURN_VALUE</code></pre>
+
+<div class="compare">
+<p>C#の実行モデルとの対比を整理します。</p>
+<ul>
+  <li><strong>C#</strong>: ソース → <strong>csc(コンパイラ)で事前にIL(中間言語)へコンパイル</strong> → .dll/.exe として配布 → 実行時にCLRの<strong>JITがネイティブコードへ変換</strong>。コンパイル時に型エラーを検出。</li>
+  <li><strong>Python</strong>: ソース(.py)をそのまま配布 → 実行のたびに<strong>自動でバイトコード化</strong> → PVMが逐次解釈(JITは3.13+で実験的)。<strong>型エラーも実行してみるまで分からない</strong>。</li>
+</ul>
+<p>つまりC#の「ビルド」に相当する明示的な工程がPythonにはありません。「ビルドエラー」という概念がなく、文法エラー以外の間違いはすべて実行時に発覚します。この弱点を補うのが型ヒント+静的チェッカー(第11章)とテスト(第18章)です。また、T-SQLのストアドプロシージャが初回実行時にプランをコンパイルしてキャッシュする仕組みは、.pycキャッシュの発想と少し似ています。</p>
+</div>
+
+<h3 id="s2-2">2.2 動的型付けとは何か</h3>
+<p>Pythonは<strong>動的型付け(dynamic typing)</strong>の言語です。これは「型がない」のではなく、<strong>型情報が変数ではなく値(オブジェクト)に付いていて、チェックが実行時に行われる</strong>という意味です。</p>
+
+<p class="code-caption">同じ変数に異なる型の値を再代入できる</p>
+<pre><code>x = 42          # xはint型オブジェクトを指す
+print(type(x))  # =&gt; &lt;class 'int'&gt;
+
+x = "hello"     # 同じxにstr型オブジェクトを再代入(エラーにならない)
+print(type(x))  # =&gt; &lt;class 'str'&gt;
+
+# ただし「強い型付け」なので、型が合わない演算は実行時エラーになる
+x + 1           # =&gt; TypeError: can only concatenate str (not "int") to str</code></pre>
+
+<p>最後の例が重要です。JavaScriptなら <code>"hello" + 1</code> は <code>"hello1"</code> に暗黙変換されますが、Pythonは<strong>強い型付け(strong typing)</strong>なので暗黙の型変換をほとんど行わず、<code>TypeError</code> を投げます。「動的だがルーズではない」のがPythonです。</p>
+
+<h3 id="s2-3">2.3 メモリ管理 — 参照カウント+循環GC</h3>
+<p>Pythonのメモリ管理は自動です(C#と同様、開発者がfree/deleteを書くことはありません)。ただし方式が異なります。</p>
+<ul>
+  <li><strong>参照カウント(reference counting)</strong> — すべてのオブジェクトは「自分を指している変数・コンテナの数」を保持し、カウントが0になった<strong>瞬間に</strong>即座に破棄されます。これが主方式です。</li>
+  <li><strong>循環参照GC(cyclic garbage collector)</strong> — AがBを参照しBがAを参照する「循環参照」は参照カウントが0にならないため、これを検出して回収する世代別GCが補助的に動きます(<code>gc</code>モジュールで制御可能)。</li>
+</ul>
+
+<p class="code-caption">参照カウントの確認</p>
+<pre><code>import sys
+
+a = [1, 2, 3]
+b = a                      # 同じリストをもう1つの名前が参照
+print(sys.getrefcount(a))  # =&gt; 3(a, b, getrefcountの引数の3つ)
+
+del b                      # 名前bを削除 → カウントが減る
+print(sys.getrefcount(a))  # =&gt; 2</code></pre>
+
+<div class="compare">
+<p>C#(.NET)のGCは「マーク&amp;スイープ+世代別」で、<strong>いつ回収されるかは不定</strong>です。一方Pythonの参照カウントは<strong>決定的(不要になった瞬間に解放)</strong>で、ファイルなどのリソースが比較的すぐ解放される利点があります。ただしリソース解放をGC任せにするのは両言語とも悪習で、C#の <code>using</code> ステートメントに相当する <code>with</code> 文(第12章)で明示的に管理するのが正道です。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec3">
+<h2>3. 環境構築(Windows)</h2>
+
+<h3 id="s3-1">3.1 インストール方法の選択肢(2026年版)</h3>
+<p>WindowsへのPython導入方法は2026年時点で過渡期にあり、複数の選択肢があります。結論から言うと、<strong>本ガイドでは「python.org公式インストーラ(または新しいPython Install Manager)+venv」を基本とし、慣れてきたらuvを推奨</strong>します。</p>
+<div class="table-wrap">
+<table>
+  <tr><th>方法</th><th>概要</th><th>推奨度</th></tr>
+  <tr><td><strong>python.org 従来型インストーラ</strong></td><td>昔ながらの .exe インストーラ。確実で情報も多い。ただし<strong>Python 3.16を最後に提供終了予定</strong>とアナウンスされている。</td><td>◎ 今すぐ始めるならこれで問題なし</td></tr>
+  <tr><td><strong>Python Install Manager(pymanager)</strong></td><td>2025年に登場した公式の新しい管理ツール。Microsoft Store / WinGet(<code>winget install 9NQ7512CXL7T</code>)で導入し、<code>py install 3.14</code> のようにコマンドで複数バージョンを管理する。<strong>python.orgが今後の推奨と位置づける方式</strong>。</td><td>◎ 新しい公式標準</td></tr>
+  <tr><td><strong>uv</strong></td><td>Rust製の超高速ツール。<code>uv python install</code> でPython本体まで管理でき、仮想環境・パッケージ・プロジェクト管理を一括で担う。2026年時点でデファクト化が進む。</td><td>◎ モダン開発の本命(3.5節)</td></tr>
+  <tr><td><strong>Microsoft Store版Python(旧来の単体アプリ)</strong></td><td>ストアから「Python 3.14」等を直接入れる方式。手軽だがパスが特殊でトラブルの元になりやすかった。Install Managerへ統合されつつある。</td><td>△</td></tr>
+  <tr><td><strong>Anaconda / Miniconda</strong></td><td>データサイエンス向けディストリビューション。CUDA等の非Python依存も管理できるが、商用利用のライセンス条件や独自の流儀があるため、本ガイドの読者にはまず不要。</td><td>△ データ分析特化なら検討</td></tr>
+</table>
+</div>
+
+<div class="warning">
+<p>Windowsには <code>python.exe</code> と入力するとMicrosoft Storeが開く「アプリ実行エイリアス」という仕掛けがあります(未インストール時の誘導機能)。Pythonを入れたのに <code>python</code> コマンドがストアを開いてしまう場合は、「設定 → アプリ → アプリの詳細設定 → アプリ実行エイリアス」で <code>python.exe</code> / <code>python3.exe</code> のエイリアスをオフにするか、後述の <code>py</code> コマンドを使ってください。</p>
+</div>
+
+<h3 id="s3-2">3.2 python.orgインストーラの手順とPATHの注意</h3>
+<ol>
+  <li><a target="_blank" rel="noopener" href="https://www.python.org/downloads/">python.org/downloads</a> から「Download Python 3.14.x」をダウンロード(64bit版が既定)。</li>
+  <li>インストーラを起動したら、<strong>最初の画面で必ず「Add python.exe to PATH」にチェック</strong>を入れる。これを忘れると、コマンドプロンプトで <code>python</code> と打っても「認識されません」となる(最も多い初心者トラブル)。</li>
+  <li>「Install Now」をクリック。既定では <code>%LocalAppData%\Programs\Python\Python314</code> にユーザー単位でインストールされる(管理者権限不要)。</li>
+  <li>「Customize installation」を選ぶと、全ユーザー向けインストール、py launcher、free-threadedバイナリ等を選択できる。</li>
+</ol>
+
+<p class="code-caption">インストール確認(PowerShell)</p>
+<pre><code>PS&gt; python --version
+Python 3.14.6
+
+PS&gt; py --version        # py launcher経由(こちらはPATH設定不要で動く)
+Python 3.14.6
+
+PS&gt; python
+Python 3.14.6 ... on win32
+Type "help", ... for more information.
+&gt;&gt;&gt; 1 + 1        # ← これが対話シェル(REPL)。1行ずつ即実行できる
+2
+&gt;&gt;&gt; exit()       # 終了(Ctrl+Zでも可)</code></pre>
+
+<div class="note">
+<p><strong>REPL(Read-Eval-Print Loop:対話シェル)</strong>はPython学習の最強ツールです。SQL Server Management Studioで「SELECT文をちょっと試す」感覚で、式や関数の挙動をその場で確認できます。3.13以降のREPLは色分け・複数行編集・履歴が強化され、非常に使いやすくなりました。本ガイドのコード例も、まずREPLに貼り付けて試すことを勧めます。</p>
+</div>
+
+<h3 id="s3-3">3.3 py launcherと複数バージョン共存</h3>
+<p><strong>py launcher(パイ・ランチャー)</strong>は、Windows専用の「Python起動の交通整理役」です。複数バージョンをインストールしていても、<code>py</code> コマンド1つで目的のバージョンを起動できます。</p>
+
+<p class="code-caption">py launcherの使い方</p>
+<pre><code>py --list          # インストール済みバージョンの一覧
+#  -V:3.14 *        Python 3.14 (64-bit)   ← * が既定
+#  -V:3.12          Python 3.12 (64-bit)
+
+py                 # 既定バージョンを起動
+py -3.12           # 3.12を明示して起動
+py -3.12 -m venv .venv   # 3.12で仮想環境を作る、のような使い方が定番</code></pre>
+<p>新しいPython Install Manager導入環境では、同じ <code>py</code> コマンドが <code>py install 3.15</code> / <code>py list</code> のようにバージョンの追加・管理までこなします。旧launcherと新Managerはコマンド名が同じため、移行時は旧launcherのアンインストールが推奨されています。</p>
+
+<h3 id="s3-4">3.4 venv — 仮想環境はなぜ必要か</h3>
+<p><strong>仮想環境(virtual environment)</strong>は、<strong>プロジェクトごとに独立したパッケージ置き場を作る仕組み</strong>です。Python学習で最初につまずきやすい概念なので、丁寧に説明します。</p>
+<p>Pythonのパッケージ(ライブラリ)を <code>pip install</code> で入れると、既定ではPython本体の <code>site-packages</code> フォルダに入ります。すべてのプロジェクトがここを共有すると、次の問題が起きます。</p>
+<ul>
+  <li>プロジェクトAは pandas 1.5 が必要、プロジェクトBは pandas 2.2 が必要 — <strong>同時に満たせない(依存地獄)</strong>。</li>
+  <li>何のために入れたか分からないパッケージが溜まり、環境が汚れる。</li>
+  <li>他人のPCで再現できない(「自分の環境では動くのに」問題)。</li>
+</ul>
+<p>仮想環境は「プロジェクト専用のPython実行環境のコピー(実体は小さなフォルダ)」を作ることでこれを解決します。<strong>「1プロジェクト=1仮想環境」が現代Pythonの大原則</strong>です。</p>
+
+<p class="code-caption">venvの作成と使用(PowerShell)</p>
+<pre><code># プロジェクトフォルダで仮想環境を作成(フォルダ名は .venv が慣習)
+PS C:\work\myapp&gt; python -m venv .venv
+
+# 有効化(Activate)— プロンプトの先頭に (.venv) が付く
+PS C:\work\myapp&gt; .\.venv\Scripts\Activate.ps1
+(.venv) PS C:\work\myapp&gt;
+
+# この状態でのpip installは .venv の中にだけ入る
+(.venv) PS C:\work\myapp&gt; pip install requests
+
+# 無効化
+(.venv) PS C:\work\myapp&gt; deactivate</code></pre>
+
+<div class="warning">
+<p>PowerShellで <code>Activate.ps1</code> が「スクリプトの実行が無効」というエラーになる場合は、実行ポリシーが原因です。管理者権限なしで次を1回実行すれば解決します:<br>
+<code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code><br>
+また、<code>.venv</code> フォルダはGitにコミットしません(<code>.gitignore</code>に追加)。依存関係は <code>requirements.txt</code> や <code>pyproject.toml</code>(第13章)で共有し、環境は各自が再生成します。</p>
+</div>
+
+<div class="compare">
+<p>C#/.NETでは、NuGetパッケージはプロジェクトの .csproj に記録され、復元(restore)はプロジェクト単位で行われるため「仮想環境」に相当する仕組みを意識する必要がありませんでした。Pythonのvenvは<strong>「.csprojのパッケージ分離を手動で実現する仕組み」</strong>と考えると腑に落ちます。requirements.txt/pyproject.tomlが .csproj の <code>&lt;PackageReference&gt;</code> に相当します。</p>
+</div>
+
+<h3 id="s3-5">3.5 uv — 新世代ツールの紹介</h3>
+<p><strong>uv(ユーブイ)</strong>は、Astral社が開発するRust製のPython統合ツールです。2024年に登場し、2026年現在<strong>PyPIで月間7,500万ダウンロードを超えPoetryを追い抜くなど、事実上の新標準</strong>になりつつあります。従来 pip+venv+pyenv+pipx と複数ツールで行っていたことを1つで、しかも<strong>pipの8〜10倍以上の速度</strong>でこなします。</p>
+
+<p class="code-caption">uvの導入と基本操作(PowerShell)</p>
+<pre><code># インストール(WinGet)
+PS&gt; winget install astral-sh.uv
+
+# Python本体のインストールもuvでできる
+PS&gt; uv python install 3.14
+
+# 新規プロジェクト作成 → pyproject.toml と .venv が自動生成される
+PS&gt; uv init myapp
+PS&gt; cd myapp
+PS&gt; uv add requests      # パッケージ追加(pyproject.tomlに記録+ロックファイル生成)
+PS&gt; uv run main.py       # 仮想環境の有効化すら不要。uvが自動で環境を使って実行</code></pre>
+<p>学習の最初期は「python.org版+venv+pip」で仕組みを理解し、実務プロジェクトを始める段階でuvに移行する、という流れが2026年の定石です。本ガイドの説明はどちらの環境でも成立します。</p>
+
+<h3 id="s3-6">3.6 VS Code + Python拡張のセットアップ</h3>
+<p>PythonのエディタはVisual Studio Codeが事実上の標準です(Visual StudioにもPythonワークロードがありますが、情報量・拡張の充実度でVS Codeが圧倒的)。</p>
+<ol>
+  <li>VS Codeをインストール(<code>winget install Microsoft.VisualStudioCode</code>)。</li>
+  <li>拡張機能ビューで「<strong>Python</strong>」(Microsoft製)をインストール。言語サポート・デバッグ・環境切替が入る。同時に<strong>Pylance</strong>(高速な型チェック・補完エンジン)が自動で入る。</li>
+  <li>プロジェクトフォルダを開き、<code>Ctrl+Shift+P</code> →「<strong>Python: Select Interpreter</strong>」で <code>.venv</code> のPythonを選択する。<strong>これが最重要設定</strong>。以後、ターミナルを開くと自動でvenvが有効化され、補完・実行・デバッグがその環境で行われる。</li>
+  <li>おすすめ追加拡張:「Ruff」(リンター/フォーマッタ、第17章)、「Jupyter」(ノートブック)、「Even Better TOML」。</li>
+  <li>デバッグは <code>F5</code> →「Python File」を選ぶだけ。ブレークポイント・変数ウォッチ・ステップ実行はVisual Studioと同じ操作感。</li>
+</ol>
+
+<div class="note">
+<p>拡張子 <code>.py</code> のファイルを作り、<code>print("Hello, Python!")</code> と書いて右上の▶ボタン(またはターミナルで <code>python ファイル名.py</code>)で実行できれば、環境構築は完了です。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec4">
+<h2>4. 基本文法</h2>
+
+<h3 id="s4-1">4.1 インデントによるブロック構造</h3>
+<p>Pythonの文法で最も特徴的なのが、<strong>インデント(字下げ)そのものがブロック構造を表す</strong>という点です。C#の <code>{ }</code> に相当するものが「行頭の空白」であり、飾りではなく<strong>文法上の意味を持ちます</strong>。</p>
+
+<p class="code-caption">C#とPythonのブロック構造比較</p>
+<pre><code># Python — コロン(:)の次の行から、深くインデントされた範囲がブロック
+def greet(name):
+    if name:                      # ← 行末のコロンがブロック開始の合図
+        print(f"Hello, {name}!")  # ← 4スペース下げた範囲がifの中身
+        print("Welcome.")
+    else:
+        print("Hello, guest!")
+    print("done")                 # ← インデントが戻る=ifブロック終了
+
+# 同じ処理をC#で書くと:
+# void Greet(string name) {
+#     if (!string.IsNullOrEmpty(name)) {
+#         Console.WriteLine($"Hello, {name}!");
+#         Console.WriteLine("Welcome.");
+#     } else {
+#         Console.WriteLine("Hello, guest!");
+#     }
+#     Console.WriteLine("done");
+# }</code></pre>
+
+<p>ルールをまとめます。</p>
+<ul>
+  <li>ブロックを従える文(<code>if</code>、<code>for</code>、<code>def</code>、<code>class</code> など)は<strong>行末にコロン <code>:</code></strong> を書く。</li>
+  <li>ブロックの中身は<strong>一段深いインデント</strong>で書く。慣習は<strong>スペース4つ</strong>(PEP 8)。VS Codeなら自動で設定される。</li>
+  <li>同じブロック内でインデント幅が揃っていないと <code>IndentationError</code> になる。</li>
+  <li><strong>タブとスペースの混在は禁止</strong>(3系ではエラー)。エディタに任せれば問題ない。</li>
+  <li>空のブロックが必要な場合は <code>pass</code> 文を置く(C#の空の <code>{ }</code> に相当)。</li>
+</ul>
+
+<div class="compare">
+<p>C#ではインデントは「読みやすさのための任意の整形」で、コンパイラは無視します。Pythonでは<strong>インデント=構文</strong>です。慣れるまで違和感がありますが、「見た目の構造と実際の構造が必ず一致する」ため、C#でありがちな「波括弧の対応ミスで意図と違うブロックに入っていた」というバグが構造的に起きません。セミコロン(<code>;</code>)も不要で、<strong>改行=文の終わり</strong>です。</p>
+</div>
+
+<h3 id="s4-2">4.2 コメントと識別子</h3>
+<p class="code-caption">コメントの書き方</p>
+<pre><code># 行コメントは # から行末まで。C#の // に相当
+x = 1  # 文の後ろにも書ける
+
+# Pythonには /* ... */ に相当するブロックコメント構文はない。
+# 複数行は # を並べるのが正式。
+
+"""
+三重引用符の文字列を文として置くと、実質的な複数行コメントとして
+使えるが、これは本来「docstring」(第9章)のための構文。
+"""</code></pre>
+
+<p><strong>識別子(identifier:変数・関数・クラス等の名前)</strong>のルール:</p>
+<ul>
+  <li>英字・数字・アンダースコアが使え、数字では始められない(C#と同じ)。Unicode文字も使えるが実務では英数字のみが慣習。</li>
+  <li><strong>大文字・小文字は区別される</strong>(<code>name</code> と <code>Name</code> は別物)。</li>
+  <li>予約語(<code>if</code>、<code>class</code>、<code>None</code> など35個)は使えない。<code>keyword.kwlist</code> で一覧を確認できる。</li>
+  <li>命名の慣習(PEP 8、第17章):変数・関数は <code>snake_case</code>、クラスは <code>PascalCase</code>、定数は <code>UPPER_SNAKE_CASE</code>。<strong>C#のようなcamelCaseメソッド名は使わない</strong>。</li>
+  <li>アンダースコア始まり(<code>_name</code>)は「内部用」の合図(第10章)。前後2つずつ(<code>__init__</code>)は特殊メソッド用。</li>
+</ul>
+
+<h3 id="s4-3">4.3 リテラル(数値/文字列/f-string/raw文字列/bytes)</h3>
+
+<h4>数値リテラル</h4>
+<p class="code-caption">数値リテラルの種類</p>
+<pre><code>i = 1_000_000     # 桁区切りにアンダースコアが使える(C# 7.0以降と同じ)
+h = 0xFF          # 16進数 =&gt; 255
+o = 0o755         # 8進数  =&gt; 493
+b = 0b1010        # 2進数  =&gt; 10
+f = 3.14          # float(倍精度浮動小数点。C#のdoubleに相当)
+e = 1.5e-3        # 指数表記 =&gt; 0.0015
+c = 2 + 3j        # 複素数(complex型)— 科学計算向けに組み込みで存在
+
+from decimal import Decimal
+d = Decimal("0.1")  # 十進小数。金額計算はfloatでなくこちら(SQLのdecimalに相当)</code></pre>
+
+<h4>文字列リテラル</h4>
+<p class="code-caption">文字列の基本 — シングルとダブルは同じ意味</p>
+<pre><code>s1 = 'hello'      # シングルクォート
+s2 = "hello"      # ダブルクォート — s1と完全に同じ。好みで使い分けてよい
+s3 = 'It\'s'      # エスケープ。"It's" と書けばエスケープ不要
+s4 = "1行目\n2行目"   # \n=改行 \t=タブ \\=バックスラッシュ(C#と同様)
+
+s5 = """複数行の
+文字列はこう書く"""   # 三重引用符(C#の @"" や """...""" raw文字列に近い)
+
+# 文字列は「+」で連結、「*」で繰り返し
+print("ab" + "cd")   # =&gt; abcd
+print("-" * 20)      # =&gt; --------------------(区切り線に便利)
+
+# Pythonにはchar型がない。1文字も長さ1のstr
+print(len("あいう"))  # =&gt; 3(strはUnicodeベース。バイト数ではなく文字数)</code></pre>
+
+<h4>f-string(フォーマット済み文字列リテラル)詳説</h4>
+<p><strong>f-string</strong>は文字列の前に <code>f</code> を付けると <code>{ }</code> 内に式を埋め込める機能で、C#の文字列補間 <code>$"..."</code> と同じ発想です。現代Pythonの文字列組み立てはほぼこれ一択です。</p>
+
+<p class="code-caption">f-stringの主要機能(実行結果付き)</p>
+<pre><code>name = "佐藤"
+price = 123456.789
+
+print(f"担当: {name}")            # =&gt; 担当: 佐藤
+print(f"合計: {price:,.2f}円")    # =&gt; 合計: 123,456.79円(カンマ区切り+小数2桁)
+print(f"{price:&gt;15,.0f}")         # =&gt; 「        123,457」右寄せ15桁
+print(f"税込: {price * 1.1:.0f}") # =&gt; 税込: 135803(式も書ける)
+print(f"{name=}")                 # =&gt; name='佐藤'(=を付けると変数名ごと出力。デバッグに超便利)
+
+ratio = 0.8532
+print(f"{ratio:.1%}")             # =&gt; 85.3%(パーセント表示)
+n = 255
+print(f"{n:08b} / {n:#x}")        # =&gt; 11111111 / 0xff(2進・16進)
+
+today = __import__("datetime").date(2026, 7, 5)
+print(f"{today:%Y年%m月%d日}")    # =&gt; 2026年07月05日(日付書式も直接指定可)</code></pre>
+
+<p>書式指定(コロンの後ろ)は <code>{値:[埋め文字][配置&lt;^&gt;][幅][,][.精度][型]}</code> という構造です。C#の <code>{0:N2}</code> のような書式指定子に相当します。なお古いコードでは <code>"%s" % x</code>(printf形式)や <code>"{}".format(x)</code> を見かけますが、新規コードではf-stringを使ってください。</p>
+
+<h4>raw文字列 — Windowsパスの必需品</h4>
+<p class="code-caption">raw文字列(r接頭辞)はバックスラッシュをそのまま扱う</p>
+<pre><code>path = "C:\\Users\\HideoA\\Desktop"   # 通常はエスケープが必要
+path = r"C:\Users\HideoA\Desktop"     # r を付ければそのまま書ける(C#の @"..." と同じ)
+
+# 正規表現(第14章)でも必須イディオム
+import re
+pattern = r"\d{3}-\d{4}"   # \d をエスケープせず書ける</code></pre>
+
+<h4>bytes — バイト列</h4>
+<p class="code-caption">strとbytesは別物(Python 3の重要ポイント)</p>
+<pre><code>b = b"abc"                      # bytes型リテラル(b接頭辞)
+s = "日本語"
+
+encoded = s.encode("utf-8")     # str → bytes(エンコード)
+print(encoded)                  # =&gt; b'\xe6\x97\xa5\xe6\x9c\xac\xe8\xaa\x9e'
+print(encoded.decode("utf-8"))  # bytes → str(デコード) =&gt; 日本語</code></pre>
+<p>Python 3では「文字列(str)=Unicodeテキスト」「bytes=生のバイト列」が厳密に区別されます。ファイルI/Oやネットワーク通信の境界でエンコード/デコードが必要になります。C#の <code>string</code> と <code>byte[]</code> + <code>Encoding.UTF8</code> の関係と同じです。</p>
+
+<div class="warning">
+<p>Windows環境ではファイルの既定エンコーディングが従来「CP932(Shift_JIS系)」でした。Python 3.15からは既定がUTF-8に変わります(PEP 686)。3.14以前ではファイルを開く際に必ず <code>open(path, encoding="utf-8")</code> と明示する癖をつけてください。文字化けトラブルの大半はこれで防げます。</p>
+</div>
+
+<h3 id="s4-4">4.4 行継続と文の区切り</h3>
+<p class="code-caption">長い行の折り返し方</p>
+<pre><code># 推奨:括弧 () [] {} の中では自由に改行できる(暗黙の行継続)
+total = (100 + 200 + 300
+         + 400 + 500)
+
+names = [
+    "alice",
+    "bob",      # 末尾カンマOK(diffが綺麗になるので推奨)
+]
+
+# 非推奨:バックスラッシュによる行継続(壊れやすい)
+total = 100 + 200 + \
+        300
+
+# 1行に複数文を書くにはセミコロン(ただしPEP 8では非推奨)
+a = 1; b = 2</code></pre>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec5">
+<h2>5. 変数と型</h2>
+
+<h3 id="s5-1">5.1 動的型付けの動作とtype()</h3>
+<p>Pythonの変数は<strong>宣言不要</strong>で、代入した瞬間に生まれます。型の指定もありません。</p>
+
+<p class="code-caption">変数の基本(実行結果付き)</p>
+<pre><code>count = 10            # C#: int count = 10;  に相当(varすら書かない)
+message = "hello"
+pi = 3.14159
+is_valid = True       # 真偽値は True / False(先頭大文字!C#のtrue/falseと異なる)
+nothing = None        # 「値がない」を表す特殊値(C#のnullに相当)
+
+print(type(count))    # =&gt; &lt;class 'int'&gt;
+print(type(message))  # =&gt; &lt;class 'str'&gt;
+print(type(nothing))  # =&gt; &lt;class 'NoneType'&gt;
+
+# isinstance() で型を判定(型チェックの標準手段。継承も考慮する)
+print(isinstance(count, int))       # =&gt; True
+print(isinstance(count, (int, float)))  # タプルで複数指定 =&gt; True</code></pre>
+
+<h3 id="s5-2">5.2 主要組み込み型</h3>
+<div class="table-wrap">
+<table>
+  <tr><th>型</th><th>説明</th><th>C#の対応物</th></tr>
+  <tr><td><code>int</code></td><td>整数。<strong>任意精度</strong>(桁数の上限がない!)。オーバーフローが存在しない。</td><td>int/long — ただしBigIntegerが標準の感覚</td></tr>
+  <tr><td><code>float</code></td><td>倍精度浮動小数点(IEEE 754)。</td><td>double</td></tr>
+  <tr><td><code>bool</code></td><td><code>True</code> / <code>False</code>。実はintのサブクラス(<code>True == 1</code>)。</td><td>bool</td></tr>
+  <tr><td><code>str</code></td><td>Unicode文字列。<strong>イミュータブル</strong>。</td><td>string</td></tr>
+  <tr><td><code>NoneType</code></td><td>唯一の値 <code>None</code> を持つ。「値なし」。</td><td>null(ただしNoneはれっきとしたオブジェクト)</td></tr>
+  <tr><td><code>list / tuple / dict / set</code></td><td>コレクション(第8章)。</td><td>List&lt;T&gt; / ValueTuple / Dictionary / HashSet</td></tr>
+  <tr><td><code>bytes / bytearray</code></td><td>バイト列(不変/可変)。</td><td>byte[]</td></tr>
+  <tr><td><code>complex / Decimal / Fraction</code></td><td>複素数・十進小数・有理数。</td><td>Complex / decimal / なし</td></tr>
+</table>
+</div>
+
+<p class="code-caption">int任意精度のデモと型変換</p>
+<pre><code>print(2 ** 100)      # =&gt; 1267650600228229401496703205376(オーバーフローしない)
+
+# 型変換は「型名を関数として呼ぶ」(キャスト構文はない)
+print(int("42"))       # =&gt; 42(文字列→整数。C#のint.Parseに相当)
+print(int("3.5"))      # =&gt; ValueError!(floatを経由する: int(float("3.5")))
+print(float("3.5"))    # =&gt; 3.5
+print(str(255))        # =&gt; '255'
+print(int(3.99))       # =&gt; 3(切り捨て。四捨五入は round(3.99) =&gt; 4)
+print(int("ff", 16))   # =&gt; 255(基数指定)
+
+# 0.1 + 0.2 問題はPythonにもある(floatは2進数だから)
+print(0.1 + 0.2)               # =&gt; 0.30000000000000004
+print(0.1 + 0.2 == 0.3)        # =&gt; False
+import math
+print(math.isclose(0.1 + 0.2, 0.3))  # =&gt; True(近似比較を使う)</code></pre>
+
+<div class="compare">
+<p>T-SQLで金額を <code>money</code> や <code>decimal(10,2)</code> にするのと同じ理由で、Pythonでも金額計算には <code>float</code> ではなく <code>decimal.Decimal</code> を使います。<code>Decimal("0.1") + Decimal("0.2") == Decimal("0.3")</code> は正しく <code>True</code> になります。コンストラクタに文字列を渡すのがポイントです(<code>Decimal(0.1)</code> はfloatの誤差ごと取り込んでしまう)。</p>
+</div>
+
+<h3 id="s5-3">5.3 ミュータブルとイミュータブル(最重要)</h3>
+<p>Pythonのすべての値はオブジェクトで、<strong>ミュータブル(mutable:生成後に中身を変更できる)</strong>と<strong>イミュータブル(immutable:変更できない)</strong>に二分されます。この区別はPython理解の核心です。</p>
+<div class="table-wrap">
+<table>
+  <tr><th>イミュータブル(不変)</th><th>ミュータブル(可変)</th></tr>
+  <tr><td><code>int</code>, <code>float</code>, <code>bool</code>, <code>str</code>, <code>tuple</code>, <code>frozenset</code>, <code>bytes</code>, <code>None</code></td><td><code>list</code>, <code>dict</code>, <code>set</code>, <code>bytearray</code>, ほとんどのユーザー定義クラス</td></tr>
+</table>
+</div>
+
+<p class="code-caption">代入は「コピー」ではなく「同じオブジェクトへの参照の共有」</p>
+<pre><code># ミュータブルなlistの場合 — 片方の変更がもう片方にも「見える」
+a = [1, 2, 3]
+b = a              # コピーではない!同じリストに2つの名前が付いただけ
+b.append(4)
+print(a)           # =&gt; [1, 2, 3, 4]  ← aも変わって見える(同一物だから)
+
+# コピーしたいときは明示的に
+c = a.copy()       # 浅いコピー(list(a) や a[:] でも同じ)
+c.append(5)
+print(a)           # =&gt; [1, 2, 3, 4](影響なし)
+
+import copy
+d = copy.deepcopy(a)   # 入れ子の中身まで複製する深いコピー
+
+# イミュータブルなstrの場合 — そもそも変更操作が存在しない
+s = "hello"
+t = s.upper()      # upperは「変更」ではなく「新しい文字列を返す」
+print(s, t)        # =&gt; hello HELLO(元は不変)</code></pre>
+
+<p>図解すると次の通りです。</p>
+<pre><code>a = [1, 2, 3]        名前a ──┐
+b = a                名前b ──┴──▶ [1, 2, 3]   ←実体は1つ(ヒープ上)
+b.append(4)          名前a ──┐
+                     名前b ──┴──▶ [1, 2, 3, 4] ←実体が書き換わった
+
+s = "hello"          名前s ────▶ "hello"
+s = s + "!"          名前s ────▶ "hello!"      ←新しい実体に貼り替え
+                                 "hello"       ←誰も参照しなくなり回収される</code></pre>
+
+<div class="compare">
+<p>C#の「参照型/値型」との対応で考えると:Pythonには値型が存在せず、<strong>すべてがC#の参照型のように振る舞います</strong>。intやstrすらオブジェクトへの参照です。ただしイミュータブルな型は「変更しようがない」ため、結果として値型のように安全に共有できます。C#のstringがイミュータブルなのと同じ理屈が、Pythonではint・tupleにまで広がっていると考えてください。メソッドに listを渡して中身を書き換えると呼び出し元に反映される(C#で参照型を渡したのと同じ)点は、バグの温床なので特に注意が必要です。</p>
+</div>
+
+<h3 id="s5-4">5.4 変数は「名前の束縛」— id()、is と ==</h3>
+<p>Pythonの変数は「値を入れる箱」ではなく、<strong>「オブジェクトに貼る名札(名前の束縛:name binding)」</strong>です。<code>id()</code> 関数でオブジェクトの識別番号(CPythonではメモリアドレス)を確認できます。</p>
+
+<p class="code-caption">is(同一性)と ==(等価性)の違い</p>
+<pre><code>a = [1, 2, 3]
+b = a
+c = [1, 2, 3]
+
+print(a == c)   # =&gt; True (値が等しいか。C#のEquals相当)
+print(a is c)   # =&gt; False(同じオブジェクトか。C#のReferenceEquals相当)
+print(a is b)   # =&gt; True (同一物)
+print(id(a) == id(b))  # =&gt; True(isはこれと同義)
+
+# Noneの判定は「is」を使うのが規約(Noneはシングルトンなので)
+x = None
+if x is None:        # ○ 正しい書き方
+    print("値なし")
+# if x == None: は動くが非推奨(PEP 8違反)</code></pre>
+
+<div class="warning">
+<p>CPythonは小さい整数(-5〜256)や短い文字列を内部でキャッシュ(インターン)するため、<code>a = 256; b = 256; a is b</code> が <code>True</code> になるなど、<code>is</code> が偶然Trueになることがあります。これは実装の都合であり、<strong>値の比較には必ず <code>==</code> を、<code>is</code> は <code>None</code>・<code>True</code>・<code>False</code> との比較にだけ使う</strong>と覚えてください。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec6">
+<h2>6. 演算子</h2>
+
+<h3 id="s6-1">6.1 算術演算子(// % **)</h3>
+<p class="code-caption">算術演算子一覧(実行結果付き)</p>
+<pre><code>print(7 + 3)    # =&gt; 10
+print(7 - 3)    # =&gt; 4
+print(7 * 3)    # =&gt; 21
+print(7 / 3)    # =&gt; 2.3333333333333335 ← 「/」は必ずfloatを返す!
+print(7 // 3)   # =&gt; 2   ← 整数除算(切り捨て除算)は「//」
+print(7 % 3)    # =&gt; 1   ← 剰余
+print(7 ** 2)   # =&gt; 49  ← べき乗(C#のMath.Pow相当が演算子で書ける)
+print(-7 // 3)  # =&gt; -3  ← 負の数は「負の無限大方向」へ丸める(C#は0方向: -2)
+print(-7 % 3)   # =&gt; 2   ← 剰余の符号は除数に従う(C#では-1)
+
+# 複合代入演算子は一通りある: += -= *= /= //= %= **=
+n = 10
+n += 5          # =&gt; 15
+# ただし ++ / -- は存在しない!(n++はエラー。n += 1 と書く)</code></pre>
+
+<div class="compare">
+<p>C#/T-SQLの <code>7 / 3</code> は整数同士なら <code>2</code>(整数除算)ですが、Pythonの <code>/</code> は<strong>常に浮動小数点の結果</strong>を返します。整数除算には専用の <code>//</code> を使います。また負数の剰余の符号がC#/T-SQLと逆になる点(Python: <code>-7 % 3 == 2</code>、C#: <code>-7 % 3 == -1</code>)は、日付計算などでの移植バグの定番です。</p>
+</div>
+
+<h3 id="s6-2">6.2 比較演算子と比較の連鎖</h3>
+<p class="code-caption">比較演算子と連鎖比較</p>
+<pre><code>print(3 == 3.0)   # =&gt; True(値として等価。型が違っても数値同士は比較される)
+print(3 != 4)     # =&gt; True
+print("abc" &lt; "abd")  # =&gt; True(文字列は辞書順で比較)
+
+# 比較の連鎖(chained comparison)— Python独特の便利機能
+age = 25
+print(18 &lt;= age &lt; 65)   # =&gt; True。「18 &lt;= age and age &lt; 65」と同じ意味
+# C#では (18 &lt;= age && age &lt; 65) と書くしかない範囲チェックが数学記法で書ける
+
+a, b, c = 1, 2, 3
+print(a &lt; b &lt; c)        # =&gt; True
+print(a &lt; b &gt; 0)        # 混在も可能だが読みにくいので非推奨</code></pre>
+
+<h3 id="s6-3">6.3 論理演算子と truthy / falsy</h3>
+<p>論理演算子は記号ではなく<strong>英単語</strong>です:<code>and</code>(C#の <code>&amp;&amp;</code>)、<code>or</code>(<code>||</code>)、<code>not</code>(<code>!</code>)。いずれも<strong>短絡評価(short-circuit:結果が確定した時点で残りを評価しない)</strong>を行います。</p>
+<p>さらに重要なのが<strong>truthy/falsy</strong>の概念です。Pythonではあらゆる値が真偽文脈で評価でき、以下が<strong>偽(falsy)</strong>、それ以外はすべて<strong>真(truthy)</strong>です。</p>
+<ul>
+  <li><code>False</code>、<code>None</code></li>
+  <li>数値のゼロ:<code>0</code>、<code>0.0</code>、<code>0j</code></li>
+  <li>空のコンテナ:<code>""</code>、<code>[]</code>、<code>()</code>、<code>{}</code>、<code>set()</code></li>
+</ul>
+
+<p class="code-caption">truthy/falsyの活用と、and/orが「値そのもの」を返す仕様</p>
+<pre><code>items = []
+if not items:                # 「リストが空なら」の定番イディオム
+    print("データがありません")
+
+# and/orはTrue/Falseではなく「決め手になったオペランドの値」を返す
+name = "" or "名無し"        # =&gt; '名無し'(空文字はfalsyなので右が採用)
+print(0 and 100)             # =&gt; 0(左がfalsyで確定 → 左を返す)
+print(1 and 100)             # =&gt; 100(左がtruthy → 右の値を返す)
+
+# C#の null合体演算子 ?? に似た使い方(ただし0や""もスキップされる点に注意)
+config_value = None
+port = config_value or 8080  # =&gt; 8080</code></pre>
+
+<div class="warning">
+<p><code>x or default</code> イディオムは「<code>x</code> が <code>0</code> や空文字のとき」もデフォルト側に倒れます。「Noneのときだけ」を意図するなら <code>port = config_value if config_value is not None else 8080</code>(条件式:C#の三項演算子 <code>?:</code> に相当。<strong>語順が「値 if 条件 else 値」</strong>である点に注意)を使ってください。</p>
+</div>
+
+<h3 id="s6-4">6.4 in / not in とセイウチ演算子 :=</h3>
+<p class="code-caption">メンバーシップ演算子 in</p>
+<pre><code>print(3 in [1, 2, 3])            # =&gt; True(リストに含まれるか)
+print("py" in "python")          # =&gt; True(部分文字列。C#のContains相当)
+print("id" in {"id": 1, "n": 2}) # =&gt; True(辞書は「キー」に対して判定)
+print(5 not in range(3))         # =&gt; True
+
+# T-SQLの「WHERE x IN (1,2,3)」と同じ感覚で使える
+status = "active"
+if status in ("active", "trial"):
+    print("利用可能")</code></pre>
+
+<p class="code-caption">セイウチ演算子 :=(代入式、3.8+)— 式の中で代入と利用を同時に行う</p>
+<pre><code># 通常:2回書くか、先に代入が必要
+data = input("入力: ")
+while data != "q":
+    print(f"受信: {data}")
+    data = input("入力: ")
+
+# セイウチ演算子なら1か所で済む(:= が横向きのセイウチの目と牙に見えることから)
+while (data := input("入力: ")) != "q":
+    print(f"受信: {data}")
+
+# ifでの典型例:計算結果を判定に使いつつ本体でも使う
+import re
+if (m := re.search(r"\d+", "注文番号は12345です")):
+    print(m.group())   # =&gt; 12345</code></pre>
+
+<h3 id="s6-5">6.5 演算子の優先順位表</h3>
+<div class="table-wrap">
+<table>
+  <tr><th>優先度</th><th>演算子</th><th>説明</th></tr>
+  <tr><td>高</td><td><code>()</code> <code>[]</code> <code>.</code></td><td>括弧・添字・属性アクセス</td></tr>
+  <tr><td>↑</td><td><code>**</code></td><td>べき乗(右結合: <code>2**3**2</code> は <code>2**(3**2)</code> = 512)</td></tr>
+  <tr><td>│</td><td><code>+x</code> <code>-x</code> <code>~x</code></td><td>単項プラス/マイナス/ビット反転</td></tr>
+  <tr><td>│</td><td><code>*</code> <code>/</code> <code>//</code> <code>%</code></td><td>乗除算</td></tr>
+  <tr><td>│</td><td><code>+</code> <code>-</code></td><td>加減算</td></tr>
+  <tr><td>│</td><td><code>&lt;&lt;</code> <code>&gt;&gt;</code></td><td>ビットシフト</td></tr>
+  <tr><td>│</td><td><code>&amp;</code> → <code>^</code> → <code>|</code></td><td>ビットAND → XOR → OR</td></tr>
+  <tr><td>│</td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code> <code>is</code> <code>in</code></td><td>比較・同一性・メンバーシップ(すべて同順位で連鎖可能)</td></tr>
+  <tr><td>│</td><td><code>not</code> → <code>and</code> → <code>or</code></td><td>論理演算(この順で弱くなる)</td></tr>
+  <tr><td>低</td><td><code>if-else</code>(条件式)→ <code>lambda</code> → <code>:=</code></td><td>三項条件式・ラムダ・代入式</td></tr>
+</table>
+</div>
+<div class="note">
+<p>迷ったら括弧を付けるのが正解です。特に <code>not x in y</code> は <code>not (x in y)</code> と解釈されますが、慣用的には <code>x not in y</code> と書きます。ビット演算子(<code>&amp;</code> <code>|</code>)が比較より強い点はC#と同じ罠なので、pandasの条件式などでは <code>(df["a"] &gt; 1) &amp; (df["b"] &lt; 2)</code> のように必ず括弧を付けます。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec7">
+<h2>7. 制御構文</h2>
+
+<h3 id="s7-1">7.1 if / elif / else</h3>
+<p class="code-caption">条件分岐の基本形</p>
+<pre><code>score = 85
+
+if score &gt;= 90:
+    grade = "A"
+elif score &gt;= 80:      # 「else if」ではなく「elif」
+    grade = "B"
+elif score &gt;= 70:
+    grade = "C"
+else:
+    grade = "D"
+
+print(grade)   # =&gt; B
+
+# 条件式(C#の三項演算子に相当。語順に注意:「真の値 if 条件 else 偽の値」)
+label = "合格" if score &gt;= 70 else "不合格"   # C#: score &gt;= 70 ? "合格" : "不合格"</code></pre>
+<p>条件の括弧は不要です(付けても動きますが書かないのが流儀)。C#の <code>switch</code> に相当する多分岐は、伝統的には <code>elif</code> の連鎖か辞書で書き、3.10以降は <code>match</code> 文(7.5節)も使えます。</p>
+
+<h3 id="s7-2">7.2 whileループとwhile-else</h3>
+<p class="code-caption">while文 — 条件が真の間繰り返す</p>
+<pre><code>n = 3
+while n &gt; 0:
+    print(n)       # =&gt; 3, 2, 1
+    n -= 1
+print("発射!")
+
+# Python独特:ループに else を付けられる
+# elseは「breakせずに最後まで回りきったとき」だけ実行される
+target = 7
+for x in [2, 4, 6, 8]:
+    if x == target:
+        print("見つかった")
+        break
+else:
+    print("見つからなかった")   # =&gt; 見つからなかった(breakしなかったので)</code></pre>
+<div class="note">
+<p><code>for-else</code>/<code>while-else</code> の else は「検索して見つからなかった場合の処理」を、フラグ変数なしで書ける機能です。C#で <code>bool found = false;</code> を用意するパターンの代替と考えてください。名前が直感に反する(「nobreak」と読み替えると分かりやすい)ため、実務では使用を控えるチームもあります。</p>
+</div>
+
+<h3 id="s7-3">7.3 forループ・range・for-else</h3>
+<p>Pythonの <code>for</code> は<strong>C#のforeachに相当</strong>します。カウンタ変数を回すC流の <code>for(int i=0; ...)</code> は存在せず、<strong>イテラブル(iterable:順に要素を取り出せるオブジェクト)</strong>を走査します。</p>
+
+<p class="code-caption">forループの各種イディオム(実行結果付き)</p>
+<pre><code># range(開始, 終了, ステップ)— 終了値は「含まない」
+for i in range(5):          # =&gt; 0 1 2 3 4
+    print(i, end=" ")
+for i in range(2, 10, 3):   # =&gt; 2 5 8
+    print(i, end=" ")
+for i in range(3, 0, -1):   # =&gt; 3 2 1(逆順)
+    print(i, end=" ")
+
+# コレクションの直接走査(C#のforeachと同じ)
+fruits = ["apple", "banana", "cherry"]
+for fruit in fruits:
+    print(fruit)
+
+# インデックスも欲しいとき → enumerate()
+for i, fruit in enumerate(fruits, start=1):
+    print(f"{i}: {fruit}")     # =&gt; 1: apple / 2: banana / 3: cherry
+
+# 複数リストを並走 → zip()
+prices = [120, 80, 300]
+for fruit, price in zip(fruits, prices):
+    print(f"{fruit} = {price}円")
+
+# 辞書の走査
+stock = {"apple": 10, "banana": 3}
+for key, value in stock.items():
+    print(key, value)</code></pre>
+
+<div class="compare">
+<p>T-SQLの発想との橋渡し:SQLでは「行の集合」を宣言的に扱いカーソルは避けますが、Pythonのforは軽量で高速なため、結果セットを1行ずつ処理するのがごく普通のスタイルです(第16章のpyodbc例参照)。一方、リスト全体への一括変換は内包表記(第8.5節)というSQL的・宣言的な書き方が好まれます。<code>enumerate</code> は <code>ROW_NUMBER()</code>、<code>zip</code> は2つの結果を位置で突き合わせるJOINに似た働きと考えると掴みやすいでしょう。</p>
+</div>
+
+<h3 id="s7-4">7.4 break / continue / pass</h3>
+<p class="code-caption">ループ制御文</p>
+<pre><code>for i in range(10):
+    if i == 3:
+        continue    # 今回の周回をスキップ(C#と同じ)
+    if i == 6:
+        break       # ループ全体を脱出(C#と同じ)
+    print(i, end=" ")   # =&gt; 0 1 2 4 5
+
+# pass = 「何もしない」プレースホルダ(空ブロックが書けないPython特有の文)
+def todo_later():
+    pass            # C#の空メソッド { } に相当
+
+# なおPythonにgoto文はなく、ラベル付きbreakもない(関数化やフラグで代替)</code></pre>
+
+<h3 id="s7-5">7.5 match文 — 構造的パターンマッチング(3.10+)</h3>
+<p><code>match</code> 文はC#の <code>switch</code> 式/パターンマッチングに強く似た機能で、値の「形」で分岐できます。単なる値の一致だけでなく、<strong>分解(destructuring)と捕捉(capture)</strong>ができるのが本質です。</p>
+
+<p class="code-caption">match文の主要パターン(実行結果付き)</p>
+<pre><code>def describe(value):
+    match value:
+        case 0:
+            return "ゼロ"
+        case 1 | 2 | 3:                    # ORパターン
+            return "小さい数"
+        case int(n) if n &lt; 0:              # ガード条件(C#のwhen相当)
+            return f"負の数 {n}"
+        case str() as s:                   # 型パターン+捕捉
+            return f"文字列: {s}"
+        case [x, y]:                       # シーケンスの分解(要素2つのリスト/タプル)
+            return f"ペア: {x}と{y}"
+        case [first, *rest]:               # 先頭と残りに分解
+            return f"先頭{first}, 残り{len(rest)}個"
+        case {"type": "circle", "r": r}:   # マッピング(辞書)パターン
+            return f"半径{r}の円"
+        case _:                            # ワイルドカード(C#のdefault/discard)
+            return "その他"
+
+print(describe(2))                      # =&gt; 小さい数
+print(describe([10, 20]))               # =&gt; ペア: 10と20
+print(describe({"type": "circle", "r": 5}))  # =&gt; 半径5の円
+
+# クラスパターン:オブジェクトの属性で分岐
+from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: int
+    y: int
+
+def where(p):
+    match p:
+        case Point(x=0, y=0):
+            return "原点"
+        case Point(x=0, y=y):
+            return f"Y軸上 (y={y})"
+        case Point(x=x, y=y) if x == y:
+            return "対角線上"
+        case Point():
+            return "その他の点"
+
+print(where(Point(0, 5)))   # =&gt; Y軸上 (y=5)</code></pre>
+
+<div class="warning">
+<p>match文の <code>case x:</code> のような「裸の名前」は<strong>比較ではなく捕捉(何にでもマッチして変数xに代入)</strong>です。定数と比較したいときは <code>case Color.RED:</code> のようにドット付きの名前か、リテラルを使います。C#の <code>case someVariable:</code> の感覚で書くと全件マッチのバグになります。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec8">
+<h2>8. データ構造</h2>
+<p>Pythonの生産性の源泉は、強力な組み込みコレクション4種(list / tuple / dict / set)と内包表記にあります。この章は分量が多いですが、実務で毎日使う中核です。</p>
+
+<h3 id="s8-1">8.1 list — リスト(メソッド網羅・スライス詳説)</h3>
+<p><strong>list</strong>は順序付きの可変配列で、C#の <code>List&lt;object&gt;</code> に相当します。異なる型を混在できます(実務では揃えるのが普通)。</p>
+
+<p class="code-caption">listの基本操作(実行結果付き)</p>
+<pre><code>nums = [10, 20, 30]
+nums.append(40)          # 末尾追加        =&gt; [10, 20, 30, 40]
+nums.insert(1, 15)       # 位置1に挿入     =&gt; [10, 15, 20, 30, 40]
+nums.extend([50, 60])    # 別リストを連結   =&gt; [10, 15, 20, 30, 40, 50, 60]
+nums.remove(15)          # 値15を検索して削除(最初の1つ。無ければValueError)
+last = nums.pop()        # 末尾を取り出して削除 =&gt; 60
+second = nums.pop(1)     # 位置指定pop     =&gt; 20
+del nums[0]              # 位置指定削除
+print(nums)              # =&gt; [30, 40, 50]
+
+print(len(nums))         # 要素数 =&gt; 3(メソッドでなく組み込み関数!)
+print(30 in nums)        # =&gt; True
+print(nums.index(40))    # 値の位置 =&gt; 1
+print(nums.count(30))    # 出現回数 =&gt; 1
+print(sum(nums), max(nums), min(nums))  # =&gt; 120 50 30
+
+nums.reverse()           # 逆順(破壊的=リスト自体を変更)
+nums.sort()              # 昇順ソート(破壊的)
+nums.sort(reverse=True)  # 降順
+s = sorted(nums)         # 非破壊ソート(新しいリストを返す)
+nums.clear()             # 全削除</code></pre>
+
+<div class="warning">
+<p><code>sort()</code>・<code>append()</code> など破壊的メソッドの戻り値は <code>None</code> です。<code>nums = nums.sort()</code> と書くと <code>nums</code> が <code>None</code> になる、という初心者バグが極めて多いので注意。「その場で変更するメソッドはNoneを返す」がPythonの一貫した設計です。</p>
+</div>
+
+<h4>スライス詳説</h4>
+<p><strong>スライス(slice)</strong>は <code>シーケンス[開始:終了:ステップ]</code> の記法で部分列を切り出す機能です。<strong>終了インデックスは含まれない</strong>(半開区間)のが絶対ルールです。</p>
+
+<p class="code-caption">スライスのすべて(実行結果付き)</p>
+<pre><code>a = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+print(a[2:5])     # =&gt; [2, 3, 4]     位置2から5の手前まで
+print(a[:3])      # =&gt; [0, 1, 2]     先頭から(開始省略=0)
+print(a[7:])      # =&gt; [7, 8, 9]     末尾まで(終了省略=最後まで)
+print(a[-3:])     # =&gt; [7, 8, 9]     負の添字は末尾から数える(-1が最後)
+print(a[::2])     # =&gt; [0, 2, 4, 6, 8] 1つ飛ばし
+print(a[::-1])    # =&gt; [9, 8, ..., 0]  逆順コピーの定番イディオム
+print(a[:])       # 全体の浅いコピー
+
+# スライスは文字列にもtupleにも使える
+s = "Hello, Python"
+print(s[7:])      # =&gt; Python(C#のSubstring(7)に相当)
+print(s[::-1])    # =&gt; nohtyP ,olleH
+
+# スライスへの代入(listのみ)
+a[0:3] = [100]    # =&gt; [100, 3, 4, 5, 6, 7, 8, 9](長さが変わってもよい)
+
+# 範囲外はエラーにならず空を返す(添字アクセスと違う!)
+print(a[100:200]) # =&gt; []
+# print(a[100])   # こちらは IndexError</code></pre>
+
+<h3 id="s8-2">8.2 tuple — タプル</h3>
+<p><strong>tuple(タプル)</strong>は<strong>イミュータブルな</strong>順序付きコレクションです。「変更されない複数の値のまとまり」を表し、関数の複数戻り値や辞書のキーに使われます。</p>
+
+<p class="code-caption">tupleの基本と多重代入(実行結果付き)</p>
+<pre><code>point = (3, 5)            # 丸括弧で作る(実は括弧でなくカンマがタプルの本体)
+point = 3, 5              # 括弧なしでもタプル
+single = (42,)            # 要素1個は末尾カンマ必須!(42)はただのint
+
+x, y = point              # アンパック(分解代入)=&gt; x=3, y=5
+x, y = y, x               # 変数のスワップの定番イディオム(一時変数不要)
+first, *rest = [1, 2, 3, 4]   # =&gt; first=1, rest=[2, 3, 4](*で残り全部)
+
+# point[0] = 99           # =&gt; TypeError(変更不可)
+
+# 関数の複数戻り値はタプルで実現されている(第9章)
+def min_max(values):
+    return min(values), max(values)   # タプルを返す
+
+lo, hi = min_max([3, 1, 4, 1, 5])
+print(lo, hi)             # =&gt; 1 5</code></pre>
+
+<div class="compare">
+<p>C# 7以降の <code>(int x, int y)</code> ValueTupleと分解 <code>var (x, y) = GetPoint();</code> とほぼ同じ概念です。Pythonでは言語の最初期からある基本要素で、「listは同種データの可変列、tupleは異種データの固定的な組(レコード)」という使い分けが文化として定着しています。名前付きが欲しければ <code>namedtuple</code>(8.6節)や <code>dataclass</code>(第10章)を使います。</p>
+</div>
+
+<h3 id="s8-3">8.3 dict — 辞書(メソッド網羅・順序保証)</h3>
+<p><strong>dict(辞書)</strong>はキーと値のペアを保持するハッシュテーブルで、C#の <code>Dictionary&lt;TKey, TValue&gt;</code> に相当します。Pythonで最も重要なデータ構造です(言語内部でも変数管理等に使われています)。<strong>Python 3.7以降、挿入順序が保証されます</strong>。</p>
+
+<p class="code-caption">dictの基本操作(実行結果付き)</p>
+<pre><code>emp = {"id": 101, "name": "佐藤", "dept": "営業"}
+
+print(emp["name"])            # =&gt; 佐藤(キーがないと KeyError)
+print(emp.get("email"))       # =&gt; None(getはキーがなくてもエラーにならない)
+print(emp.get("email", "-"))  # =&gt; -(デフォルト値指定。C#のTryGetValue的な安全策)
+
+emp["email"] = "sato@example.com"   # 追加(存在しないキーへの代入=追加)
+emp["dept"] = "開発"                 # 更新
+del emp["email"]                    # 削除
+dept = emp.pop("dept")              # 取り出して削除 =&gt; '開発'
+print("id" in emp)                  # キーの存在確認 =&gt; True
+
+print(list(emp.keys()))      # =&gt; ['id', 'name']
+print(list(emp.values()))    # =&gt; [101, '佐藤']
+print(list(emp.items()))     # =&gt; [('id', 101), ('name', '佐藤')]
+
+emp.setdefault("tags", []).append("新人")  # キーが無ければ初期値を設定して返す
+emp.update({"name": "鈴木", "age": 30})    # 一括マージ(既存キーは上書き)
+
+d1 = {"a": 1};  d2 = {"b": 2}
+merged = d1 | d2             # =&gt; {'a': 1, 'b': 2}(3.9+のマージ演算子)
+
+# キーにはイミュータブルな値のみ使える(str, int, tuple可。listは不可)
+matrix = {(0, 0): 1.0, (0, 1): 2.5}   # タプルキーの例</code></pre>
+
+<div class="compare">
+<p>SQLの1行分のデータを <code>{"列名": 値}</code> の辞書で、結果セットを「辞書のリスト」で表すのがPythonの常套手段です。<code>SELECT name, dept FROM emp WHERE id = 101</code> の結果1行は <code>{"name": "佐藤", "dept": "営業"}</code> に対応します。pyodbcやJSONを扱うとき、この対応関係が体に馴染んでいると理解が一気に進みます(第16章)。</p>
+</div>
+
+<h3 id="s8-4">8.4 set / frozenset — 集合</h3>
+<p><strong>set(集合)</strong>は重複のない要素の集まりで、C#の <code>HashSet&lt;T&gt;</code> に相当。存在チェックがO(1)で高速、集合演算(和・積・差)が演算子で書けます。</p>
+
+<p class="code-caption">setの操作と集合演算(実行結果付き)</p>
+<pre><code>tags = {"python", "sql", "web"}     # 波括弧で作る(空セットは set()。{}は空辞書!)
+tags.add("api")
+tags.discard("web")                 # 削除(無くてもエラーにならない。removeはエラー)
+print("sql" in tags)                # =&gt; True(高速な存在判定)
+
+# 重複除去の定番イディオム
+nums = [1, 2, 2, 3, 3, 3]
+unique = list(set(nums))            # =&gt; [1, 2, 3](順序は保証されない)
+unique = list(dict.fromkeys(nums))  # 順序を保って重複除去するならこちら
+
+a = {1, 2, 3, 4}
+b = {3, 4, 5}
+print(a | b)    # 和集合 =&gt; {1, 2, 3, 4, 5}   (T-SQL: UNION)
+print(a &amp; b)    # 積集合 =&gt; {3, 4}            (INTERSECT)
+print(a - b)    # 差集合 =&gt; {1, 2}            (EXCEPT)
+print(a ^ b)    # 対称差 =&gt; {1, 2, 5}
+print({1, 2} &lt;= a)   # 部分集合か =&gt; True
+
+fs = frozenset([1, 2])   # イミュータブル版。辞書のキーやsetの要素にできる</code></pre>
+
+<h3 id="s8-5">8.5 内包表記(リスト/辞書/集合/ジェネレータ式)詳説</h3>
+<p><strong>内包表記(comprehension)</strong>は「既存のイテラブルから変換・絞り込みで新しいコレクションを作る」ための専用構文です。C#のLINQ(<code>Select</code>/<code>Where</code>)に相当し、Pythonらしさの象徴です。</p>
+
+<p class="code-caption">リスト内包表記 — [式 for 変数 in イテラブル if 条件]</p>
+<pre><code>nums = [1, 2, 3, 4, 5, 6]
+
+squares = [n * n for n in nums]              # =&gt; [1, 4, 9, 16, 25, 36]
+evens   = [n for n in nums if n % 2 == 0]    # =&gt; [2, 4, 6]
+labels  = [f"No.{n}" for n in nums if n &gt; 4] # 変換+絞り込み =&gt; ['No.5', 'No.6']
+
+# C#のLINQとの対応:
+#   nums.Where(n =&gt; n % 2 == 0).Select(n =&gt; n * n).ToList()
+# は Python では:
+even_squares = [n * n for n in nums if n % 2 == 0]   # =&gt; [4, 16, 36]
+
+# if-else を式側に置くこともできる(位置が変わる点に注意)
+parity = ["偶数" if n % 2 == 0 else "奇数" for n in nums]
+
+# 二重ループ(forを2つ並べる。左が外側)
+pairs = [(x, y) for x in range(2) for y in range(3)]
+# =&gt; [(0,0), (0,1), (0,2), (1,0), (1,1), (1,2)]
+
+# ネストしたリストの平坦化
+matrix = [[1, 2], [3, 4], [5, 6]]
+flat = [v for row in matrix for v in row]    # =&gt; [1, 2, 3, 4, 5, 6]</code></pre>
+
+<p class="code-caption">辞書内包・集合内包・ジェネレータ式</p>
+<pre><code>words = ["apple", "banana", "cherry"]
+
+# 辞書内包表記 {キー式: 値式 for ...}
+lengths = {w: len(w) for w in words}   # =&gt; {'apple': 5, 'banana': 6, 'cherry': 6}
+inverted = {v: k for k, v in lengths.items()}   # キーと値の入れ替え
+
+# 集合内包表記
+initials = {w[0] for w in words}       # =&gt; {'a', 'b', 'c'}
+
+# ジェネレータ式 — ()で囲む。リストを作らず「必要になったら1つずつ生成」
+total = sum(n * n for n in range(1_000_000))   # 100万要素のリストを作らずに合計
+has_long = any(len(w) &gt; 5 for w in words)      # =&gt; True(見つかった時点で打ち切り)
+all_alpha = all(w.isalpha() for w in words)    # =&gt; True</code></pre>
+
+<div class="compare">
+<p>内包表記はSQLと語順が似ています:<code>[w.upper() for w in words if len(w) &gt; 5]</code> は <code>SELECT UPPER(w) FROM words WHERE LEN(w) &gt; 5</code> にそのまま対応します(SELECT句=先頭の式、FROM句=for、WHERE句=if)。「forループで空リストにappendしていく」コードのほとんどは内包表記1行に置き換えられ、そのほうが高速で読みやすいとされます。ただし3重以上のネストや複雑な条件は素直にforで書くのがマナーです。</p>
+</div>
+
+<h3 id="s8-6">8.6 collectionsモジュール</h3>
+<p>標準ライブラリ <code>collections</code> には組み込み型を補う特化コンテナがあります。</p>
+
+<p class="code-caption">namedtuple / deque / Counter / defaultdict(実行結果付き)</p>
+<pre><code>from collections import namedtuple, deque, Counter, defaultdict
+
+# namedtuple — フィールド名付きタプル(軽量イミュータブルレコード)
+Employee = namedtuple("Employee", ["id", "name", "dept"])
+e = Employee(101, "佐藤", "営業")
+print(e.name, e[1])        # =&gt; 佐藤 佐藤(名前でも添字でもアクセス可)
+
+# deque — 両端キュー。先頭への追加/削除がO(1)(listの先頭操作はO(n))
+q = deque([1, 2, 3])
+q.appendleft(0)            # =&gt; deque([0, 1, 2, 3])
+q.pop(); q.popleft()       # 両端から取り出し。FIFO/LIFO両対応
+recent = deque(maxlen=3)   # 最大長指定 → あふれた古い要素は自動で消える
+
+# Counter — 出現回数の集計器
+votes = ["赤", "青", "赤", "緑", "赤", "青"]
+c = Counter(votes)
+print(c)                   # =&gt; Counter({'赤': 3, '青': 2, '緑': 1})
+print(c.most_common(2))    # =&gt; [('赤', 3), ('青', 2)]
+# T-SQLの SELECT color, COUNT(*) ... GROUP BY color ORDER BY COUNT(*) DESC に相当
+
+# defaultdict — 存在しないキーに自動で初期値を作る辞書
+groups = defaultdict(list)
+for name, dept in [("佐藤", "営業"), ("鈴木", "開発"), ("高橋", "営業")]:
+    groups[dept].append(name)      # キーがなくても即appendできる
+print(dict(groups))        # =&gt; {'営業': ['佐藤', '高橋'], '開発': ['鈴木']}</code></pre>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec9">
+<h2>9. 関数</h2>
+
+<h3 id="s9-1">9.1 defと戻り値</h3>
+<p class="code-caption">関数定義の基本</p>
+<pre><code>def add(a, b):            # defキーワード+名前+仮引数。戻り値の型宣言は不要
+    return a + b
+
+print(add(3, 5))          # =&gt; 8
+print(add("py", "thon"))  # =&gt; python(型を書かないので何でも渡せてしまう)
+
+def no_return():
+    print("side effect")
+result = no_return()      # returnがない関数は None を返す
+print(result)             # =&gt; None
+
+def min_max(values):      # 複数の値を返す=タプルを返す
+    return min(values), max(values)
+lo, hi = min_max([3, 1, 4])   # =&gt; lo=1, hi=4
+
+# 関数は「第一級オブジェクト」— 変数に入れ、引数として渡せる
+op = add
+print(op(1, 2))           # =&gt; 3(C#のデリゲート/Func&lt;T&gt;に相当する操作が素で書ける)</code></pre>
+
+<h3 id="s9-2">9.2 引数の全種類</h3>
+<p>Pythonの引数システムは非常に柔軟です。全種類を一望します。</p>
+
+<p class="code-caption">位置引数・キーワード引数・デフォルト値</p>
+<pre><code>def book(title, price=1000, currency="JPY"):   # デフォルト値付き引数
+    return f"{title}: {price}{currency}"
+
+print(book("Python入門"))                      # =&gt; Python入門: 1000JPY
+print(book("Python入門", 2500))                # 位置で渡す
+print(book("Python入門", currency="USD", price=20))  # キーワードで渡す(順不同)
+# キーワード引数はC#の名前付き引数(price: 20)と同じ。Pythonでは多用が推奨文化</code></pre>
+
+<p class="code-caption">*args と **kwargs — 可変長引数</p>
+<pre><code>def total(*args):              # 位置引数を何個でも受け取り、タプルにまとめる
+    print(type(args))          # =&gt; &lt;class 'tuple'&gt;
+    return sum(args)
+
+print(total(1, 2, 3, 4))       # =&gt; 10(C#のparams int[]に相当)
+
+def show_config(**kwargs):     # キーワード引数を何個でも受け取り、辞書にまとめる
+    for key, value in kwargs.items():
+        print(f"{key} = {value}")
+
+show_config(host="localhost", port=1433, timeout=30)
+
+# 逆方向の「アンパック」:コレクションを展開して渡す
+nums = [1, 2, 3]
+print(total(*nums))            # リストを個々の引数にばらして渡す =&gt; 6
+conf = {"host": "sv01", "port": 1433}
+show_config(**conf)            # 辞書をキーワード引数として展開</code></pre>
+
+<p class="code-caption">位置専用(/)とキーワード専用(*)引数 — 3.8+</p>
+<pre><code>def connect(server, database, /, *, timeout=30, encrypt=True):
+    # / より前 → 位置でしか渡せない(connect(server="x") はエラー)
+    # * より後 → キーワードでしか渡せない(connect("sv", "db", 60) はエラー)
+    return f"{server}/{database} timeout={timeout}"
+
+connect("sv01", "master", timeout=60)        # ○ 正しい呼び方
+# connect("sv01", "master", 60)              # × TypeError
+
+# 引数の完全な並び順:
+# def f(位置専用, /, 通常, *args, キーワード専用, **kwargs):</code></pre>
+
+<div class="warning">
+<p><strong>デフォルト引数のミュータブル罠</strong> — Python最有名級の落とし穴です。デフォルト値は<strong>関数定義時に1回だけ</strong>評価され、呼び出しのたびに作り直されません。</p>
+<pre><code>def add_item(item, items=[]):    # × 危険!空リストは全呼び出しで共有される
+    items.append(item)
+    return items
+
+print(add_item("a"))   # =&gt; ['a']
+print(add_item("b"))   # =&gt; ['a', 'b']  ←!? 前回の中身が残っている
+
+def add_item(item, items=None):  # ○ 正しい書き方:Noneを番兵にする
+    if items is None:
+        items = []               # 呼び出しのたびに新しいリストを作る
+    items.append(item)
+    return items</code></pre>
+<p>デフォルト値には <code>None</code>・数値・文字列などイミュータブルな値だけを使ってください。</p>
+</div>
+
+<h3 id="s9-3">9.3 docstringとlambda</h3>
+<p class="code-caption">docstring — 関数の説明文(定義の直後の文字列)</p>
+<pre><code>def tax_included(price, rate=0.10):
+    """税込価格を計算する。
+
+    Args:
+        price: 税抜価格(円)
+        rate: 税率(既定 0.10)
+
+    Returns:
+        税込価格(小数点以下切り捨て)
+    """
+    return int(price * (1 + rate))
+
+help(tax_included)          # docstringが表示される
+print(tax_included.__doc__) # プログラムからも取得可能</code></pre>
+<p>docstringはC#のXMLドキュメントコメント(<code>///</code>)に相当し、VS Codeのホバー表示や <code>help()</code>、ドキュメント生成ツール(Sphinx)が読み取ります。上記は「Googleスタイル」という記法です。</p>
+
+<p class="code-caption">lambda — 無名関数(1つの式だけ書ける)</p>
+<pre><code>double = lambda x: x * 2         # def double(x): return x * 2 の短縮形
+print(double(5))                 # =&gt; 10
+
+# 本領は「その場で渡す小さな関数」— C#のラムダ式 x =&gt; x * 2 と同じ用途
+pairs = [(1, "one"), (3, "three"), (2, "two")]
+pairs.sort(key=lambda p: p[0])   # 並べ替えキーを指定
+# 文は書けない(if文・for文・複数行は不可)。複雑ならdefで名前を付ける</code></pre>
+
+<h3 id="s9-4">9.4 高階関数(map/filter/sorted key)</h3>
+<p class="code-caption">関数を受け取る関数たち(実行結果付き)</p>
+<pre><code>nums = [3, -1, 4, -1, 5, -9]
+
+# map: 全要素に関数を適用(C#のSelect)。イテレータを返すのでlist()で実体化
+print(list(map(abs, nums)))              # =&gt; [3, 1, 4, 1, 5, 9]
+
+# filter: 条件を満たす要素だけ(C#のWhere)
+print(list(filter(lambda n: n &gt; 0, nums)))   # =&gt; [3, 4, 5]
+# ※ map/filterは内包表記でも書ける。Python界では内包表記が好まれる傾向
+
+# sorted: keyパラメータが強力(C#のOrderBy(keySelector)に相当)
+words = ["banana", "Apple", "cherry"]
+print(sorted(words))                       # =&gt; ['Apple', 'banana', 'cherry'](大文字が先)
+print(sorted(words, key=str.lower))        # 大小無視 =&gt; ['Apple', 'banana', 'cherry']
+print(sorted(words, key=len, reverse=True))  # 長い順
+
+rows = [{"name": "佐藤", "age": 30}, {"name": "鈴木", "age": 25}]
+rows.sort(key=lambda r: r["age"])          # ORDER BY age と同じ
+# 複数キーはタプルを返す: key=lambda r: (r["dept"], -r["age"])</code></pre>
+
+<h3 id="s9-5">9.5 クロージャ</h3>
+<p><strong>クロージャ(closure)</strong>は「外側の関数の変数を記憶した関数」です。関数の中で関数を定義して返すと、内側の関数は外側のローカル変数を抱え込みます。</p>
+
+<p class="code-caption">クロージャの例(実行結果付き)</p>
+<pre><code>def make_counter():
+    count = 0
+    def increment():
+        nonlocal count      # 外側の関数の変数を書き換える宣言(重要)
+        count += 1
+        return count
+    return increment        # 関数を返す
+
+counter_a = make_counter()
+counter_b = make_counter()  # 別のcountを持つ独立したクロージャ
+print(counter_a())          # =&gt; 1
+print(counter_a())          # =&gt; 2
+print(counter_b())          # =&gt; 1(aとは独立)
+
+# スコープ規則メモ(LEGB): Local → Enclosing → Global → Builtin の順で名前を探す
+# 関数内で代入するとローカル変数になる。グローバルを書き換えるにはglobal宣言が必要</code></pre>
+
+<h3 id="s9-6">9.6 デコレータ詳説</h3>
+<p><strong>デコレータ(decorator)</strong>は「関数を受け取り、機能を追加した関数を返す関数」です。<code>@名前</code> を関数定義の直前に置く構文糖で、ログ・計測・認可・キャッシュなどの横断的関心事を後付けできます。C#の属性(Attribute)に見た目が似ていますが、<strong>属性が単なるメタデータなのに対し、デコレータは関数を実際に包んで置き換えます</strong>。</p>
+
+<p class="code-caption">デコレータの仕組みを@なしから理解する</p>
+<pre><code>import functools, time
+
+def stopwatch(func):                       # (1) 関数を受け取る
+    @functools.wraps(func)                 # 元の関数名やdocstringを保つお約束
+    def wrapper(*args, **kwargs):          # (2) 任意の引数を中継するラッパー
+        start = time.perf_counter()
+        result = func(*args, **kwargs)     # (3) 元の関数を呼ぶ
+        elapsed = time.perf_counter() - start
+        print(f"{func.__name__}: {elapsed:.4f}秒")
+        return result
+    return wrapper                         # (4) ラッパーを返す
+
+# @構文を使わない場合はこう書くのと同じ:
+# slow_calc = stopwatch(slow_calc)
+
+@stopwatch                                 # ← この1行が上の代入と完全に等価
+def slow_calc(n):
+    return sum(i * i for i in range(n))
+
+slow_calc(1_000_000)     # =&gt; slow_calc: 0.05xx秒(計測が自動で付いた)</code></pre>
+
+<p class="code-caption">引数付きデコレータと標準ライブラリの実用デコレータ</p>
+<pre><code>def retry(times):                  # 引数付き=「デコレータを返す関数」(3層構造)
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            for i in range(times):
+                try:
+                    return func(*args, **kwargs)
+                except Exception as e:
+                    print(f"リトライ {i+1}/{times}: {e}")
+            raise RuntimeError("リトライ上限に達しました")
+        return wrapper
+    return decorator
+
+@retry(times=3)
+def flaky_api_call():
+    ...
+
+# 標準ライブラリの頻出デコレータ
+@functools.lru_cache(maxsize=None)   # 結果をメモ化(同じ引数なら再計算しない)
+def fib(n):
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+print(fib(100))    # =&gt; 354224848179261915075(キャッシュのおかげで一瞬)</code></pre>
+
+<h3 id="s9-7">9.7 ジェネレータとyield詳説</h3>
+<p><strong>ジェネレータ(generator)</strong>は「値を1つずつ、要求されるたびに生成する関数」です。<code>return</code> の代わりに <code>yield</code> を使うと、関数は呼び出し時には実行されず、<strong>イテレータ(iterator)</strong>を返します。<code>for</code> で回すたびに <code>yield</code> まで実行→一時停止→次回はそこから再開、を繰り返します。</p>
+
+<p class="code-caption">ジェネレータの動きを観察する(実行結果付き)</p>
+<pre><code>def countdown(n):
+    print("開始!")             # 最初のnext()まで実行されない
+    while n &gt; 0:
+        yield n                # ここで値を返して「一時停止」
+        n -= 1
+    print("終了!")
+
+gen = countdown(3)
+print(type(gen))    # =&gt; &lt;class 'generator'&gt;(まだ何も実行されていない)
+print(next(gen))    # =&gt; 開始! → 3
+print(next(gen))    # =&gt; 2
+for rest in gen:    # 残りをforで消費 =&gt; 1 → 終了!
+    print(rest)
+
+# 実用例:巨大ファイルをメモリに載せず1行ずつ処理
+def read_large_file(path):
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.strip():           # 空行スキップ
+                yield line.rstrip("\n")
+
+# yield from — 別のイテラブルに委譲
+def numbers():
+    yield from range(3)     # for x in range(3): yield x と同じ
+    yield from "ab"
+print(list(numbers()))      # =&gt; [0, 1, 2, 'a', 'b']</code></pre>
+
+<div class="compare">
+<p>C#の <code>yield return</code> と <code>IEnumerable&lt;T&gt;</code> の遅延評価とまったく同じ概念です。C#経験者ならすぐ馴染めるはずです。相違点は、Pythonのジェネレータは<strong>使い切り(1回列挙したら終わり。再列挙にはもう一度呼び出す)</strong>であること、そして <code>send()</code>/<code>close()</code> による双方向通信もできる(コルーチンの原型。asyncioの基盤になった)ことです。数百万行のSQL結果を処理するときも、リストに全部溜めずジェネレータで流すのがメモリ効率の定石です。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec10">
+<h2>10. オブジェクト指向</h2>
+
+<h3 id="s10-1">10.1 class定義・__init__・self</h3>
+<p class="code-caption">クラスの基本形(実行結果付き)</p>
+<pre><code>class Employee:
+    """従業員を表すクラス。"""
+
+    def __init__(self, name, salary):   # コンストラクタ(正確には初期化メソッド)
+        self.name = name                # インスタンス変数はここで self に代入して作る
+        self.salary = salary
+
+    def give_raise(self, amount):       # インスタンスメソッド。第1引数は必ずself
+        self.salary += amount
+
+    def describe(self):
+        return f"{self.name}(年収{self.salary:,}円)"
+
+emp = Employee("佐藤", 5_000_000)       # newキーワードは不要。クラス名を関数のように呼ぶ
+emp.give_raise(300_000)
+print(emp.describe())                   # =&gt; 佐藤(年収5,300,000円)
+print(emp.name)                         # フィールドに直接アクセスできる(後述)</code></pre>
+
+<p><code>self</code> について、C#経験者向けに正確に説明します。</p>
+<ul>
+  <li><code>self</code> はC#の <code>this</code> に相当しますが、<strong>暗黙ではなく、すべてのインスタンスメソッドの第1仮引数として明示的に書きます</strong>。名前は慣習で <code>self</code>(予約語ではない)。</li>
+  <li><code>emp.give_raise(300_000)</code> は内部的に <code>Employee.give_raise(emp, 300_000)</code> と等価です。つまり「インスタンスが第1引数に自動で渡される」だけの仕組みです。</li>
+  <li>フィールド宣言セクションはありません。<strong><code>__init__</code> の中で <code>self.xxx = 値</code> と代入した瞬間にインスタンス変数が生まれます</strong>。</li>
+</ul>
+
+<div class="compare">
+<p>C#との違いの要点:(1) アクセス修飾子(public/private)が存在せず、すべて公開。「<code>_name</code> のようにアンダースコア始まりにしたら外から触らないでね」という<strong>紳士協定(規約)</strong>で運用します(<code>__name</code> と2つ付けると名前マングリングという軽い難読化はかかります)。(2) メソッドのオーバーロードもありません。同名メソッドを2つ定義すると後の定義が上書きします。可変長引数やデフォルト引数で代替します。(3) <code>new</code> 不要、インターフェース宣言も必須ではありません(ダックタイピング、10.8節)。</p>
+</div>
+
+<h3 id="s10-2">10.2 インスタンス変数とクラス変数</h3>
+<p class="code-caption">クラス変数はC#のstaticフィールドに相当 — ただし罠あり</p>
+<pre><code>class Counter:
+    total = 0                  # クラス変数(全インスタンスで共有)
+
+    def __init__(self, name):
+        self.name = name       # インスタンス変数(個体ごと)
+        Counter.total += 1     # クラス名経由で更新するのが安全
+
+a = Counter("a"); b = Counter("b")
+print(Counter.total)   # =&gt; 2
+print(a.total)         # =&gt; 2(インスタンス経由でも「読める」— クラスへ探索が上がる)
+
+a.total = 100          # ← 罠!クラス変数の更新ではなく、aに同名の
+                       #    「インスタンス変数」を新規作成してしまう
+print(Counter.total)   # =&gt; 2(変わっていない)
+print(a.total)         # =&gt; 100(aだけ影で上書きされた状態)</code></pre>
+<div class="warning">
+<p>クラス変数にミュータブルな値(リスト等)を使うと全インスタンスで共有されるため、「デフォルト引数の罠」と同種の事故が起きます。<strong>インスタンスごとのデータは必ず <code>__init__</code> 内で <code>self.</code> に代入</strong>してください。</p>
+</div>
+
+<h3 id="s10-3">10.3 メソッド種別(インスタンス/クラス/静的)</h3>
+<p class="code-caption">3種類のメソッド</p>
+<pre><code>class Temperature:
+    def __init__(self, celsius):
+        self.celsius = celsius
+
+    def to_fahrenheit(self):            # (1) インスタンスメソッド:selfを受ける
+        return self.celsius * 9 / 5 + 32
+
+    @classmethod
+    def from_fahrenheit(cls, f):        # (2) クラスメソッド:クラス自身clsを受ける
+        return cls((f - 32) * 5 / 9)    #     代替コンストラクタの定番パターン
+
+    @staticmethod
+    def is_valid(value):                # (3) 静的メソッド:selfもclsも受けない
+        return -273.15 &lt;= value        #     ただの関数をクラスに置いただけ
+
+t = Temperature.from_fahrenheit(98.6)   # ファーレンハイトから生成
+print(f"{t.celsius:.1f}")               # =&gt; 37.0
+print(Temperature.is_valid(-300))       # =&gt; False</code></pre>
+<p><code>@classmethod</code> は「<code>datetime.date.today()</code>」「<code>dict.fromkeys()</code>」のような<strong>名前付きコンストラクタ</strong>によく使われます。C#のstaticファクトリメソッドに相当しますが、継承時に <code>cls</code> がサブクラスを指す点がより柔軟です。</p>
+
+<h3 id="s10-4">10.4 継承と多重継承(MRO)</h3>
+<p class="code-caption">継承の基本とsuper()</p>
+<pre><code>class Animal:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        return "..."
+    def introduce(self):
+        return f"私は{self.name}。{self.speak()}"
+
+class Dog(Animal):                     # 括弧内が基底クラス(C#の「: Animal」)
+    def __init__(self, name, breed):
+        super().__init__(name)         # 基底クラスの初期化(C#のbase(...)相当)
+        self.breed = breed
+    def speak(self):                   # オーバーライド — virtual/override指定は不要
+        return "ワン!"                 # すべてのメソッドが常に仮想(virtual)
+
+d = Dog("ポチ", "柴犬")
+print(d.introduce())          # =&gt; 私はポチ。ワン!(派生クラスのspeakが呼ばれる)
+print(isinstance(d, Animal))  # =&gt; True
+print(issubclass(Dog, Animal))# =&gt; True</code></pre>
+
+<h4>多重継承とMRO</h4>
+<p>PythonはC#と違い<strong>多重継承(複数の基底クラス)</strong>を許します。メソッドの探索順は<strong>MRO(Method Resolution Order:メソッド解決順序)</strong>というC3線形化アルゴリズムで決まります。</p>
+<p class="code-caption">多重継承とMROの確認</p>
+<pre><code>class JSONSerializableMixin:
+    def to_json(self):
+        import json
+        return json.dumps(self.__dict__, ensure_ascii=False)
+
+class Employee(JSONSerializableMixin):     # Mixin(機能の混ぜ込み)として使うのが定石
+    def __init__(self, name):
+        self.name = name
+
+print(Employee("佐藤").to_json())   # =&gt; {"name": "佐藤"}
+print(Employee.__mro__)             # 探索順のタプルが確認できる
+# =&gt; (Employee, JSONSerializableMixin, object)</code></pre>
+<p>実務での多重継承は、上のような<strong>Mixin(単機能の部品クラスを混ぜる)</strong>用途に限定するのが常識です。C#で「インターフェース+デフォルト実装」でやることを、PythonではMixinで実現すると考えてください。</p>
+
+<h3 id="s10-5">10.5 ダンダーメソッド網羅</h3>
+<p><strong>ダンダーメソッド(dunder method / 特殊メソッド)</strong>は、前後に <code>__</code>(double underscore)が付くメソッドで、<strong>演算子や組み込み関数の挙動をクラスに教える</strong>フックです。C#の演算子オーバーロード+ToString+IEquatable+IDisposable+インデクサ…に相当する機構が、統一された命名規則の下に揃っています。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>メソッド</th><th>呼ばれる場面</th><th>C#の対応物</th></tr>
+  <tr><td><code>__init__(self, ...)</code></td><td>インスタンス初期化</td><td>コンストラクタ</td></tr>
+  <tr><td><code>__str__(self)</code></td><td><code>str(x)</code>、<code>print(x)</code>(人間向け表示)</td><td>ToString()</td></tr>
+  <tr><td><code>__repr__(self)</code></td><td><code>repr(x)</code>、REPLでの表示(開発者向け・再現可能表現)</td><td>デバッガ表示</td></tr>
+  <tr><td><code>__eq__ / __lt__ / __le__ ...</code></td><td><code>==</code> <code>&lt;</code> <code>&lt;=</code> 等の比較</td><td>Equals / IComparable / 演算子</td></tr>
+  <tr><td><code>__hash__(self)</code></td><td><code>hash(x)</code>、dictキー/set要素にする時</td><td>GetHashCode()</td></tr>
+  <tr><td><code>__len__(self)</code></td><td><code>len(x)</code></td><td>Countプロパティ</td></tr>
+  <tr><td><code>__getitem__ / __setitem__</code></td><td><code>x[key]</code> の読み書き</td><td>インデクサ this[key]</td></tr>
+  <tr><td><code>__contains__(self, item)</code></td><td><code>item in x</code></td><td>Contains()</td></tr>
+  <tr><td><code>__iter__ / __next__</code></td><td><code>for</code> ループで回せるようにする</td><td>IEnumerable / IEnumerator</td></tr>
+  <tr><td><code>__enter__ / __exit__</code></td><td><code>with</code> 文(第12章)</td><td>IDisposable + using</td></tr>
+  <tr><td><code>__add__ / __sub__ / __mul__ ...</code></td><td><code>+</code> <code>-</code> <code>*</code> 等の算術演算子</td><td>operator +</td></tr>
+  <tr><td><code>__call__(self, ...)</code></td><td>インスタンスを関数のように呼ぶ <code>x()</code></td><td>デリゲート的挙動</td></tr>
+  <tr><td><code>__bool__(self)</code></td><td>真偽文脈での評価(if x:)</td><td>—</td></tr>
+</table>
+</div>
+
+<p class="code-caption">ダンダーメソッド実装例 — 「お金」クラス(実行結果付き)</p>
+<pre><code>class Money:
+    def __init__(self, amount, currency="JPY"):
+        self.amount = amount
+        self.currency = currency
+
+    def __repr__(self):                     # 開発者向け:評価すれば再現できる形が理想
+        return f"Money({self.amount!r}, {self.currency!r})"
+
+    def __str__(self):                      # 人間向け
+        return f"{self.amount:,}{self.currency}"
+
+    def __eq__(self, other):
+        if not isinstance(other, Money):
+            return NotImplemented           # 「比較方法を知らない」の正式な返し方
+        return (self.amount, self.currency) == (other.amount, other.currency)
+
+    def __hash__(self):                     # __eq__を定義したら通常セットで定義
+        return hash((self.amount, self.currency))
+
+    def __add__(self, other):               # money + money を可能にする
+        if self.currency != other.currency:
+            raise ValueError("通貨が異なります")
+        return Money(self.amount + other.amount, self.currency)
+
+    def __lt__(self, other):                # &lt; を定義すればsortedも動く
+        return self.amount &lt; other.amount
+
+a, b = Money(1000), Money(2500)
+print(a + b)                    # =&gt; 3,500JPY(__add__ → __str__)
+print(a == Money(1000))         # =&gt; True(__eq__)
+print(sorted([b, a]))           # =&gt; [Money(1000, 'JPY'), Money(2500, 'JPY')](__lt__ → __repr__)
+print({a, Money(1000)})         # =&gt; {Money(1000, 'JPY')}(__hash__により重複排除)</code></pre>
+
+<h3 id="s10-6">10.6 プロパティ(@property)</h3>
+<p>Pythonでは「まず素のフィールドとして公開し、検証やロジックが必要になったら<strong>呼び出し側のコードを変えずに</strong>プロパティへ昇格する」のが流儀です。</p>
+<p class="code-caption">@propertyによるgetter/setter(実行結果付き)</p>
+<pre><code>class Product:
+    def __init__(self, price):
+        self.price = price          # ← このシンプルな代入も下のsetterを通る
+
+    @property
+    def price(self):                # getter(読み取り)
+        return self._price          # 実データは _price に格納(規約上の非公開)
+
+    @price.setter
+    def price(self, value):         # setter(検証付き書き込み)
+        if value &lt; 0:
+            raise ValueError("価格は0以上")
+        self._price = value
+
+    @property
+    def price_with_tax(self):       # 読み取り専用の計算プロパティ
+        return int(self._price * 1.1)
+
+p = Product(1000)
+p.price = 2000                      # メソッドではなく属性として自然に使える
+print(p.price_with_tax)             # =&gt; 2200
+p.price = -1                        # =&gt; ValueError: 価格は0以上</code></pre>
+<div class="compare">
+<p>C#のプロパティ(<code>public int Price { get; set; }</code>)と同じ目的の機能です。違いは思想で、C#は「最初からプロパティで包むのが常識」なのに対し、Pythonは「<strong>必要になるまで素の属性でよい</strong>(あとから@propertyにしても呼び出し側は無修正)」。ゆえにPythonではgetter/setterメソッド(<code>get_price()</code>)を書くのはアンチパターンです。</p>
+</div>
+
+<h3 id="s10-7">10.7 dataclass詳説</h3>
+<p><strong>dataclass(データクラス)</strong>は、データ保持が主目的のクラスの定型コード(<code>__init__</code>・<code>__repr__</code>・<code>__eq__</code> 等)を自動生成するデコレータです(3.7+)。C#の <code>record</code> に非常に近い機能です。</p>
+
+<p class="code-caption">dataclassの主要機能(実行結果付き)</p>
+<pre><code>from dataclasses import dataclass, field
+
+@dataclass
+class Employee:
+    id: int                          # 型ヒント付きでフィールドを宣言(第11章)
+    name: str
+    dept: str = "未配属"             # デフォルト値
+    skills: list[str] = field(default_factory=list)  # ミュータブルな既定値はfactoryで!
+
+e1 = Employee(101, "佐藤", "営業")   # __init__が自動生成されている
+e2 = Employee(101, "佐藤", "営業")
+print(e1)             # =&gt; Employee(id=101, name='佐藤', dept='営業', skills=[])
+print(e1 == e2)       # =&gt; True(__eq__も自動生成。フィールド値で比較)
+
+@dataclass(frozen=True)              # frozen=True でイミュータブルに(recordに最接近)
+class Point:
+    x: float
+    y: float
+
+pt = Point(1.0, 2.0)
+# pt.x = 9.9          # =&gt; FrozenInstanceError
+print(hash(pt))       # frozenなら__hash__も生成され、dictキーにできる
+
+# その他のオプション:
+# @dataclass(order=True)     — 比較演算子を生成(sortedで並べ替え可能に)
+# @dataclass(slots=True)     — メモリ効率化(3.10+)
+# @dataclass(kw_only=True)   — キーワード専用の__init__に(3.10+)
+
+from dataclasses import asdict
+print(asdict(e1))     # 辞書化 =&gt; {'id': 101, 'name': '佐藤', ...} → JSON化に便利</code></pre>
+<div class="note">
+<p>DBの1行・APIレスポンス・設定値など「型の決まったデータの入れ物」はすべてdataclassにするのが現代Pythonの定石です。さらに実行時のバリデーションが必要ならサードパーティの <strong>pydantic</strong>(FastAPIの基盤、第16章)を使います。</p>
+</div>
+
+<h3 id="s10-8">10.8 抽象基底クラス(ABC)とダックタイピング</h3>
+<p class="code-caption">ABC — インスタンス化を禁止し、実装を強制する</p>
+<pre><code>from abc import ABC, abstractmethod
+
+class Repository(ABC):                    # 抽象基底クラス(C#のabstract class)
+    @abstractmethod
+    def find_by_id(self, id):             # 派生クラスに実装を強制
+        ...
+
+    def exists(self, id):                 # 具象メソッドも持てる
+        return self.find_by_id(id) is not None
+
+class SqlRepository(Repository):
+    def find_by_id(self, id):
+        return {"id": id}                 # (実際はDBアクセス)
+
+# r = Repository()      # =&gt; TypeError: 抽象クラスはインスタンス化できない
+r = SqlRepository()
+print(r.exists(1))      # =&gt; True</code></pre>
+
+<h4>ダックタイピングの思想</h4>
+<p><strong>ダックタイピング(duck typing)</strong>とは「アヒルのように歩き、アヒルのように鳴くなら、それはアヒルである」——つまり<strong>型の宣言ではなく、必要なメソッドを持っているかどうかだけが問題</strong>という考え方です。</p>
+<p class="code-caption">インターフェース宣言なしのポリモーフィズム</p>
+<pre><code>class CsvExporter:
+    def export(self, data): return f"csv: {data}"
+
+class JsonExporter:
+    def export(self, data): return f"json: {data}"
+
+def save(exporter, data):        # 引数の型は問わない。exportメソッドさえあればよい
+    print(exporter.export(data))
+
+save(CsvExporter(), [1, 2])      # =&gt; csv: [1, 2]
+save(JsonExporter(), [1, 2])     # =&gt; json: [1, 2]
+# 共通インターフェースの宣言・実装(: IExporter)が一切不要な点がC#との最大の違い</code></pre>
+<div class="compare">
+<p>C#では <code>IExporter</code> インターフェースを定義し両クラスに実装させなければ <code>save()</code> に渡せません。Pythonは実行時に <code>export</code> 属性を探すだけなので宣言が不要です。柔軟な反面「実行するまで間違いに気づけない」ため、大規模開発では型ヒント+<code>Protocol</code>(第11.4節)で「静的に検査できるダックタイピング」に進化させるのが現在の主流です。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec11">
+<h2>11. 型ヒント</h2>
+
+<h3 id="s11-1">11.1 なぜ動的言語に型注釈か</h3>
+<p><strong>型ヒント(type hints)</strong>は、変数や関数に型情報を注釈として書ける機能です(3.5で導入、以降毎バージョン強化)。最重要ポイントは、<strong>CPython自体は型ヒントを実行時に検査しない</strong>ことです。型が違っても実行できます。では何のためにあるのか。</p>
+<ul>
+  <li><strong>静的チェッカー(mypy / pyright)がコードを実行せずに型エラーを検出</strong>する — C#のコンパイルエラーに相当する安全網を後付けできる。</li>
+  <li><strong>IDEの補完・リファクタリングが劇的に良くなる</strong> — VS CodeのPylanceは型ヒントを使って補完する。</li>
+  <li><strong>ドキュメントになる</strong> — 引数に何を渡すべきかが署名から分かる。</li>
+  <li>FastAPI・pydantic・dataclassのように<strong>型ヒントを実行時に読み取って活用する</strong>フレームワークもある。</li>
+</ul>
+<p>2026年現在、業務コードでは「公開関数には型ヒントを書く」のが標準的な現場ルールです。</p>
+
+<h3 id="s11-2">11.2 基本記法</h3>
+<p class="code-caption">変数・関数・ジェネリクス・Optional/Union(3.9+/3.10+の現代記法)</p>
+<pre><code># 変数への注釈(変数名: 型)
+count: int = 0
+name: str = "佐藤"
+rate: float
+
+# 関数(引数: 型, ...) -&gt; 戻り値型
+def calc_tax(price: int, rate: float = 0.10) -&gt; int:
+    return int(price * (1 + rate))
+
+# コレクション — 3.9+は組み込み型をそのまま使う(大文字のList等は旧式)
+scores: list[int] = [90, 85]
+emp: dict[str, str] = {"name": "佐藤"}
+pair: tuple[int, str] = (1, "a")
+matrix: list[list[float]] = [[1.0]]
+
+# Union(いずれかの型)— 3.10+は | で書く
+def find(id: int) -&gt; dict | None:      # 見つからなければNone(C#のdict?の感覚)
+    ...
+
+user_id: int | str = "u-100"
+
+# Optional[X] は X | None の旧記法。既存コードで頻出するので読めるように
+from typing import Optional
+def old_style(x: Optional[int]) -&gt; None: ...
+
+# リテラル型・型エイリアス
+from typing import Literal
+Mode = Literal["r", "w", "a"]           # この3値しか許さない
+def open_file(path: str, mode: Mode) -&gt; None: ...
+
+type UserId = int                        # 型エイリアス(3.12+のtype文)
+
+# ジェネリック関数・クラス(3.12+の新構文)
+def first[T](items: list[T]) -&gt; T:      # C#の T First&lt;T&gt;(List&lt;T&gt;) に相当
+    return items[0]
+
+class Stack[T]:
+    def __init__(self) -&gt; None:
+        self._items: list[T] = []
+    def push(self, item: T) -&gt; None:
+        self._items.append(item)
+    def pop(self) -&gt; T:
+        return self._items.pop()</code></pre>
+
+<h3 id="s11-3">11.3 typingモジュールと型チェッカー(mypy/pyright)</h3>
+<p class="code-caption">typingモジュールの頻出メンバー</p>
+<pre><code>from typing import Any, Callable, Iterable, TypedDict
+
+def log(value: Any) -&gt; None: ...            # Any=何でも(チェック放棄。乱用注意)
+
+def apply(f: Callable[[int, int], int]) -&gt; int:   # 関数型(C#のFunc&lt;int,int,int&gt;)
+    return f(1, 2)
+
+def total(nums: Iterable[int]) -&gt; int:      # list限定でなく「反復可能なら何でも」
+    return sum(nums)                        # 受け側は広い型で受けるのが作法
+
+class EmployeeRow(TypedDict):               # 「キーと型が決まった辞書」を表す
+    id: int
+    name: str
+
+row: EmployeeRow = {"id": 1, "name": "佐藤"}   # 辞書のままスキーマを型検査できる</code></pre>
+
+<p>型チェッカーは別ツールとして実行します。</p>
+<ul>
+  <li><strong>pyright</strong> — Microsoft製・高速。VS CodeのPylanceのエンジンそのものなので、<strong>VS Codeユーザーは実質導入済み</strong>。設定で <code>python.analysis.typeCheckingMode</code> を <code>basic</code> や <code>strict</code> にすると波線でエラーが出る。</li>
+  <li><strong>mypy</strong> — 最古参の標準的チェッカー。CIで <code>mypy src/</code> のように回す運用が定番。</li>
+</ul>
+<p class="code-caption">型チェックの実行例</p>
+<pre><code>PS&gt; pip install mypy
+PS&gt; mypy app.py
+app.py:12: error: Argument 1 to "calc_tax" has incompatible type "str"; expected "int"
+# ← 実行せずにバグを検出できた(C#のビルドエラーに相当する体験)</code></pre>
+
+<h3 id="s11-4">11.4 Protocolによる構造的型付け</h3>
+<p><strong>Protocol</strong>は「このメソッドを持っていればこの型とみなす」という<strong>構造的型付け(structural typing)</strong>を静的に表現します。ダックタイピング(10.8節)を型チェッカーで検査可能にしたものです。</p>
+<p class="code-caption">Protocolの例 — 継承関係なしでインターフェース適合</p>
+<pre><code>from typing import Protocol
+
+class Exporter(Protocol):            # 「export(data) -&gt; str を持つもの」という形の定義
+    def export(self, data: list) -&gt; str: ...
+
+class CsvExporter:                   # Exporterを継承していないことに注目!
+    def export(self, data: list) -&gt; str:
+        return ",".join(map(str, data))
+
+def save(exporter: Exporter, data: list) -&gt; None:
+    print(exporter.export(data))
+
+save(CsvExporter(), [1, 2, 3])       # ○ 形が合っているのでmypy/pyrightも通す</code></pre>
+<div class="compare">
+<p>C#の型システムは「名前的(nominal)」で、<code>IExporter</code> を明示的に実装しない限り適合しません。PythonのProtocolは「構造的」で、<strong>宣言なしに形が合えば適合</strong>します(GoのinterfaceやTypeScriptの型と同じ発想)。位置づけの違いも重要です:C#の型は言語の根幹で違反はビルド不能ですが、Pythonの型ヒントは<strong>あくまで任意のレイヤー</strong>で、無視して実行することもできます。「動的言語の柔軟さの上に、必要な分だけ静的検査を重ねる」というグラデーション設計です。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec12">
+<h2>12. 例外処理</h2>
+
+<h3 id="s12-1">12.1 try / except / else / finally</h3>
+<p class="code-caption">例外処理の完全形(実行結果付き)</p>
+<pre><code>def divide(a, b):
+    try:
+        result = a / b                 # 例外が起こりうる処理
+    except ZeroDivisionError:          # C#の catch (DivideByZeroException)
+        print("0では割れません")
+        return None
+    except (TypeError, ValueError) as e:   # 複数の型はタプルで。asで例外を捕捉
+        print(f"入力エラー: {e}")
+        return None
+    else:                              # 例外が「起きなかったとき」だけ実行(Python独特)
+        print("計算成功")
+        return result
+    finally:                           # 常に実行(C#のfinallyと同じ)
+        print("divide終了")
+
+print(divide(10, 2))   # =&gt; 計算成功 / divide終了 / 5.0
+print(divide(10, 0))   # =&gt; 0では割れません / divide終了 / None</code></pre>
+<div class="note">
+<p><code>else</code> 節は「try本体は最小限に、成功時の後続処理はelseに」という分離のための機能です。また、<code>except Exception:</code> で広く捕まえるのは最終防衛ライン(ログ出力層など)だけにし、<strong>裸の <code>except:</code>(全捕捉)は書かない</strong>のが鉄則です(Ctrl+Cによる中断まで握りつぶすため)。</p>
+</div>
+
+<h3 id="s12-2">12.2 例外階層とraise / from</h3>
+<p>主要な組み込み例外の階層(抜粋):</p>
+<pre><code>BaseException
+ ├── KeyboardInterrupt        Ctrl+Cによる中断
+ ├── SystemExit               sys.exit()
+ └── Exception                ← 通常キャッチするのはこの系統だけ
+      ├── ValueError          値が不正(int("abc")等)
+      ├── TypeError           型が不正("a" + 1等)
+      ├── KeyError            辞書にキーがない
+      ├── IndexError          添字が範囲外
+      ├── AttributeError      属性/メソッドがない(NullReferenceExceptionに近い)
+      ├── FileNotFoundError   ファイルがない(OSErrorの子)
+      ├── ImportError / ModuleNotFoundError
+      └── RuntimeError        その他の実行時エラー</code></pre>
+
+<p class="code-caption">raise と例外の連鎖(from)</p>
+<pre><code>def set_age(age: int):
+    if age &lt; 0:
+        raise ValueError(f"年齢は0以上: {age}")   # C#の throw new ...
+
+# 再送出:捕まえてログだけ取り、上位に流す
+try:
+    set_age(-1)
+except ValueError:
+    print("ログ記録")
+    raise                # 引数なしraiseで「同じ例外をそのまま」再送出(C#のthrow;)
+
+# 例外の変換:低水準例外を業務例外に包み替える(fromで原因を保持)
+class ConfigError(Exception): ...
+
+try:
+    value = int("abc")
+except ValueError as e:
+    raise ConfigError("設定値が不正です") from e
+# トレースバックに「The above exception was the direct cause of ...」と
+# 原因の連鎖が表示される(C#のInnerExceptionに相当)</code></pre>
+
+<h3 id="s12-3">12.3 カスタム例外</h3>
+<p class="code-caption">業務例外の定義 — Exceptionを継承するだけ</p>
+<pre><code>class AppError(Exception):
+    """このアプリの例外の基底。"""
+
+class RecordNotFoundError(AppError):
+    def __init__(self, table: str, key):
+        super().__init__(f"{table} にキー {key} が見つかりません")
+        self.table = table
+        self.key = key
+
+try:
+    raise RecordNotFoundError("employees", 999)
+except AppError as e:          # 基底で受ければアプリ内の例外をまとめて処理できる
+    print(e)                   # =&gt; employees にキー 999 が見つかりません
+    print(e.table, e.key)      # 付加情報にもアクセス可能</code></pre>
+
+<h3 id="s12-4">12.4 with文とコンテキストマネージャ詳説</h3>
+<p><strong>with文</strong>は「後始末(クローズ・解放・復元)を確実に実行する」構文で、<strong>C#の <code>using</code> ステートメントに正確に対応</strong>します。裏の仕組みが<strong>コンテキストマネージャ(context manager)</strong>——<code>__enter__</code>(入場)と <code>__exit__</code>(退場)を持つオブジェクトです。</p>
+
+<p class="code-caption">with文の基本と自作コンテキストマネージャ</p>
+<pre><code># 定番:ファイルは必ずwithで開く(例外が起きても確実にcloseされる)
+with open("data.txt", encoding="utf-8") as f:
+    content = f.read()
+# ブロックを抜けた時点でf.close()済み
+
+# 複数リソースは括弧でまとめられる(3.10+)
+with (open("in.txt", encoding="utf-8") as fin,
+      open("out.txt", "w", encoding="utf-8") as fout):
+    fout.write(fin.read().upper())
+
+# クラスで自作する場合
+class Stopwatch:
+    def __enter__(self):
+        import time
+        self.start = time.perf_counter()
+        return self                              # asで受ける値
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        import time
+        print(f"{time.perf_counter() - self.start:.3f}秒")
+        return False    # Falseなら例外はそのまま伝播(Trueで握りつぶし)
+
+with Stopwatch():
+    sum(range(10_000_000))       # =&gt; 0.15x秒 のように計測される
+
+# ジェネレータで手軽に作る方法(contextlib)
+from contextlib import contextmanager
+
+@contextmanager
+def transaction(conn):
+    try:
+        yield conn          # yieldの手前が__enter__、後ろが__exit__に相当
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise</code></pre>
+
+<div class="compare">
+<p>C#の <code>using (var conn = new SqlConnection(...)) { }</code> はPythonの <code>with connect(...) as conn:</code> と1対1で対応します。<code>IDisposable.Dispose()</code> に当たるのが <code>__exit__</code> です。上の <code>transaction</code> の例はT-SQLの <code>BEGIN TRAN 〜 COMMIT / ROLLBACK</code> パターンそのもので、第16章のDB操作で実際に使います。「開いたものはwithで囲む」を習慣にすれば、リソースリークとロック残留のトラブルの大半を予防できます。</p>
+</div>
+
+<h3 id="s12-5">12.5 EAFPとLBYL — Python流の文化</h3>
+<ul>
+  <li><strong>LBYL(Look Before You Leap:飛ぶ前に見よ)</strong> — 事前に条件をチェックしてから実行する。C#や多くの言語の標準的スタイル。</li>
+  <li><strong>EAFP(Easier to Ask Forgiveness than Permission:許可より謝罪)</strong> — まず実行し、ダメなら例外で対処する。<strong>Pythonが公式に推す文化</strong>。</li>
+</ul>
+<p class="code-caption">同じ処理の2つの書き方</p>
+<pre><code>config = {"host": "sv01"}
+
+# LBYL:チェックしてからアクセス
+if "port" in config:
+    port = config["port"]
+else:
+    port = 1433
+
+# EAFP:まずアクセスし、例外で分岐(Python流)
+try:
+    port = config["port"]
+except KeyError:
+    port = 1433
+
+# ※この例なら実際は config.get("port", 1433) が最善。
+# EAFPが本領を発揮するのはチェックと実行の間に状態が変わりうる場面
+# (ファイルの存在確認→オープンの間に削除される等。TOCTOU問題の回避)</code></pre>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec13">
+<h2>13. モジュールとパッケージ</h2>
+
+<h3 id="s13-1">13.1 importの仕組みと__name__ == "__main__"</h3>
+<p><strong>モジュール(module)</strong>とは1つの .py ファイルのことです。<code>import</code> すると、そのファイルが<strong>上から下まで一度実行され</strong>、定義された名前(関数・クラス・変数)が使えるようになります。</p>
+
+<p class="code-caption">importの各形式</p>
+<pre><code>import math                      # モジュール全体。math.sqrt(2) のように使う
+import numpy as np               # 別名(エイリアス)。npは業界標準の略称
+from pathlib import Path         # 特定の名前だけ取り込む。Path("c:/") と直接使える
+from os.path import join, exists # 複数まとめて
+# from math import *             # 全部取り込み — 名前衝突するため本番コードでは禁じ手
+
+# importの検索順(sys.path):
+# 1. 実行スクリプトと同じディレクトリ
+# 2. 環境変数 PYTHONPATH
+# 3. 標準ライブラリ
+# 4. site-packages(pip installしたものはここ)
+import sys
+print(sys.path)     # 実際の検索パスを確認できる</code></pre>
+
+<p class="code-caption">__name__ == "__main__" — 「直接実行されたときだけ」のイディオム</p>
+<pre><code># calc.py
+def add(a, b):
+    return a + b
+
+def main():
+    print(add(2, 3))
+
+if __name__ == "__main__":   # このファイルが「python calc.py」で直接実行されたときだけ真
+    main()                   # importされたときは実行されない
+
+# 仕組み:直接実行時は特殊変数 __name__ が "__main__" になり、
+# importされたときはモジュール名("calc")になる。
+# C#のMainメソッドに相当する慣習的エントリポイント。全スクリプトに書くのが作法</code></pre>
+
+<div class="warning">
+<p>自作ファイルに <code>json.py</code> や <code>test.py</code> など<strong>標準ライブラリと同じ名前</strong>を付けると、標準の方ではなく自分のファイルがimportされてしまい、意味不明なエラー(<code>AttributeError: module 'json' has no attribute 'loads'</code> 等)になります。初心者トラブルの定番です。</p>
+</div>
+
+<h3 id="s13-2">13.2 パッケージと__init__.py</h3>
+<p><strong>パッケージ(package)</strong>はモジュールを束ねるフォルダで、<code>__init__.py</code> というファイル(空でよい)を置くのが伝統的な作法です。C#の名前空間+プロジェクト構造に相当します。</p>
+<p class="code-caption">典型的なプロジェクト構造とimport</p>
+<pre><code>myapp/
+├── pyproject.toml          # プロジェクト定義(後述)
+├── src/
+│   └── myapp/              # ← パッケージ
+│       ├── __init__.py     # パッケージの初期化ファイル(公開APIの再exportにも使う)
+│       ├── db.py
+│       ├── models.py
+│       └── reports/        # ← サブパッケージ
+│           ├── __init__.py
+│           └── monthly.py
+└── tests/
+    └── test_db.py
+
+# 使う側:
+from myapp.db import get_connection          # 絶対インポート(推奨)
+from myapp.reports.monthly import build
+
+# パッケージ内部から兄弟モジュールを参照するとき:
+from .models import Employee                 # 相対インポート(先頭のドット=同じ階層)
+from ..db import get_connection              # ..は1つ上の階層</code></pre>
+
+<h3 id="s13-3">13.3 pip詳説とrequirements.txt</h3>
+<p><strong>pip</strong>はPython標準のパッケージインストーラで、<strong>PyPI(Python Package Index:パイピーアイ)</strong>という公式レジストリからライブラリを取得します。C#のNuGet+nuget.orgに相当します。</p>
+
+<p class="code-caption">pipの主要コマンド(仮想環境を有効化した状態で)</p>
+<pre><code>pip install requests              # インストール(最新版)
+pip install "requests==2.32.3"    # バージョン固定
+pip install "pandas&gt;=2.0,&lt;3.0"    # 範囲指定
+pip install -U requests           # アップグレード
+pip uninstall requests            # アンインストール
+pip list                          # インストール済み一覧
+pip show requests                 # 詳細(バージョン・依存関係・場所)
+
+# 現在の環境を「レシピ」として書き出す/再現する
+pip freeze &gt; requirements.txt     # 全パッケージをバージョン付きで出力
+pip install -r requirements.txt   # 別マシン/別venvで同じ環境を再現
+
+# python -m pip install ... と書くと「今使っているPythonの」pipが確実に動く(推奨形)</code></pre>
+
+<p class="code-caption">requirements.txt の例</p>
+<pre><code>requests==2.32.3
+pandas&gt;=2.2
+pyodbc==5.2.0
+# コメントも書ける。直接依存だけを手書きで管理するスタイルも一般的</code></pre>
+
+<h3 id="s13-4">13.4 pyproject.tomlとvenv運用・uv/poetryの位置づけ</h3>
+<p><strong>pyproject.toml</strong>は、プロジェクトのメタデータ・依存関係・ツール設定を1つに集約する現代Pythonの標準ファイルです(PEP 518/621)。<strong>C#の .csproj に相当</strong>し、requirements.txt を置き換えつつあります。</p>
+
+<p class="code-caption">pyproject.toml の例</p>
+<pre><code>[project]
+name = "myapp"
+version = "0.1.0"
+description = "社内レポート自動化ツール"
+requires-python = "&gt;=3.12"
+dependencies = [
+    "requests&gt;=2.32",
+    "pyodbc&gt;=5.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "mypy"]
+
+[tool.ruff]                # 各ツールの設定も同居できる([tool.*]セクション)
+line-length = 100</code></pre>
+
+<p>ツールの使い分け(2026年の勢力図):</p>
+<div class="table-wrap">
+<table>
+  <tr><th>ツール</th><th>役割</th><th>現在の位置づけ</th></tr>
+  <tr><td><strong>pip + venv</strong></td><td>標準搭載のインストーラ+仮想環境</td><td>基礎教養。どの環境でも必ず使える最小構成</td></tr>
+  <tr><td><strong>uv</strong></td><td>Python本体・venv・依存解決・ロックファイル・実行を統合(Rust製)</td><td><strong>新規開発の第一候補</strong>。pip互換コマンド(uv pip)もあり移行が容易</td></tr>
+  <tr><td><strong>Poetry</strong></td><td>pyproject.toml中心のプロジェクト管理の先駆者</td><td>ライブラリ公開用途で今も有力。新規はuvに流れつつある</td></tr>
+  <tr><td><strong>conda</strong></td><td>Python外のネイティブ依存(CUDA等)まで管理</td><td>データサイエンス・GPU環境に強み。汎用開発では不要</td></tr>
+  <tr><td><strong>pipenv</strong></td><td>Pipfileによる管理</td><td>メンテナンスモード。新規採用は非推奨</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec14">
+<h2>14. 標準ライブラリ主要API</h2>
+<p>Pythonは「<strong>batteries included(電池同梱)</strong>」を掲げ、標準ライブラリだけで実務の多くをこなせます。ここでは頻出モジュールを実行結果付きで一気に見ます。</p>
+
+<h3 id="s14-1">14.1 os / pathlib — ファイル操作</h3>
+<p>ファイルパス操作は、文字列ベースの古い <code>os.path</code> より、オブジェクト指向の<strong>pathlib</strong>(3.4+)が現在の推奨です。</p>
+<p class="code-caption">pathlibによるファイル/フォルダ操作</p>
+<pre><code>from pathlib import Path
+
+p = Path(r"C:\work\data\sales.csv")
+print(p.name)        # =&gt; sales.csv       (ファイル名)
+print(p.stem)        # =&gt; sales           (拡張子なし)
+print(p.suffix)      # =&gt; .csv            (拡張子)
+print(p.parent)      # =&gt; C:\work\data    (親フォルダ)
+print(p.exists())    # =&gt; True/False
+
+base = Path("C:/work")            # スラッシュでもWindowsで正しく動く
+csv_path = base / "data" / "sales.csv"   # 「/」演算子でパス連結!(Path.Combine相当)
+
+# 読み書きのショートカット
+text = csv_path.read_text(encoding="utf-8")
+Path("out.txt").write_text("hello", encoding="utf-8")
+
+# フォルダ作成・列挙・削除
+Path("logs/2026/07").mkdir(parents=True, exist_ok=True)  # mkdir -p 相当
+for f in base.glob("**/*.csv"):          # 再帰的にパターン検索(Get-ChildItem -Recurse)
+    print(f, f.stat().st_size)           # パスとサイズ
+
+import shutil
+shutil.copy2("a.txt", "b.txt")           # コピー(メタデータ込み)
+shutil.rmtree("temp_dir")                # フォルダごと削除(注意して使う)</code></pre>
+
+<h3 id="s14-2">14.2 datetime — 日付と時刻</h3>
+<p class="code-caption">datetime主要操作(実行結果付き)</p>
+<pre><code>from datetime import datetime, date, timedelta, timezone
+
+now = datetime.now()                     # 現在日時(ローカル)
+today = date.today()                     # 今日の日付
+utc_now = datetime.now(timezone.utc)     # UTC(タイムゾーン付き=aware)
+
+d = datetime(2026, 7, 5, 14, 30)
+print(d.year, d.month, d.day)            # =&gt; 2026 7 5
+print(d.strftime("%Y/%m/%d %H:%M"))      # 書式化 =&gt; 2026/07/05 14:30
+print(datetime.strptime("2026-07-05", "%Y-%m-%d"))   # 文字列→datetime(パース)
+
+# 日付演算はtimedelta(C#のTimeSpanに相当)
+deadline = today + timedelta(days=30)
+diff = deadline - today
+print(diff.days)                         # =&gt; 30
+
+print(d.isoformat())                     # =&gt; 2026-07-05T14:30:00(ISO 8601)
+print(date.fromisoformat("2026-12-31"))  # ISO文字列からの生成
+
+# T-SQL対応表: GETDATE()→datetime.now() / DATEADD→+timedelta /
+#              DATEDIFF→引き算 / FORMAT→strftime / CONVERT→strptime</code></pre>
+
+<h3 id="s14-3">14.3 json / csv</h3>
+<p class="code-caption">json — 辞書とJSON文字列の相互変換</p>
+<pre><code>import json
+
+data = {"id": 101, "name": "佐藤", "skills": ["SQL", "Python"]}
+
+s = json.dumps(data, ensure_ascii=False, indent=2)   # dict → JSON文字列
+print(s)            # ensure_ascii=Falseで日本語がそのまま出る
+
+obj = json.loads(s)                    # JSON文字列 → dict
+print(obj["skills"][0])                # =&gt; SQL
+
+with open("data.json", "w", encoding="utf-8") as f:
+    json.dump(data, f, ensure_ascii=False, indent=2)   # ファイルへ直接書き込み
+with open("data.json", encoding="utf-8") as f:
+    loaded = json.load(f)                               # ファイルから読み込み
+# 対応: dict⇔object, list⇔array, str⇔string, int/float⇔number,
+#       True/False⇔true/false, None⇔null</code></pre>
+
+<p class="code-caption">csv — CSVの読み書き(詳細は第16章の実装例で)</p>
+<pre><code>import csv
+
+with open("emp.csv", encoding="utf-8-sig", newline="") as f:
+    for row in csv.DictReader(f):        # 1行目をヘッダとして辞書で読む
+        print(row["name"], row["dept"])
+
+with open("out.csv", "w", encoding="utf-8-sig", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=["name", "dept"])
+    writer.writeheader()
+    writer.writerow({"name": "佐藤", "dept": "営業"})
+# encoding="utf-8-sig"はBOM付きUTF-8。Excelで文字化けさせないWindows実務の定番</code></pre>
+
+<h3 id="s14-4">14.4 re — 正規表現</h3>
+<p class="code-caption">reモジュールの主要関数(実行結果付き)</p>
+<pre><code>import re
+
+text = "注文ID: A-1001, B-2002, 締切 2026-07-31"
+
+m = re.search(r"[A-Z]-\d{4}", text)      # 最初の一致を探す
+if m:
+    print(m.group())                     # =&gt; A-1001
+
+print(re.findall(r"[A-Z]-\d{4}", text))  # 全一致をリストで =&gt; ['A-1001', 'B-2002']
+print(re.sub(r"\d{4}-\d{2}-\d{2}", "****", text))   # 置換
+print(re.split(r",\s*", "a, b,c"))       # 分割 =&gt; ['a', 'b', 'c']
+
+# グループ(括弧)と名前付きグループ
+m = re.search(r"(?P&lt;y&gt;\d{4})-(?P&lt;m&gt;\d{2})", "2026-07")
+print(m.group("y"), m.group("m"))        # =&gt; 2026 07
+
+pattern = re.compile(r"^\w+@\w+\.\w+$")  # 繰り返し使うならコンパイルして再利用
+print(bool(pattern.match("a@b.com")))    # =&gt; True
+# パターンは必ずraw文字列(r"...")で書く。C#のRegexクラスと概念は同じ</code></pre>
+
+<h3 id="s14-5">14.5 logging</h3>
+<p class="code-caption">printではなくloggingを使う(本番コードの鉄則)</p>
+<pre><code>import logging
+
+logging.basicConfig(
+    level=logging.INFO,                          # これ以上の重要度だけ出力
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    handlers=[
+        logging.StreamHandler(),                              # コンソールへ
+        logging.FileHandler("app.log", encoding="utf-8"),     # ファイルへ
+    ],
+)
+logger = logging.getLogger(__name__)     # モジュールごとにロガーを持つ作法
+
+logger.debug("詳細トレース")     # DEBUG &lt; INFO &lt; WARNING &lt; ERROR &lt; CRITICAL
+logger.info("処理開始: %s件", 100)
+logger.warning("リトライします")
+try:
+    1 / 0
+except ZeroDivisionError:
+    logger.exception("計算失敗")   # except内で使うとスタックトレース付きで記録
+# =&gt; 2026-07-05 14:30:00,123 [ERROR] __main__: 計算失敗
+#    Traceback (most recent call last): ...</code></pre>
+
+<h3 id="s14-6">14.6 sqlite3 — 組み込みDB</h3>
+<p><strong>sqlite3</strong>は、サーバー不要のファイル型データベースSQLiteを扱う標準モジュールです。SQL Serverを触る前の練習台、および小規模ツールのローカル保存先として最適です。API仕様(DB-API 2.0)はpyodbcと共通なので、ここで覚えた作法が第16章でそのまま活きます。</p>
+<p class="code-caption">sqlite3の基本CRUD(実行結果付き)</p>
+<pre><code>import sqlite3
+
+with sqlite3.connect("app.db") as conn:         # ファイルがなければ自動作成
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS employees (
+            id    INTEGER PRIMARY KEY AUTOINCREMENT,
+            name  TEXT NOT NULL,
+            dept  TEXT
+        )
+    """)
+    conn.execute("INSERT INTO employees (name, dept) VALUES (?, ?)",
+                 ("佐藤", "営業"))               # ← ?がプレースホルダ(SQLインジェクション対策)
+    conn.executemany("INSERT INTO employees (name, dept) VALUES (?, ?)",
+                     [("鈴木", "開発"), ("高橋", "営業")])
+    conn.commit()
+
+    cur = conn.execute("SELECT id, name FROM employees WHERE dept = ?", ("営業",))
+    for row in cur:
+        print(row)          # =&gt; (1, '佐藤') (3, '高橋')</code></pre>
+
+<h3 id="s14-7">14.7 urllib / http</h3>
+<p class="code-caption">標準ライブラリだけでHTTP GET(実務ではrequests/httpxを使う。第16章)</p>
+<pre><code>import json
+from urllib.request import urlopen, Request
+from urllib.parse import urlencode
+
+params = urlencode({"q": "python", "page": 1})
+req = Request(f"https://api.example.com/search?{params}",
+              headers={"User-Agent": "myapp/1.0"})
+with urlopen(req, timeout=10) as res:
+    data = json.loads(res.read().decode("utf-8"))
+# urllibは冗長なので「標準だけで済ませたい場面」用。通常はrequestsを入れる</code></pre>
+
+<h3 id="s14-8">14.8 itertools / functools</h3>
+<p class="code-caption">イテレータ道具箱と関数道具箱(実行結果付き)</p>
+<pre><code>import itertools as it
+import functools
+
+# itertools — 遅延評価のループ部品
+print(list(it.chain([1, 2], [3, 4])))          # 連結 =&gt; [1, 2, 3, 4]
+print(list(it.islice(it.count(10), 3)))        # 無限カウンタから3つ =&gt; [10, 11, 12]
+print(list(it.product("AB", "12")))            # 直積(CROSS JOIN相当)
+# =&gt; [('A','1'), ('A','2'), ('B','1'), ('B','2')]
+print(list(it.combinations([1, 2, 3], 2)))     # 組み合わせ =&gt; [(1,2), (1,3), (2,3)]
+print(list(it.batched("ABCDEFG", 3)))          # 3個ずつに分割(3.12+)
+# =&gt; [('A','B','C'), ('D','E','F'), ('G',)]
+
+# groupby(GROUP BYに似るが「隣接行のみ」グループ化。事前ソートが必須)
+rows = sorted([("営業", "佐藤"), ("開発", "鈴木"), ("営業", "高橋")])
+for dept, members in it.groupby(rows, key=lambda r: r[0]):
+    print(dept, [m[1] for m in members])       # =&gt; 営業 ['佐藤', '高橋'] ...
+
+# functools
+print(functools.reduce(lambda a, b: a * b, [1, 2, 3, 4]))   # 畳み込み =&gt; 24
+add10 = functools.partial(lambda a, b: a + b, 10)           # 部分適用
+print(add10(5))                                             # =&gt; 15
+# @functools.lru_cache(メモ化)と@functools.wrapsは第9章参照</code></pre>
+
+<h3 id="s14-9">14.9 subprocess — PowerShell連携</h3>
+<p><strong>subprocess</strong>は外部プログラムを起動するモジュールです。Windows運用者にとっては「PythonからPowerShell/コマンドを叩く」「既存のバッチ資産を呼ぶ」ための橋になります。</p>
+<p class="code-caption">PythonからPowerShellコマンドレットを実行する</p>
+<pre><code>import subprocess, json
+
+# 基本形:コマンドをリストで渡し、出力を文字列で受け取る
+result = subprocess.run(
+    ["powershell", "-NoProfile", "-Command",
+     "Get-Service | Where-Object Status -eq 'Running' | "
+     "Select-Object -First 5 Name, Status | ConvertTo-Json"],
+    capture_output=True, text=True, encoding="utf-8", check=True,
+)
+services = json.loads(result.stdout)     # PS側でJSON化→Python側で辞書に
+for svc in services:
+    print(svc["Name"], svc["Status"])
+
+# check=True — 終了コードが0以外ならCalledProcessError例外(戻り値$LASTEXITCODEの検査を自動化)
+# capture_output=True — stdout/stderrを取り込む
+# text=True — bytesではなくstrで受け取る
+
+# robocopyなど普通のEXEも同様に呼べる
+subprocess.run(["robocopy", r"C:\src", r"D:\backup", "/MIR"], check=False)</code></pre>
+<div class="compare">
+<p>逆方向(PowerShellからPythonスクリプトを呼ぶ <code>python .\etl.py</code>)と組み合わせれば、既存のPowerShell運用スクリプト群にPythonを段階的に混ぜられます。「テキスト整形・API呼び出し・Excel/CSV加工はPython、Windows管理系コマンドレットはPowerShell」という役割分担が現実的です。<code>ConvertTo-Json</code>/<code>json.loads</code> を受け渡しの共通言語にするのが上記のパターンです。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec15">
+<h2>15. 並行・非同期処理</h2>
+<p>並行処理を選ぶ基準を最初に示します。<strong>I/O待ち(DB・API・ファイル)が主なら threading か asyncio、CPU計算が主なら multiprocessing(またはfree-threaded版Python)</strong>です。</p>
+
+<h3 id="s15-1">15.1 threading — GILの制約</h3>
+<p class="code-caption">スレッドの基本 — I/O待ちの並行化には有効</p>
+<pre><code>import threading, time
+
+def download(name, sec):
+    print(f"{name} 開始")
+    time.sleep(sec)              # I/O待ちの代役。sleep中はGILを手放す
+    print(f"{name} 完了")
+
+threads = [threading.Thread(target=download, args=(f"file{i}", 2)) for i in range(3)]
+for t in threads: t.start()
+for t in threads: t.join()       # 全スレッドの終了を待つ
+# 3件で計6秒…ではなく約2秒で終わる(待ち時間が重なり合うため)
+
+# 共有データはロックで守る(C#のlock文と同じ考え方)
+lock = threading.Lock()
+counter = 0
+def increment():
+    global counter
+    with lock:                   # with文でロック取得&自動解放
+        counter += 1</code></pre>
+<p>重要な理解:GILあり(デフォルト)ビルドでは、スレッドを何本立てても<strong>Pythonコードの実行は常に1本ずつ</strong>です。<code>time.sleep</code>・ネットワーク受信・ディスク読み書き等の「待ち」の間はGILが解放されるため、<strong>I/Oバウンドなら効果があり、CPUバウンドでは効果ゼロ(むしろ低下)</strong>になります。free-threaded版Python(第1.6節)ではこの制約が消え、CPU並列もスレッドで可能になります。</p>
+
+<h3 id="s15-2">15.2 multiprocessing</h3>
+<p class="code-caption">プロセス並列 — CPUバウンド処理をコア数で分担</p>
+<pre><code>from multiprocessing import Pool
+
+def heavy(n):                        # CPUを使う重い計算
+    return sum(i * i for i in range(n))
+
+if __name__ == "__main__":           # Windowsではこのガードが必須!
+    with Pool(processes=4) as pool:  # 4つの独立したPythonプロセスを起動
+        results = pool.map(heavy, [10**7] * 8)
+    print(len(results))              # =&gt; 8(約4倍速で完了)</code></pre>
+<div class="warning">
+<p>Windowsの子プロセスは「spawn方式」(スクリプトを再importして起動)のため、<code>if __name__ == "__main__":</code> ガードがないと無限にプロセスが増殖してクラッシュします。また、プロセス間はメモリ非共有で、引数・戻り値はpickle(シリアライズ)で受け渡されるため、大きなデータの受け渡しはコストになります。</p>
+</div>
+
+<h3 id="s15-3">15.3 concurrent.futures</h3>
+<p class="code-caption">高水準API — スレッド/プロセスを同じ書き方で使える(実務の第一選択)</p>
+<pre><code>from concurrent.futures import ThreadPoolExecutor, as_completed
+import urllib.request
+
+urls = ["https://example.com/a", "https://example.com/b", "https://example.com/c"]
+
+def fetch(url):
+    with urllib.request.urlopen(url, timeout=10) as res:
+        return url, len(res.read())
+
+with ThreadPoolExecutor(max_workers=5) as executor:
+    futures = {executor.submit(fetch, u): u for u in urls}   # 一斉に投入
+    for future in as_completed(futures):                     # 完了した順に回収
+        try:
+            url, size = future.result()      # 例外はここで再送出される
+            print(f"{url}: {size} bytes")
+        except Exception as e:
+            print(f"{futures[future]} 失敗: {e}")
+# CPUバウンドなら ThreadPoolExecutor を ProcessPoolExecutor に替えるだけ</code></pre>
+<p><code>Future</code> はC#の <code>Task</code> に相当する「未来の結果の入れ物」です。<code>executor.map(fetch, urls)</code> というさらに簡潔な形もあります。</p>
+
+<h3 id="s15-4">15.4 asyncio詳説 — async / await</h3>
+<p><strong>asyncio</strong>は、<strong>1本のスレッドの中で多数のI/O待ちタスクを切り替えて進める</strong>協調的マルチタスクの仕組みです。<code>async def</code> で定義した関数は<strong>コルーチン(coroutine)</strong>となり、<code>await</code> で「待ちが発生する箇所」を明示します。待ちに入るとイベントループが他のタスクに実行権を回します。</p>
+
+<p class="code-caption">asyncioの基本(実行結果付き)</p>
+<pre><code>import asyncio
+
+async def fetch_data(name, sec):
+    print(f"{name} 開始")
+    await asyncio.sleep(sec)          # 非同期の待ち(time.sleepは絶対使わない!)
+    print(f"{name} 完了")
+    return f"{name}の結果"
+
+async def main():
+    # 逐次実行(awaitを並べると順番に待つ)— 合計3秒
+    a = await fetch_data("A", 1)
+    b = await fetch_data("B", 2)
+
+    # 並行実行 — gatherで一斉に走らせる。合計は「最長の2秒」
+    results = await asyncio.gather(
+        fetch_data("C", 1),
+        fetch_data("D", 2),
+        fetch_data("E", 2),
+    )
+    print(results)     # =&gt; ['Cの結果', 'Dの結果', 'Eの結果']
+
+    # タイムアウト
+    try:
+        await asyncio.wait_for(fetch_data("F", 10), timeout=1.0)
+    except TimeoutError:
+        print("タイムアウト")
+
+asyncio.run(main())    # イベントループを起動する唯一の入口(トップレベルに1回だけ)</code></pre>
+
+<p class="code-caption">TaskGroup(3.11+)— 構造化された並行処理</p>
+<pre><code>import asyncio
+
+async def main():
+    async with asyncio.TaskGroup() as tg:          # C#のTask.WhenAllに近い安全な形
+        t1 = tg.create_task(fetch_data("X", 1))
+        t2 = tg.create_task(fetch_data("Y", 2))
+    # ブロックを抜けた時点で全タスク完了が保証される
+    print(t1.result(), t2.result())
+
+# async for(非同期イテレータ)と async with(非同期コンテキストマネージャ)も
+# 頻出:  async with session.get(url) as res: ...
+#        async for row in cursor: ...</code></pre>
+
+<div class="compare">
+<p>C#のasync/awaitとの対応と相違:</p>
+<ul>
+  <li><strong>類似</strong> — <code>async def</code>=<code>async</code> メソッド、<code>await</code>=<code>await</code>、<code>asyncio.gather</code>≒<code>Task.WhenAll</code>、<code>Task</code>≒<code>asyncio.Task</code>。「I/O待ちでスレッドをブロックしない」という目的も同じ。</li>
+  <li><strong>相違1:呼び出し方</strong> — C#ではasyncメソッドを呼べば即Taskが走り出しますが、Pythonのコルーチンは<strong>呼んだだけでは動かず</strong>、<code>await</code> するか <code>create_task()</code> で明示的にスケジュールして初めて動きます。</li>
+  <li><strong>相違2:実行基盤</strong> — C#のTaskは既定でスレッドプール上で動き、CPU処理も並列化できます。Pythonのasyncioは<strong>原則シングルスレッド</strong>で、CPU処理を書くとイベントループ全体が止まります(その場合は <code>asyncio.to_thread()</code> で逃がす)。</li>
+  <li><strong>相違3:世界の分断</strong> — 同期用ライブラリ(requests等)はasync内で使えず、非同期対応ライブラリ(httpx、aiohttp等)が別に存在します。「同期の世界」と「非同期の世界」の混在に注意が必要です。</li>
+</ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec16">
+<h2>16. 実装例集</h2>
+<p>ここまでの知識を総動員した、完全に動く実装例です。特に (c)(d) のSQL Server連携は本ガイドの読者に最重要のセクションです。</p>
+
+<h3 id="s16-1">16.1 (a) コンソール電卓</h3>
+<p class="code-caption">calculator.py — 例外処理・関数・辞書ディスパッチの練習</p>
+<pre><code>"""四則演算コンソール電卓。qで終了。"""
+import operator
+
+OPS = {                             # 演算子文字 → 関数 のディスパッチテーブル
+    "+": operator.add,              # (if/elifの連鎖より辞書引きがPython流)
+    "-": operator.sub,
+    "*": operator.mul,
+    "/": operator.truediv,
+}
+
+def calculate(expr: str) -&gt; float:
+    """'12 + 3' 形式の式を計算する。"""
+    tokens = expr.split()                       # 空白で分割 =&gt; ['12', '+', '3']
+    if len(tokens) != 3:
+        raise ValueError("『数値 演算子 数値』の形式で入力してください")
+    left, op, right = tokens                    # タプルアンパック
+    if op not in OPS:
+        raise ValueError(f"未対応の演算子: {op}")
+    return OPS[op](float(left), float(right))
+
+def main() -&gt; None:
+    print("電卓(例: 12 + 3、qで終了)")
+    while True:
+        expr = input("&gt; ").strip()
+        if expr.lower() == "q":
+            break
+        try:
+            print(f"= {calculate(expr):g}")     # :g は不要な小数点以下を省く書式
+        except ValueError as e:
+            print(f"入力エラー: {e}")
+        except ZeroDivisionError:
+            print("0では割れません")
+
+if __name__ == "__main__":
+    main()
+
+# 実行例:
+#   &gt; 12 + 3
+#   = 15
+#   &gt; 10 / 4
+#   = 2.5
+#   &gt; q</code></pre>
+
+<h3 id="s16-2">16.2 (b) ファイル/CSV処理</h3>
+<p class="code-caption">csv_summary.py — 売上CSVを読み、部署別に集計して別CSVへ出力</p>
+<pre><code>"""sales.csv(date,dept,amount)を読み、部署別合計を dept_summary.csv に出力。"""
+import csv
+from collections import defaultdict
+from pathlib import Path
+
+SRC = Path("sales.csv")
+DST = Path("dept_summary.csv")
+
+def summarize(src: Path) -&gt; dict[str, int]:
+    totals: dict[str, int] = defaultdict(int)
+    with src.open(encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):            # 各行が {'date':…, 'dept':…, 'amount':…}
+            try:
+                totals[row["dept"]] += int(row["amount"])
+            except (KeyError, ValueError):
+                print(f"不正な行をスキップ: {row}")
+    return dict(totals)
+
+def write_summary(totals: dict[str, int], dst: Path) -&gt; None:
+    with dst.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["dept", "total"])                     # ヘッダ
+        for dept, total in sorted(totals.items(),
+                                  key=lambda kv: kv[1], reverse=True):
+            writer.writerow([dept, total])
+
+if __name__ == "__main__":
+    totals = summarize(SRC)
+    write_summary(totals, DST)
+    print(f"{len(totals)}部署を集計 → {DST}")
+
+# sales.csv:                          dept_summary.csv(出力):
+#   date,dept,amount                    dept,total
+#   2026-07-01,営業,120000              営業,320000
+#   2026-07-01,開発,80000               開発,80000
+#   2026-07-02,営業,200000
+# ※これはT-SQLの SELECT dept, SUM(amount) FROM sales GROUP BY dept
+#   ORDER BY SUM(amount) DESC をファイルに対して行ったのと同じ</code></pre>
+
+<h3 id="s16-3">16.3 (c) pyodbcでSQL ServerにCRUD(最重要)</h3>
+<p><strong>pyodbc</strong>は、ODBC経由でSQL Serverに接続する最も実績あるライブラリです。長年のデファクトであり、Web上の情報量も最大です。</p>
+
+<h4>準備:ODBCドライバとpyodbcのインストール</h4>
+<ol>
+  <li><strong>Microsoft ODBC Driver 18 for SQL Server</strong> をインストールします。Microsoft公式サイトからmsiを入手するか、<code>winget install Microsoft.msodbcsql.18</code>。SSMSが入っているPCでも、ODBCドライバ18は別途必要なことがあります。「ODBC データ ソース (64 ビット)」の「ドライバー」タブで確認できます。</li>
+  <li>仮想環境で <code>pip install pyodbc</code>(ビルド済みホイールが入るのでコンパイラ等は不要)。</li>
+</ol>
+
+<h4>接続文字列の組み立て</h4>
+<p class="code-caption">接続文字列 — ADO.NETのそれと酷似している</p>
+<pre><code>import pyodbc
+
+# print(pyodbc.drivers()) でインストール済みODBCドライバ名を確認できる
+
+# (1) Windows認証(社内ではこれが基本)
+CONN_STR = (
+    "DRIVER={ODBC Driver 18 for SQL Server};"
+    "SERVER=localhost\\SQLEXPRESS;"        # サーバー名\インスタンス名(\\はエスケープ)
+    "DATABASE=SampleDB;"
+    "Trusted_Connection=yes;"              # ← Windows統合認証
+    "Encrypt=yes;TrustServerCertificate=yes;"   # Driver18は暗号化が既定でON。
+)                                               # 自己署名証明書の開発機ではこの回避が必要
+
+# (2) SQL Server認証の場合
+# CONN_STR = ("DRIVER={ODBC Driver 18 for SQL Server};SERVER=sv01;DATABASE=SampleDB;"
+#             "UID=app_user;PWD=P@ssw0rd!;Encrypt=yes;TrustServerCertificate=yes;")</code></pre>
+
+<div class="warning">
+<p>ODBC Driver 18から<strong>接続の暗号化(Encrypt)が既定で有効</strong>になりました。サーバーに正式な証明書がない開発環境では、<code>TrustServerCertificate=yes</code> を付けないと「SSL Provider: 証明書チェーンは、信頼されていない機関から発行されました」というエラーで接続に失敗します。本番では正式証明書を使い、この指定は外すのが原則です。</p>
+</div>
+
+<h4>CRUD一式</h4>
+<p class="code-caption">mssql_crud.py — 完全に動くCRUDの例</p>
+<pre><code>"""pyodbcによるSQL Server CRUDの基本形。"""
+import pyodbc
+
+CONN_STR = (
+    "DRIVER={ODBC Driver 18 for SQL Server};"
+    "SERVER=localhost\\SQLEXPRESS;DATABASE=SampleDB;"
+    "Trusted_Connection=yes;Encrypt=yes;TrustServerCertificate=yes;"
+)
+
+def setup(conn):
+    """テーブル作成(初回のみ)。"""
+    conn.execute("""
+        IF OBJECT_ID(N'dbo.employees', N'U') IS NULL
+        CREATE TABLE dbo.employees (
+            id    INT IDENTITY(1,1) PRIMARY KEY,
+            name  NVARCHAR(50) NOT NULL,
+            dept  NVARCHAR(50) NOT NULL,
+            salary INT NOT NULL
+        )
+    """)
+    conn.commit()
+
+def insert_employees(conn):
+    """INSERT — プレースホルダは ? を使う(文字列連結は絶対禁止!)"""
+    cur = conn.cursor()
+    cur.execute(
+        "INSERT INTO dbo.employees (name, dept, salary) VALUES (?, ?, ?)",
+        ("佐藤", "営業", 5_000_000),          # パラメータはタプルで渡す
+    )
+    rows = [("鈴木", "開発", 6_000_000), ("高橋", "営業", 4_500_000)]
+    cur.executemany(                          # 複数行の一括INSERT
+        "INSERT INTO dbo.employees (name, dept, salary) VALUES (?, ?, ?)", rows)
+    cur.fast_executemany = True               # 大量行を入れるときの高速化フラグ
+    conn.commit()
+    print(f"{cur.rowcount}行挿入")
+
+def select_employees(conn, dept: str):
+    """SELECT — 結果行はタプル風オブジェクト。列名でもアクセスできる"""
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT id, name, salary FROM dbo.employees WHERE dept = ? ORDER BY id",
+        (dept,))
+    for row in cur:                           # カーソルはそのままforで回せる(1行ずつ)
+        print(row.id, row.name, f"{row.salary:,}")   # 列名アクセス
+
+    # 全件をまとめて取りたいとき: rows = cur.fetchall() / 1行だけ: cur.fetchone()
+    # 辞書のリストにしたいときの定番イディオム:
+    cur.execute("SELECT id, name FROM dbo.employees")
+    cols = [c[0] for c in cur.description]           # 列名リスト
+    dicts = [dict(zip(cols, row)) for row in cur.fetchall()]
+    print(dicts)      # =&gt; [{'id': 1, 'name': '佐藤'}, ...]
+
+def update_and_delete(conn):
+    cur = conn.cursor()
+    cur.execute("UPDATE dbo.employees SET salary = salary * 1.05 WHERE dept = ?",
+                ("営業",))
+    print(f"{cur.rowcount}行更新")             # 影響行数(@@ROWCOUNT相当)
+    cur.execute("DELETE FROM dbo.employees WHERE name = ?", ("高橋",))
+    conn.commit()
+
+def transfer_with_transaction(conn):
+    """トランザクション — pyodbcは既定でautocommit=False。
+    commit()するまで確定しない(暗黙のBEGIN TRAN状態)"""
+    try:
+        cur = conn.cursor()
+        cur.execute("UPDATE dbo.employees SET salary = salary - 100 WHERE id = 1")
+        cur.execute("UPDATE dbo.employees SET salary = salary + 100 WHERE id = 2")
+        conn.commit()                          # COMMIT TRAN
+    except pyodbc.Error:
+        conn.rollback()                        # ROLLBACK TRAN
+        raise
+
+if __name__ == "__main__":
+    with pyodbc.connect(CONN_STR, timeout=10) as conn:   # withで確実にクローズ
+        setup(conn)
+        insert_employees(conn)
+        select_employees(conn, "営業")
+        update_and_delete(conn)
+        transfer_with_transaction(conn)</code></pre>
+
+<div class="compare">
+<p>ADO.NET(<code>SqlConnection</code>/<code>SqlCommand</code>/<code>SqlDataReader</code>)との対応表:</p>
+<div class="table-wrap">
+<table>
+  <tr><th>ADO.NET (C#)</th><th>pyodbc (Python)</th></tr>
+  <tr><td><code>new SqlConnection(connStr)</code> + <code>Open()</code></td><td><code>pyodbc.connect(conn_str)</code></td></tr>
+  <tr><td><code>using (var conn = ...)</code></td><td><code>with pyodbc.connect(...) as conn:</code></td></tr>
+  <tr><td><code>SqlCommand</code> + <code>Parameters.AddWithValue("@p", v)</code></td><td><code>cur.execute("... ?", (v,))</code>(位置パラメータのみ)</td></tr>
+  <tr><td><code>ExecuteReader()</code> + <code>while (reader.Read())</code></td><td><code>cur.execute(...)</code> + <code>for row in cur:</code></td></tr>
+  <tr><td><code>ExecuteNonQuery()</code> の戻り値</td><td><code>cur.rowcount</code></td></tr>
+  <tr><td><code>SqlTransaction</code></td><td>既定で暗黙トランザクション。<code>conn.commit()/rollback()</code></td></tr>
+</table>
+</div>
+<p>ストアドプロシージャは <code>cur.execute("EXEC dbo.usp_report ?, ?", (2026, 7))</code> のように呼べます。<strong>SQL文への値の埋め込みにf-stringを使うのはSQLインジェクションの温床</strong>——必ず <code>?</code> プレースホルダを使う点はADO.NETのパラメータと同じ規律です。</p>
+</div>
+
+<div class="note">
+<p><strong>2026年の新動向:mssql-python</strong> — Microsoftは2026年6月、公式Pythonドライバ<strong>「mssql-python」をGA(一般提供)</strong>にしました。ODBCドライバマネージャ不要(DDBC方式)・Entra ID認証の統合・pyodbc互換に近いDB-API 2.0準拠が特徴で、<code>pip install mssql-python</code> だけで導入できます(Python 3.10+)。APIはほぼ同じ(<code>import mssql_python; mssql_python.connect(conn_str)</code>)なので、上記の知識はそのまま通用します。新規プロジェクトでは検討の価値がありますが、情報量・SQLAlchemy対応の成熟度ではpyodbcがまだ優勢です。</p>
+</div>
+
+<h3 id="s16-4">16.4 (d) SQLAlchemyで同じCRUD(ORM入門)</h3>
+<p><strong>ORM(Object-Relational Mapping)</strong>とは、テーブルの行とプログラムのオブジェクトを対応づけ、<strong>SQLを直接書かずにDB操作する</strong>技術です。C#のEntity Frameworkに相当するのが<strong>SQLAlchemy</strong>(Python最大のORM)です。導入は <code>pip install sqlalchemy pyodbc</code>(SQL Serverへの実接続には引き続きpyodbcが下回りとして使われます)。</p>
+
+<p class="code-caption">sqlalchemy_crud.py — SQLAlchemy 2.0スタイルの完全な例</p>
+<pre><code>"""SQLAlchemy 2.0 ORMによるSQL Server CRUD。"""
+from sqlalchemy import create_engine, String, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
+
+# 接続URL: mssql+pyodbc://[ユーザー:パスワード@]サーバー/DB?driver=...
+ENGINE = create_engine(
+    "mssql+pyodbc://@localhost%5CSQLEXPRESS/SampleDB"
+    "?driver=ODBC+Driver+18+for+SQL+Server"
+    "&amp;trusted_connection=yes&amp;TrustServerCertificate=yes",
+    echo=True,          # 発行される実SQLをコンソールに表示(学習に最適)
+)
+
+class Base(DeclarativeBase):
+    pass
+
+class Employee(Base):                        # クラス=テーブル、属性=列
+    __tablename__ = "employees"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(50))
+    dept: Mapped[str] = mapped_column(String(50))
+    salary: Mapped[int]
+
+    def __repr__(self) -&gt; str:
+        return f"Employee(id={self.id}, name={self.name!r})"
+
+Base.metadata.create_all(ENGINE)             # 未作成のテーブルをCREATE TABLE
+
+with Session(ENGINE) as session:
+    # INSERT — オブジェクトを追加するだけ
+    session.add_all([
+        Employee(name="佐藤", dept="営業", salary=5_000_000),
+        Employee(name="鈴木", dept="開発", salary=6_000_000),
+    ])
+    session.commit()                         # ここで初めてINSERT文が発行される
+
+    # SELECT — select()で組み立てる(2.0スタイル)
+    stmt = (select(Employee)
+            .where(Employee.dept == "営業")   # WHERE句(==がSQLの=に変換される)
+            .order_by(Employee.salary.desc()))
+    for emp in session.scalars(stmt):
+        print(emp.name, emp.salary)
+
+    # UPDATE — 取得したオブジェクトの属性を変えてcommitするだけ
+    emp = session.scalars(select(Employee).where(Employee.name == "佐藤")).one()
+    emp.salary += 300_000
+    session.commit()                         # 変更差分からUPDATE文が自動生成される
+
+    # DELETE
+    session.delete(emp)
+    session.commit()</code></pre>
+
+<div class="compare">
+<p>Entity Framework経験者向けの対応:<code>DbContext</code>=<code>Session</code>、<code>DbSet&lt;T&gt;</code>への追加=<code>session.add()</code>、<code>SaveChanges()</code>=<code>session.commit()</code>、LINQの <code>Where/OrderBy</code>=<code>select().where().order_by()</code>。「変更追跡して差分SQLを自動発行する」という設計思想も同じです。<strong>生SQL派とORM派の使い分け</strong>もC#と同様で、複雑な帳票クエリはpyodbcで生SQL(またはSQLAlchemyの <code>text()</code>)、CRUD中心の業務ロジックはORM、が現実的です。</p>
+</div>
+
+<h3 id="s16-5">16.5 (e) requestsでWeb API呼び出し</h3>
+<p><strong>requests</strong>は事実上標準のHTTPクライアントです(<code>pip install requests</code>)。</p>
+<p class="code-caption">api_client.py — GET/POST・エラー処理・リトライまで</p>
+<pre><code>"""Web API呼び出しの基本形(JSONPlaceholderという練習用公開APIを使用)。"""
+import requests
+
+BASE = "https://jsonplaceholder.typicode.com"
+
+# --- GET(クエリ文字列はparamsで) ---
+res = requests.get(f"{BASE}/posts", params={"userId": 1}, timeout=10)
+res.raise_for_status()            # 4xx/5xxなら例外を送出(必ず呼ぶ癖をつける)
+posts = res.json()                # JSON → list/dict に自動変換
+print(f"{len(posts)}件取得 / 先頭: {posts[0]['title'][:20]}")
+
+# --- POST(JSONボディはjson=で。自動でContent-Type付与) ---
+new_post = {"title": "報告", "body": "本文", "userId": 1}
+res = requests.post(f"{BASE}/posts", json=new_post, timeout=10)
+print(res.status_code, res.json()["id"])      # =&gt; 201 101
+
+# --- 認証ヘッダとセッション(接続再利用+共通ヘッダ) ---
+with requests.Session() as session:
+    session.headers.update({"Authorization": "Bearer &lt;TOKEN&gt;"})
+    for page in range(1, 4):
+        r = session.get(f"{BASE}/posts", params={"_page": page}, timeout=10)
+        r.raise_for_status()
+
+# --- エラー処理の定石 ---
+try:
+    res = requests.get(f"{BASE}/notfound", timeout=10)
+    res.raise_for_status()
+except requests.exceptions.Timeout:
+    print("タイムアウト")
+except requests.exceptions.HTTPError as e:
+    print(f"HTTPエラー: {e.response.status_code}")
+except requests.exceptions.RequestException as e:   # 接続失敗等すべての親
+    print(f"通信エラー: {e}")</code></pre>
+<p>C#の <code>HttpClient</code> + <code>System.Text.Json</code> で書く処理が数分の一の行数になります。非同期版が必要な場合は同系APIの<strong>httpx</strong>(<code>await client.get(...)</code>)を使います。</p>
+
+<h3 id="s16-6">16.6 (f) FastAPIの最小API例</h3>
+<p><strong>FastAPI</strong>は型ヒントを最大活用するモダンWebフレームワークです(<code>pip install "fastapi[standard]"</code>)。ASP.NET Core Minimal APIに近い書き味です。</p>
+<p class="code-caption">main.py — 動くREST API(自動ドキュメント付き)</p>
+<pre><code>from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+app = FastAPI(title="社員API")
+
+class EmployeeIn(BaseModel):          # リクエストボディの型(pydanticモデル)
+    name: str                         # 型ヒントから検証・変換・ドキュメントを自動生成
+    dept: str = "未配属"
+
+class EmployeeOut(EmployeeIn):
+    id: int
+
+_db: dict[int, EmployeeOut] = {}      # デモ用のインメモリ「DB」
+
+@app.get("/employees/{emp_id}", response_model=EmployeeOut)
+def get_employee(emp_id: int):        # パス引数はint宣言だけで変換+検証される
+    if emp_id not in _db:
+        raise HTTPException(status_code=404, detail="not found")
+    return _db[emp_id]
+
+@app.post("/employees", response_model=EmployeeOut, status_code=201)
+def create_employee(emp: EmployeeIn):
+    new_id = len(_db) + 1
+    created = EmployeeOut(id=new_id, **emp.model_dump())
+    _db[new_id] = created
+    return created
+
+# 起動:  fastapi dev main.py     (開発サーバー。ホットリロード付き)
+# → http://127.0.0.1:8000/docs にSwagger UIが自動生成される
+# 試す:  curl -X POST http://127.0.0.1:8000/employees
+#              -H "Content-Type: application/json" -d '{"name":"佐藤"}'</code></pre>
+
+<h3 id="s16-7">16.7 (g) pandasでデータ集計の触り</h3>
+<p><strong>pandas</strong>はデータ分析の中核ライブラリで、<strong>DataFrame(データフレーム)</strong>という「メモリ上のテーブル」を操作します(<code>pip install pandas</code>)。T-SQL使いには「SELECT文をメソッドチェーンで書く道具」と説明するのが一番早いでしょう。</p>
+<p class="code-caption">pandas集計 — T-SQLとの対比コメント付き</p>
+<pre><code>import pandas as pd
+
+df = pd.read_csv("sales.csv")             # CSV → DataFrame(read_sqlでDBから直接も可)
+# pyodbc接続からそのまま: df = pd.read_sql("SELECT * FROM sales", conn)
+
+print(df.head())                          # 先頭5行 = SELECT TOP 5 *
+print(df.dtypes)                          # 各列の型 = sp_columns的な確認
+
+# WHERE:      SELECT * FROM sales WHERE amount &gt;= 100000 AND dept = '営業'
+high = df[(df["amount"] &gt;= 100_000) &amp; (df["dept"] == "営業")]
+
+# 列の選択:   SELECT dept, amount FROM ...
+sub = df[["dept", "amount"]]
+
+# 計算列:     SELECT *, amount * 0.1 AS tax FROM ...
+df["tax"] = df["amount"] * 0.1
+
+# GROUP BY:   SELECT dept, SUM(amount) AS total, AVG(amount) AS avg_amt,
+#                    COUNT(*) AS cnt FROM sales GROUP BY dept
+summary = (df.groupby("dept")
+             .agg(total=("amount", "sum"),
+                  avg_amt=("amount", "mean"),
+                  cnt=("amount", "size"))
+             .reset_index()
+             .sort_values("total", ascending=False))   # ORDER BY total DESC
+print(summary)
+#    dept    total   avg_amt  cnt
+# 0  営業   320000  160000.0    2
+# 1  開発    80000   80000.0    1
+
+# JOIN:       SELECT ... FROM sales s INNER JOIN dept_master d ON s.dept = d.dept
+master = pd.DataFrame({"dept": ["営業", "開発"], "manager": ["田中", "伊藤"]})
+joined = df.merge(master, on="dept", how="inner")      # how="left"等も指定可
+
+# PIVOT(月×部署のクロス集計)
+df["month"] = pd.to_datetime(df["date"]).dt.month
+pivot = df.pivot_table(index="dept", columns="month",
+                       values="amount", aggfunc="sum", fill_value=0)
+
+summary.to_csv("summary.csv", index=False, encoding="utf-8-sig")   # Excelで開ける形で保存
+summary.to_excel("summary.xlsx", index=False)                      # 直接Excelにも(openpyxl使用)</code></pre>
+<div class="note">
+<p>「DBでやるべき集計はDB(SQL)で、取り出した後の柔軟な加工・結合・Excel出力はpandasで」という分担が実務の勘所です。数百万行程度まではpandasで快適に扱えます。さらに大規模・高速が必要ならPolarsという新世代ライブラリもあります(第19章)。</p>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec17">
+<h2>17. コーディング規約</h2>
+
+<h3 id="s17-1">17.1 PEPとは何か</h3>
+<p><strong>PEP(Python Enhancement Proposal)</strong>は、Pythonの新機能・プロセス・情報を公式に提案/記録する文書です。番号で呼ばれ、言語の歴史そのものでもあります。代表例:<strong>PEP 8</strong>(スタイルガイド)、<strong>PEP 20</strong>(The Zen of Python)、<strong>PEP 484</strong>(型ヒント)、<strong>PEP 750</strong>(t-string)。仕様の一次情報として <a target="_blank" rel="noopener" href="https://peps.python.org/">peps.python.org</a> で全文が読めます。C#で言えば言語仕様書+デザインノート+.NET API設計ガイドラインを兼ねた存在です。</p>
+
+<h3 id="s17-2">17.2 PEP 8詳説</h3>
+<p>PEP 8はPython公式のスタイルガイドで、事実上すべての現場がこれに従います。要点:</p>
+<div class="table-wrap">
+<table>
+  <tr><th>項目</th><th>PEP 8の規則</th><th>例</th></tr>
+  <tr><td>インデント</td><td>スペース4つ(タブ不可)</td><td>—</td></tr>
+  <tr><td>1行の長さ</td><td>最大79文字(現場ではツール設定で88〜120も一般的)</td><td>—</td></tr>
+  <tr><td>変数・関数</td><td>snake_case(小文字+アンダースコア)</td><td><code>total_price</code>, <code>get_user()</code></td></tr>
+  <tr><td>クラス</td><td>PascalCase</td><td><code>SalesReport</code></td></tr>
+  <tr><td>定数</td><td>UPPER_SNAKE_CASE</td><td><code>MAX_RETRY = 3</code></td></tr>
+  <tr><td>非公開(内部用)</td><td>アンダースコア1つで開始</td><td><code>_internal_cache</code></td></tr>
+  <tr><td>空行</td><td>トップレベルの関数/クラス間は2行、メソッド間は1行</td><td>—</td></tr>
+  <tr><td>演算子の空白</td><td>二項演算子の両側に1つ(<code>x = a + b</code>)。キーワード引数の<code>=</code>は空白なし(<code>f(x=1)</code>)</td><td>—</td></tr>
+  <tr><td>import</td><td>ファイル先頭に。標準ライブラリ→サードパーティ→自作の3グループ順。1行1モジュール</td><td>—</td></tr>
+  <tr><td>比較</td><td><code>is None</code> を使う / 真偽値と<code>== True</code>で比較しない / 空チェックは <code>if not items:</code></td><td>—</td></tr>
+</table>
+</div>
+<div class="compare">
+<p>C#の規約(メソッドはPascalCase、ローカルはcamelCase)と<strong>命名が根本的に違う</strong>点に注意してください。C#の癖で <code>GetUser()</code>/<code>totalPrice</code> と書くと、Pythonコードとしては一目で「よそ者」に見えます。郷に入っては郷に従え——<code>get_user()</code>/<code>total_price</code> です。</p>
+</div>
+
+<h3 id="s17-3">17.3 ruff / black と自動整形のVS Code設定</h3>
+<p>スタイルは人間が暗記するものではなく、ツールに強制させるのが現代の常識です。</p>
+<ul>
+  <li><strong>Ruff(ラフ)</strong> — Rust製の超高速リンター兼フォーマッタ。従来のflake8(検査)+isort(import並べ替え)+black(整形)の機能をほぼ1つで置き換え、<strong>2026年時点の第一選択</strong>。<code>pip install ruff</code> → <code>ruff check .</code>(検査)/ <code>ruff format .</code>(整形)。</li>
+  <li><strong>Black(ブラック)</strong> — 「設定項目がない」ことで議論を根絶した定番フォーマッタ。Ruffのformat機能はBlack互換。既存プロジェクトで現役。</li>
+</ul>
+<p class="code-caption">VS Code設定(.vscode/settings.json)— 保存時に自動整形</p>
+<pre><code>{
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  },
+  "python.analysis.typeCheckingMode": "basic"
+}</code></pre>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec18">
+<h2>18. テスト</h2>
+
+<h3 id="s18-1">18.1 pytestの最小例とassert</h3>
+<p>標準の <code>unittest</code>(JUnit系の作法)もありますが、現在のデファクトは<strong>pytest</strong>です(<code>pip install pytest</code>)。特徴は「<strong>素の <code>assert</code> 文だけでテストが書ける</strong>」こと。</p>
+<p class="code-caption">test_calc.py — pytestの最小構成</p>
+<pre><code># 規約:ファイル名は test_*.py、関数名は test_* で始める(自動発見される)
+from calc import tax_included    # テスト対象(第9章の関数)
+
+def test_tax_included_default():
+    assert tax_included(1000) == 1100          # ただのassert文。Assert.AreEqual不要
+
+def test_tax_included_rounding():
+    assert tax_included(999) == 1098           # 端数切り捨ての確認
+
+def test_negative_price_raises():
+    import pytest
+    with pytest.raises(ValueError):            # 例外の発生を検証
+        tax_included(-1)
+
+import pytest
+
+@pytest.mark.parametrize("price, expected", [  # パラメタライズドテスト
+    (0, 0),
+    (100, 110),
+    (12345, 13579),
+])
+def test_tax_many(price, expected):
+    assert tax_included(price) == expected</code></pre>
+<p class="code-caption">実行(PowerShell)</p>
+<pre><code>PS&gt; pytest -v
+test_calc.py::test_tax_included_default PASSED
+test_calc.py::test_tax_many[0-0] PASSED
+...
+========== 6 passed in 0.03s ==========
+# 失敗時は assert の左右の値が展開表示され、原因が一目で分かる</code></pre>
+
+<h3 id="s18-2">18.2 フィクスチャの触り</h3>
+<p><strong>フィクスチャ(fixture)</strong>は「テストが必要とする前提(DB接続・一時ファイル・テストデータ)」を用意・後始末する仕組みです。テスト関数の<strong>引数名に書くだけで注入される</strong>のが特徴(MSTestのTestInitialize+DIのイメージ)。</p>
+<p class="code-caption">フィクスチャの例</p>
+<pre><code>import pytest, sqlite3
+
+@pytest.fixture
+def db():
+    conn = sqlite3.connect(":memory:")            # 準備(Arrange):メモリ上DB
+    conn.execute("CREATE TABLE emp (name TEXT)")
+    conn.execute("INSERT INTO emp VALUES ('佐藤')")
+    yield conn                                    # ← ここでテスト本体に渡す
+    conn.close()                                  # 後始末(yieldの後=Teardown)
+
+def test_count(db):                               # 引数名 db でフィクスチャが注入される
+    cur = db.execute("SELECT COUNT(*) FROM emp")
+    assert cur.fetchone()[0] == 1
+
+# 組み込みフィクスチャの例: tmp_path(テスト用一時フォルダが自動で貰える)
+def test_write_file(tmp_path):
+    p = tmp_path / "out.txt"
+    p.write_text("hello", encoding="utf-8")
+    assert p.read_text(encoding="utf-8") == "hello"</code></pre>
+</section>
+
+<!-- ============================================================ -->
+<section id="sec19">
+<h2>19. エコシステムと学習リソース</h2>
+
+<h3 id="s19-1">19.1 分野別ライブラリ地図</h3>
+<div class="table-wrap">
+<table>
+  <tr><th>分野</th><th>主要ライブラリ</th><th>ひとこと</th></tr>
+  <tr><td>Webフレームワーク</td><td><strong>Django</strong> / <strong>FastAPI</strong> / Flask</td><td>Djangoはフルスタック(管理画面・ORM込み、ASP.NET MVC級)、FastAPIはAPI特化のモダン軽量、Flaskは老舗マイクロ</td></tr>
+  <tr><td>データ処理</td><td><strong>pandas</strong> / <strong>NumPy</strong> / Polars</td><td>NumPyが数値配列の土台、pandasが表操作、Polarsは高速な新世代</td></tr>
+  <tr><td>可視化</td><td>matplotlib / seaborn / Plotly</td><td>グラフ描画。PlotlyはインタラクティブHTML出力</td></tr>
+  <tr><td>AI・機械学習</td><td><strong>PyTorch</strong> / scikit-learn / Hugging Face Transformers</td><td>深層学習はPyTorchが研究・実務とも主流。古典的MLはscikit-learn</td></tr>
+  <tr><td>LLM連携</td><td>openai / anthropic / LangChain</td><td>生成AIのAPIクライアントとオーケストレーション</td></tr>
+  <tr><td>DB接続</td><td>pyodbc / <strong>mssql-python</strong> / SQLAlchemy / psycopg</td><td>SQL Serverは16章参照。PostgreSQLはpsycopg</td></tr>
+  <tr><td>Excel/Office自動化</td><td><strong>openpyxl</strong> / xlwings / python-docx</td><td>xlwingsは起動中のExcelをCOM経由で操作(VBA代替)</td></tr>
+  <tr><td>GUI</td><td>Tkinter(標準)/ PySide6 / Flet</td><td>デスクトップアプリ。本格派はPySide6(Qt)</td></tr>
+  <tr><td>スクレイピング</td><td>requests + BeautifulSoup / Playwright</td><td>Playwrightはブラウザ自動操作(E2Eテストにも)</td></tr>
+  <tr><td>タスク自動化</td><td>schedule / APScheduler / Airflow</td><td>定期実行。本格ワークフローはAirflow(タスクスケジューラの発展形)</td></tr>
+  <tr><td>テスト/品質</td><td>pytest / ruff / mypy / coverage</td><td>第17・18章参照</td></tr>
+  <tr><td>配布</td><td>PyInstaller / uv</td><td>PyInstallerで単一exe化(Python未導入PCでも動く)</td></tr>
+</table>
+</div>
+
+<h3 id="s19-2">19.2 公式ドキュメントとコミュニティ</h3>
+<ul>
+  <li><strong>公式チュートリアル(日本語)</strong> — <a target="_blank" rel="noopener" href="https://docs.python.org/ja/3/tutorial/">docs.python.org/ja/3/tutorial/</a>:公式入門。本ガイドの次に通読する価値あり</li>
+  <li><strong>公式ライブラリリファレンス(日本語)</strong> — <a target="_blank" rel="noopener" href="https://docs.python.org/ja/3/library/">docs.python.org/ja/3/library/</a>:標準ライブラリの全API。「困ったらまずここ」</li>
+  <li><strong>PyPI</strong> — <a target="_blank" rel="noopener" href="https://pypi.org/">pypi.org</a>:パッケージ検索(NuGet Galleryに相当)</li>
+  <li><strong>PEP一覧</strong> — <a target="_blank" rel="noopener" href="https://peps.python.org/">peps.python.org</a>:言語仕様の一次情報</li>
+  <li><strong>Real Python</strong> — <a target="_blank" rel="noopener" href="https://realpython.com/">realpython.com</a>:英語だが最高品質のチュートリアル群</li>
+  <li><strong>Microsoft Learn: SQL Server用Pythonドライバ</strong> — <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/sql/connect/python/">learn.microsoft.com/ja-jp/sql/connect/python/</a>:pyodbc/mssql-pythonの公式ガイド</li>
+  <li><strong>コミュニティ</strong> — PyCon JP(国内最大のカンファレンス)、python.jp(日本語ポータル)、Stack Overflow、connpass上の各地Python勉強会</li>
+</ul>
+
+<div class="note">
+<p><strong>学習ロードマップの提案(本ガイド読了後)</strong>:(1) 手元の反復作業(CSV整形・ファイル整理)をPython化する →(2) pyodbcで業務DBの読み取りツールを作る →(3) pandasでExcelレポート自動生成 →(4) FastAPIで社内向けAPI →(5) 型ヒント+pytest+ruffで「保守できるコード」に仕上げる。<strong>自分の業務課題を素材にする</strong>のが最速の上達法です。</p>
+</div>
+</section>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+
+<footer>
+  <p>作成日: 2026年7月 | 対象バージョン: Python 3.14(3.14.6)</p>
+  <p>確認した主な公式ドキュメント:
+    <a target="_blank" rel="noopener" href="https://docs.python.org/ja/3/">Python公式ドキュメント</a> /
+    <a target="_blank" rel="noopener" href="https://www.python.org/downloads/">python.org Downloads</a> /
+    <a target="_blank" rel="noopener" href="https://docs.python.org/3/whatsnew/3.14.html">What's New In Python 3.14</a> /
+    <a target="_blank" rel="noopener" href="https://docs.python.org/3/using/windows.html">Using Python on Windows</a> /
+    <a target="_blank" rel="noopener" href="https://peps.python.org/">PEP Index</a> /
+    <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/sql/connect/python/">Microsoft Learn: Python SQL Driver</a> /
+    <a target="_blank" rel="noopener" href="https://docs.astral.sh/uv/">uv Documentation</a> /
+    <a target="_blank" rel="noopener" href="https://docs.sqlalchemy.org/">SQLAlchemy</a> /
+    <a target="_blank" rel="noopener" href="https://fastapi.tiangolo.com/ja/">FastAPI</a> /
+    <a target="_blank" rel="noopener" href="https://pandas.pydata.org/docs/">pandas</a>
+  </p>
+  <p>プログラミング言語学習ガイド — Python編</p>
+</footer>
+
+</div>
+</body>
+</html>

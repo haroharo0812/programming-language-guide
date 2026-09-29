@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeScript 完全ガイド | プログラミング言語学習ガイド</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="container">
+
+<nav class="site-nav" id="top">
+  <a href="index.html">🏠 総合インデックス</a>
+  <a href="fundamentals.html">共通基礎</a>
+  <a href="csharp.html">C#</a>
+  <a href="python.html">Python</a>
+  <a href="javascript.html">JavaScript</a>
+  <a href="typescript.html" class="current">TypeScript</a>
+  <a href="java.html">Java</a>
+  <a href="go.html">Go</a>
+  <a href="rust.html">Rust</a>
+</nav>
+
+<header class="lang-header">
+  <h1>TypeScript</h1>
+  <p class="subtitle">JavaScriptに「型」を与えた、C#の父によるMicrosoft製言語 — 大規模開発を安全にする静的型付けのすべて</p>
+  <div class="meta">
+    <span class="version-badge">最新安定版: TypeScript 6.0</span>
+    <span class="version-badge">TypeScript 7.0(Go製ネイティブ版)RC公開中</span>
+    <span class="version-badge">2026年7月時点</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#ch1">TypeScriptとは</a>
+      <ol>
+        <li><a href="#ch1-1">誕生の背景 — 大規模JavaScript開発の破綻</a></li>
+        <li><a href="#ch1-2">「JavaScriptのスーパーセット」の正確な意味</a></li>
+        <li><a href="#ch1-3">最重要概念 — 型は実行時に消える(型消去)</a></li>
+        <li><a href="#ch1-4">バージョン史とネイティブコンパイラ(TypeScript 7 / tsgo)</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch2">コンパイルの仕組み</a>
+      <ol>
+        <li><a href="#ch2-1">tscとトランスパイル</a></li>
+        <li><a href="#ch2-2">型チェックとコード生成の分離</a></li>
+        <li><a href="#ch2-3">ソースマップ</a></li>
+        <li><a href="#ch2-4">C#のコンパイルとの本質的な違い</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch3">環境構築(Windows)</a>
+      <ol>
+        <li><a href="#ch3-1">Node.jsとTypeScriptのインストール</a></li>
+        <li><a href="#ch3-2">tsconfig.jsonの主要オプション</a></li>
+        <li><a href="#ch3-3">VS CodeとTypeScript</a></li>
+        <li><a href="#ch3-4">手軽な実行方法 — tsx / Node.js直接実行</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch4">基本の型注釈</a>
+      <ol>
+        <li><a href="#ch4-1">プリミティブ型</a></li>
+        <li><a href="#ch4-2">配列とタプル</a></li>
+        <li><a href="#ch4-3">any / unknown / never / void の違い</a></li>
+        <li><a href="#ch4-4">型推論 — 書かなくていい場面</a></li>
+        <li><a href="#ch4-5">リテラル型とconstアサーション</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch5">オブジェクトの型</a>
+      <ol>
+        <li><a href="#ch5-1">interfaceとtypeエイリアス</a></li>
+        <li><a href="#ch5-2">オプショナル・readonly・インデックスシグネチャ</a></li>
+        <li><a href="#ch5-3">構造的型付け — C#との最大の違い</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch6">関数の型</a>
+      <ol>
+        <li><a href="#ch6-1">引数と戻り値の型</a></li>
+        <li><a href="#ch6-2">省略可能引数・デフォルト・レスト引数</a></li>
+        <li><a href="#ch6-3">関数型の記法とオーバーロード</a></li>
+        <li><a href="#ch6-4">voidとundefined、thisの型付け</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch7">ユニオン型と絞り込み</a>
+      <ol>
+        <li><a href="#ch7-1">ユニオン型とインターセクション型</a></li>
+        <li><a href="#ch7-2">型ガードによる絞り込み</a></li>
+        <li><a href="#ch7-3">判別可能ユニオン(タグ付きユニオン)</a></li>
+        <li><a href="#ch7-4">ユーザー定義型ガードとsatisfies</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch8">null安全</a>
+      <ol>
+        <li><a href="#ch8-1">strictNullChecksとundefined/null</a></li>
+        <li><a href="#ch8-2">オプショナルチェーンとnull合体演算子</a></li>
+        <li><a href="#ch8-3">非nullアサーション(!)の危険性</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch9">クラス</a>
+      <ol>
+        <li><a href="#ch9-1">クラスの基本と型注釈</a></li>
+        <li><a href="#ch9-2">アクセス修飾子とパラメータプロパティ</a></li>
+        <li><a href="#ch9-3">implements・abstract・getter/setter</a></li>
+        <li><a href="#ch9-4">privateと#(ECMAScriptプライベート)の違い</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch10">ジェネリクス</a>
+      <ol>
+        <li><a href="#ch10-1">型パラメータの基本</a></li>
+        <li><a href="#ch10-2">型制約(extends)とデフォルト型引数</a></li>
+        <li><a href="#ch10-3">ジェネリック関数・インターフェース・クラス</a></li>
+        <li><a href="#ch10-4">実用パターン</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch11">高度な型 — 型レベルプログラミング</a>
+      <ol>
+        <li><a href="#ch11-1">keyofとtypeof(型文脈)</a></li>
+        <li><a href="#ch11-2">インデックスアクセス型</a></li>
+        <li><a href="#ch11-3">条件型とinfer</a></li>
+        <li><a href="#ch11-4">マップ型</a></li>
+        <li><a href="#ch11-5">テンプレートリテラル型</a></li>
+        <li><a href="#ch11-6">組み込みユーティリティ型 全網羅</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch12">enumとconst enum</a>
+      <ol>
+        <li><a href="#ch12-1">数値enumと文字列enum</a></li>
+        <li><a href="#ch12-2">const enumと実行時コード</a></li>
+        <li><a href="#ch12-3">現代の推奨 — リテラルユニオン型との使い分け</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch13">モジュールと宣言ファイル</a>
+      <ol>
+        <li><a href="#ch13-1">import / export(ESM)</a></li>
+        <li><a href="#ch13-2">型のみのimport(import type)</a></li>
+        <li><a href="#ch13-3">.d.tsファイルとDefinitelyTyped(@types/)</a></li>
+        <li><a href="#ch13-4">declareとアンビエント宣言</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch14">非同期の型付け</a>
+      <ol>
+        <li><a href="#ch14-1">Promise&lt;T&gt;とasync関数の戻り値型</a></li>
+        <li><a href="#ch14-2">Awaited&lt;T&gt;</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch15">tsconfig実践</a>
+      <ol>
+        <li><a href="#ch15-1">strict系フラグ全解説</a></li>
+        <li><a href="#ch15-2">パスエイリアスとプロジェクト参照</a></li>
+        <li><a href="#ch15-3">ビルドツールとの関係 — esbuild / Vite / tsgo</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch16">実装例集</a>
+      <ol>
+        <li><a href="#ch16-1">型安全な電卓関数</a></li>
+        <li><a href="#ch16-2">CSVパーサ(型ガード活用)</a></li>
+        <li><a href="#ch16-3">node-mssqlでSQL Server接続CRUD</a></li>
+        <li><a href="#ch16-4">fetch + zodによる実行時バリデーション</a></li>
+        <li><a href="#ch16-5">Express APIに型を付ける</a></li>
+      </ol>
+    </li>
+    <li><a href="#ch17">C#開発者のためのTypeScript早見表</a></li>
+    <li><a href="#ch18">コーディング規約とツール</a></li>
+    <li><a href="#ch19">エコシステムと学習リソース</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="ch1">
+<h2>1. TypeScriptとは</h2>
+
+<p><strong>TypeScript</strong>(タイプスクリプト)は、Microsoftが開発・保守するオープンソースのプログラミング言語です。一言で表すなら「<strong>JavaScriptに静的型付け(static typing)を追加した言語</strong>」であり、書いたコードはコンパイルによって標準のJavaScriptに変換されて実行されます。</p>
+
+<p>設計者は<strong>Anders Hejlsberg</strong>(アンダース・ヘルスバーグ)。Turbo Pascal、Delphi、そして<strong>C#</strong>を設計した、まさに「C#の父」その人です。2012年の初公開以来、Hejlsberg自身が現在もTypeScriptチームを率いています。C#経験者がTypeScriptのコードを見ると「どこかで見た文法だ」と感じる箇所が多いのは偶然ではなく、同じ設計者による意図的な類似です。</p>
+
+<div class="compare">
+C#とTypeScriptは同じAnders Hejlsbergの設計であるため、クラス構文・ジェネリクス・async/await・アクセス修飾子など、表面上の文法は驚くほど似ています。ただし土台がまったく異なります。C#は.NETランタイム上で動く独立した言語ですが、TypeScriptは「JavaScriptに被せた型の層」であり、実行されるのはあくまでJavaScriptです。この違いが本ガイド全体を貫くテーマになります。
+</div>
+
+<h3 id="ch1-1">1.1 誕生の背景 — 大規模JavaScript開発の破綻</h3>
+
+<p>2000年代後半、Webアプリケーションの大規模化に伴い、Microsoft社内でも数十万行規模のJavaScriptコードベース(Office Web Apps、Bingなど)が生まれていました。しかしJavaScriptは元々「Webページに小さな動きを付ける」ために設計された言語で、次の問題が深刻化していました。</p>
+
+<ul>
+  <li><strong>型がないため、関数に何を渡せばよいか読み解けない</strong> — 引数の仕様はコメントか、実装を読むしかない</li>
+  <li><strong>タイプミスが実行するまで発見できない</strong> — <code>user.naem</code> と書いても、その行が実行される瞬間まで誰も気づかない</li>
+  <li><strong>リファクタリングが事実上不可能</strong> — 関数名を変更したとき、影響範囲をツールが特定できない</li>
+  <li><strong>IDEの支援が効かない</strong> — 型情報がないため、補完・定義ジャンプ・呼び出し元検索が不正確</li>
+</ul>
+
+<p>C#やJavaでは当たり前だったこれらのツール支援をJavaScriptの世界に持ち込むために生まれたのがTypeScriptです。2012年10月にバージョン0.8が公開され、2014年頃からGoogleのAngularチームが採用したことで一気に普及。現在ではフロントエンド開発の事実上の標準言語となり、Stack Overflow等の開発者調査でも常に利用率・人気の上位に位置しています。</p>
+
+<div class="note">
+<p><strong>T-SQLとの意外な共通点:</strong> SQL Serverで <code>CREATE TABLE</code> するとき、各列に <code>INT</code> や <code>NVARCHAR(50)</code> と型を宣言しますよね。型を宣言しておけば、文字列を数値列にINSERTしようとした瞬間にエラーで弾かれます。TypeScriptがJavaScriptに対してやっているのは、まさにこの「事前の型宣言による安全確保」です。</p>
+</div>
+
+<h3 id="ch1-2">1.2 「JavaScriptのスーパーセット」の正確な意味</h3>
+
+<p>TypeScriptは「JavaScriptの<strong>スーパーセット</strong>(superset:上位互換)」と説明されます。これは次のことを意味します。</p>
+
+<ul>
+  <li><strong>すべての正しいJavaScriptコードは、そのまま正しいTypeScriptコードでもある</strong>。拡張子を <code>.js</code> から <code>.ts</code> に変えるだけでTypeScriptとして扱えます(型エラーの警告は出るかもしれませんが、言語として不正にはなりません)</li>
+  <li>TypeScriptはJavaScriptに<strong>型注釈(type annotation)</strong>、<strong>interface</strong>、<strong>ジェネリクス</strong>、<strong>enum</strong> などの構文を「追加」した言語である</li>
+  <li>したがって、JavaScriptの文法知識(変数、関数、オブジェクト、配列、クラス、Promise…)はすべてTypeScriptでそのまま通用する</li>
+</ul>
+
+<p class="code-caption">同じ関数のJavaScript版とTypeScript版 — 追加されているのは型注釈だけ</p>
+<pre><code>// JavaScript(javascript.html で学んだ書き方)
+function add(a, b) {
+  return a + b;
+}
+
+// TypeScript — 「: number」という型注釈が追加されただけ
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+add(1, 2);      // OK → 3
+add("1", "2");  // エラー: Argument of type 'string' is not
+                // assignable to parameter of type 'number'.
+// JavaScriptなら "12" という文字列連結が黙って起きるバグが、
+// TypeScriptならコンパイル時(=エディタ上で即座)に検出される</code></pre>
+
+<p>先にjavascript.htmlを読んだ方は「JavaScriptの上に型を書き足すだけ」と理解してください。本ページではJavaScript由来の文法(let/const、アロー関数、分割代入など)は既知として、TypeScriptが「追加」した部分に集中します。</p>
+
+<h3 id="ch1-3">1.3 最重要概念 — 型は実行時に消える(型消去)</h3>
+
+<p>TypeScriptを理解するうえで<strong>最も重要な概念</strong>がこれです。TypeScriptの型注釈は、コンパイル時にすべて<strong>削除</strong>されます。これを<strong>型消去(type erasure)</strong>と呼びます。</p>
+
+<p class="code-caption">コンパイル前(TypeScript)とコンパイル後(JavaScript)</p>
+<pre><code>// ─── 入力: greeting.ts ───
+interface User {
+  name: string;
+  age: number;
+}
+
+function greet(user: User): string {
+  return `こんにちは、${user.name}さん`;
+}
+
+// ─── 出力: greeting.js(tscの変換結果)───
+function greet(user) {
+  return `こんにちは、${user.name}さん`;
+}
+// interface User は跡形もなく消える。型注釈も消える。
+// 実行されるのはこの「型のないJavaScript」である</code></pre>
+
+<p>この事実から、次の重要な帰結が導かれます。</p>
+
+<ul>
+  <li><strong>型チェックは開発時・コンパイル時のみ</strong>。実行時には型による保護は一切ない</li>
+  <li><strong>実行時パフォーマンスへの影響はゼロ</strong>。型をどれだけ精密に書いても、生成されるJavaScriptは同じ</li>
+  <li><strong>外部から来るデータ(APIレスポンス、ファイル、DB)には型の保証が及ばない</strong>。「この変数は <code>User</code> 型のはず」とTypeScriptに伝えても、実行時に本当にそうかは検証されない(対策は<a href="#ch16-4">16.4 zodによる実行時バリデーション</a>で扱います)</li>
+  <li><code>typeof x === "User"</code> のような「実行時に型名を調べる」ことはできない(<code>interface</code> は実行時に存在しないため)</li>
+</ul>
+
+<div class="compare">
+C#では <code>typeof(User)</code> や <code>obj is User</code>、リフレクションのように、型情報が実行時にも生きていて問い合わせできます(具現化された型システム)。TypeScriptの型はコンパイル後に消滅するため、実行時の型検査には使えません。C#の感覚で「実行時に型で分岐しよう」と考えると壁に当たります。実行時の判定にはJavaScriptの機構(typeof / instanceof / プロパティ検査)を使い、TypeScriptはそれを「型の絞り込み」として理解してくれる、という関係です(第7章)。
+</div>
+
+<h3 id="ch1-4">1.4 バージョン史とネイティブコンパイラ(TypeScript 7 / tsgo)</h3>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>バージョン</th><th>時期</th><th>主な出来事・機能</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>0.8(初公開)</td><td>2012年10月</td><td>Anders Hejlsbergにより発表。クラス・モジュール・型注釈</td></tr>
+    <tr><td>1.0</td><td>2014年4月</td><td>正式リリース。Visual Studio統合</td></tr>
+    <tr><td>2.0</td><td>2016年9月</td><td><strong>strictNullChecks</strong>(null安全)、タグ付きユニオン</td></tr>
+    <tr><td>2.8</td><td>2018年3月</td><td>条件型(Conditional Types)— 型レベルプログラミングの幕開け</td></tr>
+    <tr><td>3.7</td><td>2019年11月</td><td>オプショナルチェーン(?.)、null合体(??)</td></tr>
+    <tr><td>4.1</td><td>2020年11月</td><td>テンプレートリテラル型</td></tr>
+    <tr><td>4.9</td><td>2022年11月</td><td><strong>satisfies</strong> 演算子</td></tr>
+    <tr><td>5.0</td><td>2023年3月</td><td>ECMAScript標準デコレータ、const型パラメータ</td></tr>
+    <tr><td>5.5〜5.9</td><td>2024〜2025年</td><td>推論された型述語、Iteratorヘルパ型、<code>import defer</code> など漸進的改善</td></tr>
+    <tr><td><strong>6.0</strong></td><td>2026年3月</td><td><strong>現行の最新安定版</strong>。target/libにes2025追加、Temporal API組み込み型、--stableTypeOrdering。従来のJavaScript実装(コードネームStrada)による最後のメジャー版</td></tr>
+    <tr><td><strong>7.0</strong></td><td>2026年(RC公開中)</td><td><strong>Go言語による完全書き直し(コードネームProject Corsa、通称tsgo)</strong>。2026年6月にRC公開、GA間近。型チェックが約10倍高速化</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4>ネイティブコンパイラ移植(Project Corsa / tsgo)の現状 — 2026年7月時点</h4>
+
+<p>TypeScriptのコンパイラ <code>tsc</code> は、長年「TypeScript自身で書かれ、JavaScriptとして実行される」プログラムでした。JavaScriptはJIT実行のため、巨大プロジェクトでは型チェックに数十秒〜数分かかることが課題でした。</p>
+
+<p>2025年3月、Microsoftは<strong>コンパイラと言語サービス全体をGo言語へ移植する</strong>計画(内部コードネーム<strong>Project Corsa</strong>)を発表。Anders Hejlsberg自身が移植を主導しました。この成果物が<strong>TypeScript 7.0</strong>です。</p>
+
+<ul>
+  <li><strong>2026年3月:</strong> TypeScript 6.0リリース。従来実装(コードネームStrada)の最終メジャー版で、7.0への橋渡し(非推奨機能の整理・挙動の整合)を担う</li>
+  <li><strong>2026年4月:</strong> TypeScript 7.0 Beta公開。型チェックが<strong>6.0比で約10倍高速</strong>(ネイティブコード化+共有メモリ並列処理による)</li>
+  <li><strong>2026年6月18日:</strong> TypeScript 7.0 RC(リリース候補)公開。<code>tsc</code> という同じコマンド名で提供され、本番評価が推奨される段階に。GA(正式版)は2026年7月末頃と見込まれる</li>
+  <li>プレビュー期間中は <code>@typescript/native-preview</code> パッケージ(コマンド名 <code>tsgo</code>)として配布されていた</li>
+</ul>
+
+<div class="note">
+<p><strong>学習者への影響はほぼゼロです。</strong> 7.0は「同じ言語を、速いコンパイラで処理する」ものであり、言語仕様・型システム・tsconfig.jsonの書き方は6.0と互換です。本ガイドの内容は6.0/7.0のどちらでもそのまま通用します。VS Codeも順次ネイティブ版言語サービスへ切り替わり、大規模プロジェクトでの補完・エラー表示が劇的に速くなります。</p>
+</div>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch2">
+<h2>2. コンパイルの仕組み</h2>
+
+<h3 id="ch2-1">2.1 tscとトランスパイル</h3>
+
+<p>TypeScriptのコンパイラは <code>tsc</code>(TypeScript Compiler)というコマンドです。<code>tsc</code> が行う変換は、中間言語を生成するC#のコンパイルとは性質が異なり、<strong>高級言語から高級言語への変換</strong>です。これを<strong>トランスパイル(transpile)</strong>と呼びます(translate + compile の合成語)。</p>
+
+<p class="code-caption">tscの基本動作</p>
+<pre><code>tsc app.ts        # app.ts をチェックし、app.js を生成
+tsc               # tsconfig.json の設定に従いプロジェクト全体を変換
+tsc --noEmit      # 型チェックのみ実行し、JSファイルは生成しない
+tsc --watch       # ファイル変更を監視して自動再コンパイル</code></pre>
+
+<p><code>tsc</code> がやっていることは大きく2つです。</p>
+
+<ol>
+  <li><strong>型チェック(type checking)</strong> — 型注釈と型推論に基づき、矛盾(型エラー)を検出して報告する</li>
+  <li><strong>コード生成(emit)</strong> — 型注釈を取り除き、指定したJavaScriptバージョン(target)向けのJSコードを出力する。新しい構文(例:オプショナルチェーン)を古い環境向けに書き換える「ダウンレベル変換」も行う</li>
+</ol>
+
+<h3 id="ch2-2">2.2 型チェックとコード生成の分離</h3>
+
+<p>重要なのは、この2つが<strong>独立している</strong>ことです。TypeScriptは既定では、<strong>型エラーがあってもJavaScriptを出力します</strong>(型注釈を剥がすだけならエラーがあっても機械的に可能なため)。これはC#経験者には驚きの挙動でしょう。</p>
+
+<div class="compare">
+C#では、コンパイルエラーが1つでもあれば実行ファイル(アセンブリ)は生成されず、絶対に実行できません。TypeScriptでは「型エラー=警告に近いもの」であり、エラーがあってもJSは生成され、実行できてしまいます(<code>noEmitOnError</code> オプションで禁止可能)。これは「既存のJavaScriptを段階的にTypeScript化する」移行シナリオを支えるための意図的な設計です。逆に言えば、CI(継続的インテグレーション)で <code>tsc --noEmit</code> を必ず実行し、型エラーをビルド失敗として扱う運用が実務では必須です。
+</div>
+
+<p>この分離のもう一つの帰結として、近年は「<strong>コード生成は高速ツール(esbuild、SWC、Viteなど)に任せ、型チェックだけtscで行う</strong>」構成が主流です。型を剥がすだけなら型解析は不要で、極めて高速に処理できるためです(<a href="#ch15-3">15.3</a>で詳述)。</p>
+
+<h3 id="ch2-3">2.3 ソースマップ</h3>
+
+<p>実行されるのは変換後のJavaScriptなのに、デバッガで止めたいのは自分が書いたTypeScript — このギャップを埋めるのが<strong>ソースマップ(source map)</strong>です。<code>tsc --sourceMap</code>(またはtsconfigで <code>"sourceMap": true</code>)を指定すると <code>app.js.map</code> というファイルが生成され、「JSの何行目がTSの何行目に対応するか」の対応表が記録されます。</p>
+
+<p>VS Codeやブラウザの開発者ツールはこのマップを読み、<strong>TypeScriptのソース上でブレークポイントを置き、ステップ実行する</strong>体験を提供します。C#でいうPDBファイル(デバッグシンボル)に相当する仕組みだと考えてください。</p>
+
+<h3 id="ch2-4">2.4 C#のコンパイルとの本質的な違い</h3>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>観点</th><th>C#(csc / Roslyn)</th><th>TypeScript(tsc)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>変換先</td><td>IL(中間言語)→ JITで機械語</td><td>JavaScript(人間が読めるテキスト)</td></tr>
+    <tr><td>型情報の行方</td><td>アセンブリに保存され、<strong>実行時も存在</strong>(リフレクション可能)</td><td><strong>完全に消える</strong>(型消去)</td></tr>
+    <tr><td>エラー時の出力</td><td>生成されない</td><td>既定では生成される</td></tr>
+    <tr><td>実行環境</td><td>.NETランタイム(CLR)</td><td>ブラウザ / Node.js などのJSエンジン</td></tr>
+    <tr><td>実行時の型検査</td><td><code>is</code> / <code>as</code> / リフレクションが機能する</td><td>型注釈に基づく検査は不可能(JSの機構で代用)</td></tr>
+    <tr><td>デバッグ情報</td><td>PDBファイル</td><td>ソースマップ(.js.map)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="compare">
+C#の型はランタイムの一部ですが、TypeScriptの型は「開発者とツールのためのドキュメント兼検証ルール」であり、プログラムの動作には一切関与しません。TypeScriptの型システムがどれほど高度でも(第11章)、それはすべて「コンパイル時だけの世界」の話です。この一点を押さえると、TypeScriptのあらゆる設計判断が腑に落ちます。
+</div>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+<!-- ============================================================ -->
+<section id="ch3">
+<h2>3. 環境構築(Windows)</h2>
+
+<h3 id="ch3-1">3.1 Node.jsとTypeScriptのインストール</h3>
+
+<p>TypeScriptのコンパイラ自体がNode.js上で動くツールとして配布されているため、まず<strong>Node.js</strong>(JavaScript実行環境。javascript.html参照)が必要です。Windowsでは公式インストーラまたは <code>winget</code> で導入します。</p>
+
+<p class="code-caption">PowerShellでのセットアップ(管理者権限は不要)</p>
+<pre><code># 1. Node.js LTS版のインストール(未導入の場合)
+winget install OpenJS.NodeJS.LTS
+
+# 2. プロジェクトフォルダの作成と初期化
+mkdir my-ts-app
+cd my-ts-app
+npm init -y                        # package.json を生成
+
+# 3. TypeScriptをプロジェクトに導入(開発時依存)
+npm install --save-dev typescript
+
+# 4. tsconfig.json(コンパイラ設定ファイル)を生成
+npx tsc --init
+
+# 5. バージョン確認
+npx tsc --version                  # → Version 6.0.x</code></pre>
+
+<div class="note">
+<p><strong>npxとは:</strong> プロジェクト内(node_modules)にインストールされたコマンドを実行するnpm付属のツールです。TypeScriptはグローバル(<code>npm install -g</code>)にも入れられますが、<strong>プロジェクトごとにバージョンを固定できるローカルインストール+npx実行が実務の標準</strong>です。C#でいえば、プロジェクトの .csproj にSDKバージョンを固定するのに似た発想です。</p>
+</div>
+
+<h3 id="ch3-2">3.2 tsconfig.jsonの主要オプション</h3>
+
+<p><code>tsconfig.json</code> はプロジェクトのコンパイル設定ファイルで、C#の .csproj に相当します。<code>tsc --init</code> が生成するファイルには全オプションがコメント付きで並びますが、まず押さえるべきは以下です。</p>
+
+<p class="code-caption">実務的なtsconfig.jsonの例(Node.js向け)</p>
+<pre><code>{
+  "compilerOptions": {
+    "target": "es2022",            // 出力するJSの世代
+    "module": "nodenext",          // モジュール方式(Node.js向け)
+    "moduleResolution": "nodenext",
+    "outDir": "./dist",            // 出力先フォルダ
+    "rootDir": "./src",            // 入力元フォルダ
+    "strict": true,                // 厳格モード一括ON(必須!)
+    "esModuleInterop": true,       // CommonJSとの相互運用
+    "skipLibCheck": true,          // ライブラリの型定義の検査を省略
+    "forceConsistentCasingInFileNames": true,
+    "sourceMap": true              // デバッグ用ソースマップ
+  },
+  "include": ["src/**/*"]
+}</code></pre>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>オプション</th><th>意味</th><th>推奨値・備考</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>target</code></td><td>出力するJavaScriptのバージョン(es2017/es2022/es2025/esnext等)。これより新しい構文はダウンレベル変換される</td><td>実行環境が新しければ <code>es2022</code> 以上。TS 6.0では <code>es2025</code> も指定可</td></tr>
+    <tr><td><code>module</code></td><td>import/exportをどのモジュール方式で出力するか</td><td>Node.jsなら <code>nodenext</code>、バンドラ利用なら <code>esnext</code>(+ moduleResolution: bundler)</td></tr>
+    <tr><td><code>strict</code></td><td>strictNullChecks等の厳格チェック群を一括有効化</td><td><strong>常にtrue</strong>。詳細は<a href="#ch15-1">15.1</a></td></tr>
+    <tr><td><code>outDir</code> / <code>rootDir</code></td><td>出力先/入力元のフォルダ</td><td><code>dist</code> / <code>src</code> が慣例</td></tr>
+    <tr><td><code>lib</code></td><td>利用可能とみなす組み込みAPIの型(DOM、es2025等)</td><td>ブラウザ向けは <code>["es2022", "dom"]</code> など</td></tr>
+    <tr><td><code>declaration</code></td><td>型定義ファイル(.d.ts)も出力する</td><td>ライブラリ開発時にtrue</td></tr>
+    <tr><td><code>noEmit</code></td><td>JSを出力せず型チェックのみ</td><td>ビルドをVite等に任せる構成でtrue</td></tr>
+    <tr><td><code>esModuleInterop</code></td><td>CommonJS形式のパッケージを自然にimportできるようにする</td><td>true推奨</td></tr>
+    <tr><td><code>skipLibCheck</code></td><td>node_modules内の型定義ファイルの検査を省略し高速化</td><td>true推奨</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="ch3-3">3.3 VS CodeとTypeScript</h3>
+
+<p>エディタは<strong>Visual Studio Code一択</strong>です。理由は単純で、VS CodeはTypeScriptと同じMicrosoft製であり、TypeScript言語サービス(tsserver)を標準内蔵しているからです。拡張機能の追加なしで、次がすべて動きます。</p>
+
+<ul>
+  <li>型に基づく正確な補完(IntelliSense)</li>
+  <li>エラーの波線表示(保存前・リアルタイム)</li>
+  <li>F12で定義ジャンプ、Shift+F12で参照検索、F2で安全な一括リネーム</li>
+  <li>ホバーで型情報表示、クイックフィックス(import自動追加など)</li>
+</ul>
+
+<div class="note">
+<p><strong>実はJavaScriptの補完もTypeScript製:</strong> VS Codeで素のJavaScriptを書くときに効く補完・エラー検出も、内部ではTypeScript言語サービスが型推論を行って実現しています。つまりVS CodeユーザーはTypeScriptを書いていなくても、毎日TypeScriptの恩恵を受けています。Visual StudioでC#を書くときのIntelliSense体験(Roslynによる)の、Web世界版がTypeScriptだと言えます。</p>
+</div>
+
+<h3 id="ch3-4">3.4 手軽な実行方法 — tsx / Node.js直接実行</h3>
+
+<p>「tscでコンパイルしてからnodeで実行」は本番向けの手順で、学習や開発中はもっと手軽な方法が主流です。</p>
+
+<h4>(1) Node.jsによるTypeScript直接実行(型ストリッピング)— 現在の標準</h4>
+
+<p>Node.jsはv22.6で <code>--experimental-strip-types</code> フラグとしてTS直接実行を導入し、v23で既定有効化、そして<strong>現行LTSのNode.js 24以降では、.tsファイルをそのまま <code>node</code> コマンドで実行できます(型ストリッピングは安定機能扱い)</strong>。内部ではamaro(SWCベース)が型注釈を空白に置き換えてからV8で実行します。</p>
+
+<p class="code-caption">Node.jsでの直接実行(Node 24以降)</p>
+<pre><code>node app.ts       # そのまま動く。フラグ不要
+
+# 注意点:
+# ・型チェックは行われない(型を剥がすだけ)→ tsc --noEmit を併用する
+# ・enum、namespace、パラメータプロパティなど「実行時コードを生成する構文」は
+#   型剥がしだけでは動かない(--experimental-transform-types で変換可能)</code></pre>
+
+<h4>(2) tsx — 開発用ランナーの定番</h4>
+
+<p><strong>tsx</strong>はesbuildベースのTypeScript実行ツールで、古いNodeでも動き、watchモードが便利なため広く使われています(ちなみにReactの拡張子 .tsx とは別物です)。</p>
+
+<p class="code-caption">tsxでの実行</p>
+<pre><code>npm install --save-dev tsx
+npx tsx app.ts            # 即実行
+npx tsx watch app.ts      # 変更を検知して自動再実行</code></pre>
+
+<div class="warning">
+<p><strong>直接実行系はすべて「型チェックをしない」</strong>ことに注意してください。node/tsxは型注釈を捨てて実行するだけで、型エラーがあっても平気で動きます。開発中はVS Codeの波線が実質の型チェック、コミット前・CIでは <code>tsc --noEmit</code> を回す、という二段構えが標準プラクティスです。</p>
+</div>
+
+<h4>(3) Playground — インストール不要の試し場</h4>
+
+<p>ブラウザだけで試すなら公式の <strong>TypeScript Playground</strong>(<code>https://www.typescriptlang.org/play</code>)が最適です。左にTS、右に生成されるJSが並び、型消去を目で確認しながら学べます。本ガイドのコード例もPlaygroundに貼り付ければすぐ試せます。</p>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch4">
+<h2>4. 基本の型注釈</h2>
+
+<h3 id="ch4-1">4.1 プリミティブ型</h3>
+
+<p>型注釈(type annotation)は「<code>変数名: 型</code>」の形で書きます。C#の「<code>型 変数名</code>」と順序が逆(Pascal/Delphi流)である点にまず慣れてください。</p>
+
+<p class="code-caption">プリミティブ型の注釈</p>
+<pre><code>let userName: string = "佐藤";
+let age: number = 42;          // 整数も小数もすべて number(C#のint/doubleの区別はない)
+let isActive: boolean = true;
+let big: bigint = 9007199254740993n;  // 任意精度整数
+let sym: symbol = Symbol("id");
+
+// null と undefined もそれぞれ型を持つ
+let n: null = null;
+let u: undefined = undefined;
+
+age = "42";  // エラー: Type 'string' is not assignable to type 'number'.</code></pre>
+
+<div class="compare">
+C#の数値型は int / long / double / decimal と細分化されていますが、TypeScript(JavaScript)の数値は原則 <code>number</code> 1種類(64bit浮動小数点)です。金額計算での丸め誤差にはC#のdecimal同様の注意が必要で、正確な整数が必要なら <code>bigint</code> を使います。また型名はすべて小文字(<code>string</code>、<code>number</code>)です。大文字の <code>String</code> / <code>Number</code> はラッパーオブジェクト型で別物なので、型注釈には使わないでください。
+</div>
+
+<h3 id="ch4-2">4.2 配列とタプル</h3>
+
+<p class="code-caption">配列型 — 2つの記法</p>
+<pre><code>const scores: number[] = [90, 85, 78];        // 推奨されることが多い記法
+const names: Array&lt;string&gt; = ["田中", "鈴木"]; // ジェネリック記法(同じ意味)
+
+scores.push(100);   // OK
+scores.push("A");   // エラー: string は number[] に追加できない
+
+// 読み取り専用配列
+const fixed: readonly number[] = [1, 2, 3];
+fixed.push(4);      // エラー: readonly 配列に push は存在しない</code></pre>
+
+<p><strong>タプル(tuple)</strong>は「長さと各位置の型が固定された配列」です。C#の <code>ValueTuple</code>(<code>(string, int)</code>)に相当します。</p>
+
+<p class="code-caption">タプル型</p>
+<pre><code>// [名前, 年齢] のペア
+let person: [string, number] = ["佐藤", 42];
+person = [42, "佐藤"];   // エラー: 順序が違う
+
+// 要素に名前を付けられる(可読性のため。アクセスは添字)
+type Point = [x: number, y: number];
+
+// 分割代入と相性がよい
+const [name, age] = person;   // name: string, age: number と推論される
+
+// オプショナル要素・レスト要素も可能
+type Args = [string, number?, ...boolean[]];</code></pre>
+
+<h3 id="ch4-3">4.3 any / unknown / never / void の違い</h3>
+
+<p>この4つの特殊型の区別はTypeScript理解の要所です。</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>型</th><th>意味</th><th>代入</th><th>使いどころ</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>any</code></td><td>型チェックの<strong>放棄</strong>。何でも入り、何をしても許される</td><td>何でも入る/どこへでも入る</td><td>原則使わない(移行時の暫定措置のみ)</td></tr>
+    <tr><td><code>unknown</code></td><td>「型が不明」。何でも入るが、<strong>絞り込むまで何もできない</strong></td><td>何でも入る/どこへも入らない</td><td>外部データの受け口。anyの安全な代替</td></tr>
+    <tr><td><code>never</code></td><td>「値が存在しえない」。空集合の型</td><td>何も入らない/どこへでも入る</td><td>到達不能コード、網羅性チェック(7.3)</td></tr>
+    <tr><td><code>void</code></td><td>「戻り値がない」ことを表す関数専用の型</td><td>—</td><td>戻り値のない関数の戻り値型</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="warning">
+<p><strong>anyは「型システムからの脱出ハッチ」であり、伝染します。</strong> ある値がanyになると、そこから派生する計算・プロパティアクセスすべてが型チェックを素通りし、TypeScriptを使う意味が消えます。<code>JSON.parse()</code> の戻り値など言語側がanyを返す場面もあるため、「anyを受け取ったら即座にunknownか具体型に変換する」習慣をつけてください。ESLintの <code>no-explicit-any</code> ルールでの禁止が実務標準です(第18章)。</p>
+</div>
+
+<p class="code-caption">anyとunknownの決定的な違い</p>
+<pre><code>let a: any = JSON.parse('{"name":"佐藤"}');
+a.foo.bar.baz;          // コンパイルは通る → 実行時に TypeError で爆発
+
+let u: unknown = JSON.parse('{"name":"佐藤"}');
+u.name;                 // エラー: 'u' is of type 'unknown'.(触る前に検証せよ)
+
+// unknown は絞り込んでから使う(型ガード → 第7章)
+if (typeof u === "object" &amp;&amp; u !== null &amp;&amp; "name" in u) {
+  console.log((u as { name: string }).name);   // 検証済みなので安全
+}</code></pre>
+
+<p class="code-caption">neverの代表例</p>
+<pre><code>// 決して正常に return しない関数の戻り値は never
+function fail(message: string): never {
+  throw new Error(message);
+}
+
+// 全パターンを処理し尽くすと、残りは never になる(網羅性チェックに利用 → 7.3)</code></pre>
+
+<h3 id="ch4-4">4.4 型推論 — 書かなくていい場面</h3>
+
+<p>TypeScriptは強力な<strong>型推論(type inference)</strong>を持ち、初期値から型を自動で決定します。<strong>推論が効く場所には型注釈を書かないのが良いスタイル</strong>です(C#の <code>var</code> を積極活用する感覚に近い)。</p>
+
+<p class="code-caption">型推論の例</p>
+<pre><code>let count = 0;                 // number と推論(注釈不要)
+const title = "レポート";       // "レポート" というリテラル型に推論(constのため)
+const items = [1, 2, 3];       // number[] と推論
+
+// 戻り値も推論される(ただし公開APIでは明示推奨)
+function double(x: number) {   // 戻り値は number と推論
+  return x * 2;
+}
+
+// 注釈が必要な代表例:
+// (1) 初期値なしの宣言
+let result: string;
+// (2) 関数の引数(推論の材料がない)
+function greet(name: string) { /* ... */ }
+// (3) 後で別の型も入れたい場合
+let idOrName: number | string = 1;</code></pre>
+
+<h3 id="ch4-5">4.5 リテラル型とconstアサーション</h3>
+
+<p>TypeScriptでは「特定の値そのもの」を型にできます。これを<strong>リテラル型(literal type)</strong>と呼び、ユニオン型(第7章)と組み合わせるとC#のenum以上に手軽な列挙表現になります。</p>
+
+<p class="code-caption">リテラル型</p>
+<pre><code>// "GET" という文字列しか入らない型
+let method: "GET" = "GET";
+method = "POST";              // エラー
+
+// 実用形:リテラルのユニオンで選択肢を制限
+type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
+
+function request(url: string, method: HttpMethod) { /* ... */ }
+request("/api/users", "GET");    // OK(補完も効く)
+request("/api/users", "FETCH");  // エラー: '"FETCH"' は HttpMethod に代入不可</code></pre>
+
+<p><strong>constアサーション(<code>as const</code>)</strong>は、「この値全体を、可能な限り狭い読み取り専用の型として扱え」という指示です。</p>
+
+<p class="code-caption">as const の効果</p>
+<pre><code>const config1 = { retry: 3, mode: "fast" };
+// 推論: { retry: number; mode: string } — 広い型(再代入可能なので)
+
+const config2 = { retry: 3, mode: "fast" } as const;
+// 推論: { readonly retry: 3; readonly mode: "fast" } — 値そのものの型
+
+// 配列にも:
+const METHODS = ["GET", "POST"] as const;
+// 推論: readonly ["GET", "POST"]
+type Method = (typeof METHODS)[number];   // "GET" | "POST" を配列から導出(11章)</code></pre>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch5">
+<h2>5. オブジェクトの型</h2>
+
+<h3 id="ch5-1">5.1 interfaceとtypeエイリアス</h3>
+
+<p>オブジェクトの形(どんなプロパティを持つか)を定義する方法は2つあります。<strong>interface</strong>と<strong>type エイリアス(type alias)</strong>です。</p>
+
+<p class="code-caption">interfaceとtypeによる同じ定義</p>
+<pre><code>// interface 宣言
+interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+
+// type エイリアス(ほぼ同じことができる)
+type User2 = {
+  id: number;
+  name: string;
+  email: string;
+};
+
+const u: User = { id: 1, name: "佐藤", email: "sato@example.com" };
+const bad: User = { id: 1, name: "佐藤" };
+// エラー: Property 'email' is missing in type ...</code></pre>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>観点</th><th>interface</th><th>type エイリアス</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>表せるもの</td><td>オブジェクトの形(と関数型)のみ</td><td><strong>あらゆる型</strong>(ユニオン、タプル、プリミティブ、条件型…)</td></tr>
+    <tr><td>継承</td><td><code>extends</code> で拡張</td><td><code>&amp;</code>(インターセクション)で合成</td></tr>
+    <tr><td>同名再宣言</td><td>マージされる(宣言のマージ)— ライブラリの型拡張に有用</td><td>エラー(再宣言不可)</td></tr>
+    <tr><td>classとの関係</td><td><code>implements</code> の対象として自然</td><td>implementsも一応可能</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>使い分けの実務指針:</strong> どちらでも書ける場面は好みとチーム規約の問題ですが、「オブジェクトの形にはinterface、ユニオン型やタプルなどinterfaceで書けないものにはtype」という使い分け、あるいは「一貫してtypeに統一」のどちらかが一般的です。公式ドキュメントは「interfaceが必要になるまでinterfaceの機能を使わないならどちらでもよい」という立場です。</p>
+
+<div class="compare">
+C#のinterfaceは「クラスが実装すべき契約」であり、interfaceだけ定義してもインスタンスは作れません。TypeScriptのinterfaceは「オブジェクトの形の記述」であり、<strong>クラスと無関係に、ただのオブジェクトリテラルがinterfaceを満たせます</strong>。<code>const u: User = { ... }</code> のように、new も implements も不要です。これは次節の構造的型付けによるものです。
+</div>
+
+<h3 id="ch5-2">5.2 オプショナル・readonly・インデックスシグネチャ</h3>
+
+<p class="code-caption">プロパティ修飾のバリエーション</p>
+<pre><code>interface Product {
+  readonly id: number;      // 読み取り専用(初期化後の代入を禁止)
+  name: string;
+  description?: string;     // オプショナル: あってもなくてもよい
+                            // 型としては string | undefined になる
+}
+
+const p: Product = { id: 1, name: "エアコン" };  // description は省略可
+p.name = "業務用エアコン";   // OK
+p.id = 2;                    // エラー: Cannot assign to 'id' because it is a read-only property.
+
+if (p.description !== undefined) {
+  console.log(p.description.toUpperCase());  // 絞り込み後は安全に使える
+}</code></pre>
+
+<p><strong>インデックスシグネチャ(index signature)</strong>は「キー名は不定だが、値の型は決まっている」辞書的オブジェクトを表します。C#の <code>Dictionary&lt;string, T&gt;</code> に近い使い方です。</p>
+
+<p class="code-caption">インデックスシグネチャとネスト</p>
+<pre><code>interface ScoreMap {
+  [subject: string]: number;    // 任意の文字列キー → number
+}
+const scores: ScoreMap = { math: 90, english: 75 };
+scores.science = 88;            // OK
+scores.music = "A";             // エラー: number でなければならない
+
+// 現代では Record ユーティリティ型(11.6)や Map クラスも選択肢:
+const scores2: Record&lt;string, number&gt; = { math: 90 };
+
+// オブジェクトのネストも型でそのまま表現できる
+interface Order {
+  id: number;
+  customer: {
+    name: string;
+    address: { prefecture: string; city: string };
+  };
+  items: { productId: number; quantity: number }[];
+}</code></pre>
+
+<h3 id="ch5-3">5.3 構造的型付け — C#との最大の違い</h3>
+
+<p>TypeScriptの型互換性は<strong>構造的型付け(structural typing)</strong>で判定されます。「型の名前」ではなく「<strong>構造(プロパティの形)が合っているか</strong>」だけを見る方式です。ダックタイピング(アヒルのように歩き鳴くならアヒル)を静的に検査する仕組み、と言われます。</p>
+
+<p class="code-caption">名前が違っても構造が合えば互換</p>
+<pre><code>interface Point { x: number; y: number; }
+interface Coordinate { x: number; y: number; }
+
+const pt: Point = { x: 1, y: 2 };
+const coord: Coordinate = pt;   // OK! 構造が同じなので名前が違っても代入できる
+
+// さらに:多いぶんには互換(必要なプロパティを持っていればよい)
+const labeled = { x: 1, y: 2, label: "原点付近" };
+const pt2: Point = labeled;     // OK(x, y を持っているから Point として扱える)
+
+function draw(p: Point) { /* ... */ }
+draw(labeled);                  // OK</code></pre>
+
+<div class="compare">
+C#は<strong>名前的型付け(nominal typing)</strong>です。<code>class Point</code> と <code>class Coordinate</code> が同じプロパティを持っていても、明示的な継承・インターフェース実装関係がなければ互換性はありません。TypeScriptでは宣言関係が一切なくても構造さえ合えば互換です。「implementsと書いていないのに代入できてしまう」のは、C#経験者が最初に戸惑うポイントですが、これは「JavaScriptの世界ではオブジェクトはただのプロパティの集まり」という現実を型システムに写し取った結果です。
+</div>
+
+<div class="note">
+<p><strong>例外:過剰プロパティチェック。</strong> オブジェクトリテラルを<strong>直接</strong>代入するときだけは、余分なプロパティがエラーになります(<code>const p: Point = { x: 1, y: 2, label: "A" }</code> はエラー)。リテラル直書きでの余分なプロパティはほぼ確実にタイプミスだから、という実務的な特例です。変数を経由すれば(上の例のように)通ります。</p>
+</div>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch6">
+<h2>6. 関数の型</h2>
+
+<h3 id="ch6-1">6.1 引数と戻り値の型</h3>
+
+<p class="code-caption">関数宣言・関数式・アロー関数それぞれの型注釈</p>
+<pre><code>// 関数宣言
+function toTaxIncluded(price: number, rate: number = 0.1): number {
+  return Math.floor(price * (1 + rate));
+}
+
+// アロー関数(javascript.html 参照)+型注釈
+const toTaxIncluded2 = (price: number, rate: number = 0.1): number =&gt;
+  Math.floor(price * (1 + rate));
+
+// 戻り値型は省略すれば推論される。ただし:
+// ・公開API/エクスポートする関数 → 明示推奨(意図の宣言・エラー位置の明確化)
+// ・ローカルな小関数 → 推論に任せてよい</code></pre>
+
+<h3 id="ch6-2">6.2 省略可能引数・デフォルト・レスト引数</h3>
+
+<p class="code-caption">引数のバリエーション</p>
+<pre><code>// 省略可能引数(?)— 末尾にのみ置ける。型は string | undefined になる
+function log(message: string, category?: string): void {
+  console.log(category ? `[${category}] ${message}` : message);
+}
+log("起動しました");
+log("接続失敗", "ERROR");
+
+// デフォルト引数 — C#と同様。省略可能かつ undefined 時に既定値
+function connect(host: string, port: number = 1433) { /* ... */ }
+
+// レスト引数 — C#の params に相当
+function sum(...values: number[]): number {
+  return values.reduce((acc, v) =&gt; acc + v, 0);
+}
+sum(1, 2, 3, 4);   // 10</code></pre>
+
+<h3 id="ch6-3">6.3 関数型の記法とオーバーロード</h3>
+
+<p>「関数そのものの型」はアロー記法で書きます。C#の <code>Func&lt;int, string&gt;</code> デリゲートに相当する表現です。</p>
+
+<p class="code-caption">関数型(function type)の記法</p>
+<pre><code>// (引数: 型) =&gt; 戻り値型
+type Formatter = (value: number) =&gt; string;
+
+const yen: Formatter = (v) =&gt; `${v.toLocaleString()}円`;
+// 引数 v の型は Formatter から逆算して推論される(文脈的型付け)
+
+// 高階関数:関数を受け取る関数
+function applyTwice(x: number, f: (n: number) =&gt; number): number {
+  return f(f(x));
+}
+applyTwice(3, (n) =&gt; n * 2);   // 12
+
+// コールバック型はイベント処理・配列メソッドで頻出
+const nums = [1, 2, 3];
+const doubled: number[] = nums.map((n) =&gt; n * 2);   // map の型定義が n を number と教えてくれる</code></pre>
+
+<p><strong>オーバーロード(overload)</strong>は、C#と発想は同じですが実装方法が独特です。<strong>シグネチャを複数宣言し、実装は1つだけ</strong>書きます(JavaScriptには同名関数を複数定義する仕組みがないため)。</p>
+
+<p class="code-caption">関数オーバーロード — 宣言は複数、実装は1つ</p>
+<pre><code>// オーバーロードシグネチャ(呼び出し側に見える型)
+function parseDate(value: string): Date;
+function parseDate(value: number): Date;
+// 実装シグネチャ(呼び出し側からは見えない。全ケースを受ける)
+function parseDate(value: string | number): Date {
+  return typeof value === "string" ? new Date(value) : new Date(value);
+}
+
+parseDate("2026-07-05");   // OK
+parseDate(1751673600000);  // OK
+parseDate(true);           // エラー: どのオーバーロードにも一致しない</code></pre>
+
+<div class="compare">
+C#のオーバーロードは「別々の実装を複数持つ」仕組みですが、TypeScriptのオーバーロードは「1つの実装に複数の顔(型)を与える」仕組みです。実装は1つなので、内部で typeof 等による実行時分岐が必要です。なお、単純なケースならオーバーロードよりユニオン型引数(<code>value: string | number</code>)の方が簡潔で、実務ではまずユニオン型を検討するのが定石です。
+</div>
+
+<h3 id="ch6-4">6.4 voidとundefined、thisの型付け</h3>
+
+<p class="code-caption">void と undefined の微妙な違い</p>
+<pre><code>// void: 「戻り値を使わない」という意味
+function notify(msg: string): void {
+  console.log(msg);
+  // return undefined; と書いても、何も書かなくてもよい
+}
+
+// undefined 型: 「明示的に undefined を返す」ことを要求
+function find(): undefined {
+  return undefined;   // return 文が必須
+}
+
+// 重要な特例: 「void を返す関数型」には値を返す関数を渡せる
+type Callback = () =&gt; void;
+const cb: Callback = () =&gt; 123;   // OK! 戻り値は無視される、という契約
+// これにより arr.forEach(x =&gt; arr2.push(x)) のようなコードが自然に書ける
+// (push は number を返すが forEach のコールバックは void でよい)</code></pre>
+
+<p><strong>thisの型付け:</strong> 関数の第1引数の位置に <code>this</code> という擬似引数を書くと、その関数内での <code>this</code> の型を宣言できます(実際の引数にはなりません。コンパイル時に消えます)。</p>
+
+<p class="code-caption">this引数</p>
+<pre><code>interface Button {
+  label: string;
+  onClick(this: Button): void;   // このメソッド内の this は Button 型
+}
+
+const btn: Button = {
+  label: "送信",
+  onClick() {
+    console.log(this.label);     // this が Button と分かるので補完が効く
+  },
+};
+
+// アロー関数は this を持たない(外側の this を継承)ため、
+// この宣言が必要になるのは function 形式のときだけです(javascript.html 参照)</code></pre>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+<!-- ============================================================ -->
+<section id="ch7">
+<h2>7. ユニオン型と絞り込み</h2>
+
+<p>この章はTypeScriptの型システムの心臓部です。C#にない表現力の多くがここに集中しており、「TypeScriptらしいコード」の鍵になります。</p>
+
+<h3 id="ch7-1">7.1 ユニオン型とインターセクション型</h3>
+
+<p><strong>ユニオン型(union type)</strong>は「AまたはB」を表す型で、<code>|</code> でつなぎます。<strong>インターセクション型(intersection type)</strong>は「AかつB(両方の性質を併せ持つ)」で、<code>&amp;</code> でつなぎます。</p>
+
+<p class="code-caption">ユニオン型とインターセクション型</p>
+<pre><code>// ユニオン: number か string のどちらか
+let id: number | string;
+id = 123;      // OK
+id = "A-123";  // OK
+id = true;     // エラー
+
+// ユニオン型の値には「共通して存在するメンバー」しか触れない
+function printId(id: number | string) {
+  console.log(id.toString());   // OK: どちらにもある
+  console.log(id.toUpperCase()); // エラー: number には無い → 絞り込みが必要(次節)
+}
+
+// インターセクション: 両方のプロパティを併せ持つ
+type Timestamped = { createdAt: Date };
+type Authored = { author: string };
+type Article = Timestamped &amp; Authored &amp; { title: string };
+
+const a: Article = { createdAt: new Date(), author: "佐藤", title: "報告書" };</code></pre>
+
+<div class="compare">
+C#で「intかstringのどちらかを受け取る」を表現するには、objectで受けるか、オーバーロードを並べるか、独自のOneOf型ライブラリを使うしかありません(C#にユニオン型の言語サポートはまだありません)。TypeScriptでは <code>number | string</code> と書くだけです。逆にインターセクション型は、C#の「複数インターフェースの実装(<code>class C : IA, IB</code>)」を型式(しき)として書けるものと考えると近いです。
+</div>
+
+<h3 id="ch7-2">7.2 型ガードによる絞り込み</h3>
+
+<p>ユニオン型の値を使うには、実行時チェックで型を特定する必要があります。TypeScriptは<strong>制御フロー解析(control flow analysis)</strong>により、if文などの条件からその先の型を自動的に<strong>絞り込み(narrowing)</strong>ます。絞り込みの根拠になる式を<strong>型ガード(type guard)</strong>と呼びます。</p>
+
+<p class="code-caption">3大型ガード: typeof / instanceof / in</p>
+<pre><code>function format(value: number | string | Date): string {
+  // (1) typeof — プリミティブの判定
+  if (typeof value === "string") {
+    return value.trim();          // この中では value は string
+  }
+  // (2) instanceof — クラスインスタンスの判定
+  if (value instanceof Date) {
+    return value.toISOString();   // この中では value は Date
+  }
+  return value.toFixed(2);        // 消去法で number と推論される!
+}
+
+// (3) in — プロパティの有無による判定
+type Fish = { swim: () =&gt; void };
+type Bird = { fly: () =&gt; void };
+
+function move(animal: Fish | Bird) {
+  if ("swim" in animal) {
+    animal.swim();   // Fish に絞り込まれる
+  } else {
+    animal.fly();    // Bird に絞り込まれる
+  }
+}
+
+// 等価比較・truthyチェックも型ガードになる
+function len(s: string | null): number {
+  return s ? s.length : 0;   // s が truthy なら string
+}</code></pre>
+
+<div class="note">
+<p>ここで重要なのは、<strong>型ガードの実体はただのJavaScriptの実行時コード</strong>だという点です(型消去後も残る)。TypeScriptは「実行時に行われる検査」を静的解析で理解し、型の世界に反映しているのです。C#の <code>if (obj is string s)</code> パターンマッチングに似た体験ですが、TypeScriptはis演算子のような専用構文なしで、普通のJSコードから絞り込みを読み取ります。</p>
+</div>
+
+<h3 id="ch7-3">7.3 判別可能ユニオン(タグ付きユニオン)</h3>
+
+<p><strong>判別可能ユニオン(discriminated union / tagged union)</strong>は、TypeScriptで最も重要な設計パターンです。各メンバーに共通のリテラル型プロパティ(タグ、判別子)を持たせたユニオン型で、タグで分岐すると自動的に全体が絞り込まれます。</p>
+
+<p class="code-caption">判別可能ユニオンの定義とswitchによる分岐</p>
+<pre><code>type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "rectangle"; width: number; height: number }
+  | { kind: "triangle"; base: number; height: number };
+
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "circle":
+      return Math.PI * shape.radius ** 2;        // radius に触れる
+    case "rectangle":
+      return shape.width * shape.height;         // width/height に触れる
+    case "triangle":
+      return (shape.base * shape.height) / 2;
+  }
+}</code></pre>
+
+<p>このパターンの真価は<strong>網羅性チェック(exhaustiveness check)</strong>にあります。<code>never</code> 型(4.3)を利用すると、「分岐の漏れ」をコンパイルエラーにできます。</p>
+
+<p class="code-caption">neverによる網羅性チェック — 分岐漏れを機械的に検出</p>
+<pre><code>function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "circle":
+      return Math.PI * shape.radius ** 2;
+    case "rectangle":
+      return shape.width * shape.height;
+    default: {
+      // すべて処理済みなら shape は never になっているはず
+      const _exhaustive: never = shape;
+      // エラー: Type '{ kind: "triangle"; ... }' is not assignable to type 'never'.
+      // → triangle の case を書き忘れていることをコンパイラが教えてくれる!
+      throw new Error(`未対応の形状: ${JSON.stringify(_exhaustive)}`);
+    }
+  }
+}</code></pre>
+
+<div class="compare">
+C#でenum + switchを書くとき、「新しいenum値を追加したのに、既存のswitch文の修正を忘れる」バグは実行時まで発見できません(コンパイラ警告は限定的です)。TypeScriptの判別可能ユニオン+never網羅性チェックなら、<strong>Shapeに新しい形状を追加した瞬間、修正が必要な全switch文がコンパイルエラーで列挙されます</strong>。これはC# 8以降のswitch式の網羅性警告をさらに強力にしたもので、F#やRustの代数的データ型に由来する考え方です。業務ロジックの状態管理(注文ステータス、承認フロー等)に絶大な効果があります。</div>
+
+<h3 id="ch7-4">7.4 ユーザー定義型ガードとsatisfies</h3>
+
+<p>判定ロジックを関数に切り出すと、TypeScriptは戻り値のtrueと型の関係を追跡できなくなります。そこで戻り値型を <code>引数名 is 型</code> と書く<strong>ユーザー定義型ガード(type predicate)</strong>を使います。</p>
+
+<p class="code-caption">ユーザー定義型ガード(is)</p>
+<pre><code>interface User { id: number; name: string; }
+
+// 戻り値型「value is User」= trueを返したらvalueはUser型だとみなしてよい、という宣言
+function isUser(value: unknown): value is User {
+  return (
+    typeof value === "object" &amp;&amp;
+    value !== null &amp;&amp;
+    "id" in value &amp;&amp; typeof (value as User).id === "number" &amp;&amp;
+    "name" in value &amp;&amp; typeof (value as User).name === "string"
+  );
+}
+
+const data: unknown = JSON.parse('{"id":1,"name":"佐藤"}');
+if (isUser(data)) {
+  console.log(data.name);   // data は User に絞り込まれている
+}</code></pre>
+
+<div class="warning">
+<p><strong>isは「コンパイラへの誓約書」です。</strong> 実装が間違っていても(たとえば検査が甘くても)TypeScriptは戻り値を信じます。誤った型ガードは型システム全体を欺くため、実装は慎重に。定型的な検証はzod等のバリデーションライブラリに任せるのが現代的です(16.4)。</p>
+</div>
+
+<p><strong>satisfies演算子</strong>(TS 4.9〜)は「この値が指定の型を満たすことを<strong>検査だけ</strong>して、推論される型は狭いまま保つ」演算子です。型注釈(<code>:</code>)との違いが重要です。</p>
+
+<p class="code-caption">型注釈とsatisfiesの違い</p>
+<pre><code>type ColorMap = Record&lt;string, [number, number, number] | string&gt;;
+
+// (1) 型注釈: 検査されるが、型が「広がって」しまう
+const palette1: ColorMap = {
+  red: [255, 0, 0],
+  green: "#00ff00",
+};
+palette1.red.push(0);    // red の型は「タプル | string」→ 個別の情報が失われている
+
+// (2) satisfies: 検査しつつ、推論された狭い型を維持
+const palette2 = {
+  red: [255, 0, 0],
+  green: "#00ff00",
+} satisfies ColorMap;
+
+palette2.red;     // 型は [number, number, number] のまま(タプル操作が安全にできる)
+palette2.green.toUpperCase();   // 型は string のまま(文字列メソッドが使える)
+
+const bad = {
+  red: [255, 0],     // エラー: 要素数が足りない — 検査はちゃんと効く
+} satisfies ColorMap;</code></pre>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch8">
+<h2>8. null安全</h2>
+
+<h3 id="ch8-1">8.1 strictNullChecksとundefined/null</h3>
+
+<p>JavaScriptには「値がない」を表すものが2つあります。<code>undefined</code>(未定義:初期化されていない、存在しないプロパティ)と <code>null</code>(意図的な空)です。詳細はjavascript.htmlに譲りますが、TypeScriptの貢献は、<strong>strictNullChecks</strong>オプションによってこれらを型システムに組み込んだことです。</p>
+
+<p><code>strictNullChecks: true</code>(strict: trueに含まれる)のとき:</p>
+
+<ul>
+  <li><code>string</code> 型に <code>null</code> / <code>undefined</code> は<strong>入らない</strong>。入れたければ <code>string | null</code> と明示する</li>
+  <li>null/undefinedの可能性がある値のプロパティに触ると<strong>コンパイルエラー</strong>になる</li>
+  <li>つまり「ぬるぽ」(TypeError: Cannot read properties of null)の大半をコンパイル時に検出できる</li>
+</ul>
+
+<p class="code-caption">strictNullChecksの効果</p>
+<pre><code>// find は「見つからない」可能性があるので T | undefined を返す
+const users = [{ id: 1, name: "佐藤" }, { id: 2, name: "鈴木" }];
+const found = users.find((u) =&gt; u.id === 3);
+// found の型: { id: number; name: string } | undefined
+
+console.log(found.name);
+// エラー: 'found' is possibly 'undefined'. ← 実行前に検出!
+
+// 正しい書き方: チェックしてから使う(型ガードで絞り込まれる)
+if (found !== undefined) {
+  console.log(found.name);   // OK
+}</code></pre>
+
+<div class="compare">
+C# 8.0で導入されたnull許容参照型(<code>string?</code> と <code>#nullable enable</code>)と発想は同一です。ただしC#のnull許容注釈は「警告」であり実行時には強制されないのに対し、TypeScriptのstrictNullChecksは型エラー(=CIで落とせる)です。またC#より歴史が長い(2016年〜)ため、エコシステム全体の型定義がnull安全を前提に書かれており、「ライブラリの戻り値がnullを返すのに注釈がない」という穴がほとんどありません。TypeScriptのnull安全は実務で最も費用対効果の高い機能です。
+</div>
+
+<h3 id="ch8-2">8.2 オプショナルチェーンとnull合体演算子</h3>
+
+<p>null/undefinedチェックを簡潔に書くための演算子群です(JavaScript本体の機能ですが、TypeScriptの型絞り込みと組み合わさって真価を発揮します)。</p>
+
+<p class="code-caption">?. と ?? — null安全のための演算子</p>
+<pre><code>interface Employee {
+  name: string;
+  department?: {
+    name: string;
+    manager?: { name: string };
+  };
+}
+
+const emp: Employee = { name: "佐藤" };
+
+// オプショナルチェーン (?.): 途中が null/undefined なら undefined を返して止まる
+const managerName = emp.department?.manager?.name;
+// 型: string | undefined(例外は発生しない)
+
+// null合体演算子 (??): 左辺が null/undefined のときだけ右辺を使う
+const displayName = managerName ?? "(未設定)";
+// 型: string に確定
+
+// || との違いに注意: || は 0 や "" もfalseとみなして右辺に行く
+const count = 0;
+count || 10;   // 10(意図と違うかも!)
+count ?? 10;   // 0(null/undefinedのときだけ10)
+
+// メソッド呼び出し・配列アクセスにも使える
+emp.department?.manager?.name.toUpperCase();
+const first = list?.[0];
+callback?.();   // callback が undefined でなければ呼ぶ
+
+// 代入演算子版(??=)
+let config: { retries?: number } = {};
+config.retries ??= 3;   // undefined のときだけ 3 を代入</code></pre>
+
+<h3 id="ch8-3">8.3 非nullアサーション(!)の危険性</h3>
+
+<p>式の後ろに <code>!</code> を付けると、「この値はnull/undefinedではないと私が保証する。チェックを黙れ」という<strong>非nullアサーション(non-null assertion)</strong>になります。</p>
+
+<p class="code-caption">非nullアサーション — 最後の手段</p>
+<pre><code>const el = document.getElementById("app");   // 型: HTMLElement | null
+
+el.innerHTML = "...";    // エラー: 'el' is possibly 'null'.
+el!.innerHTML = "...";   // コンパイルは通る。しかし…</code></pre>
+
+<div class="warning">
+<p><strong><code>!</code> は型消去とともに消え、実行時には何の検査も行いません。</strong> 判断が間違っていれば、TypeScriptが防いでくれたはずのTypeErrorがそのまま実行時に発生します。C#の <code>!</code>(null免除演算子)とまったく同じ立ち位置で、同じ危険を持ちます。原則として、(1)if文などの型ガード、(2)<code>?.</code> と <code>??</code>、(3)設計の見直し(そもそもnullが来ない構造にする)を優先し、<code>!</code> は「構造上絶対にnullでないことが明白だが、コンパイラには証明できない」場面に限定してください。ESLintでの使用制限も検討に値します。</p>
+</div>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch9">
+<h2>9. クラス</h2>
+
+<p>TypeScriptのクラスは「JavaScriptのclass構文(ES2015〜。javascript.html参照)+型注釈+C#由来の便利機能」です。この章はC#経験者が最もホームグラウンドに感じる領域でしょう。</p>
+
+<h3 id="ch9-1">9.1 クラスの基本と型注釈</h3>
+
+<p class="code-caption">フィールド宣言・コンストラクタ・メソッド</p>
+<pre><code>class Account {
+  // フィールド宣言(型注釈付き)
+  owner: string;
+  balance: number = 0;          // 初期値も指定可能
+
+  constructor(owner: string, initial: number) {
+    this.owner = owner;
+    this.balance = initial;
+  }
+
+  deposit(amount: number): void {
+    if (amount &lt;= 0) throw new Error("金額は正の値で指定してください");
+    this.balance += amount;
+  }
+}
+
+const acc = new Account("佐藤", 10000);
+acc.deposit(5000);
+console.log(acc.balance);   // 15000
+
+// strictPropertyInitialization(strictに含まれる)により、
+// 「初期化されないフィールド」はエラーになる:
+class Bad {
+  name: string;   // エラー: 初期値もコンストラクタでの代入もない
+}</code></pre>
+
+<h3 id="ch9-2">9.2 アクセス修飾子とパラメータプロパティ</h3>
+
+<p>アクセス修飾子は <code>public</code>(既定)/ <code>private</code> / <code>protected</code> の3種で、<strong>意味はC#とほぼ同じ</strong>です。加えて <code>readonly</code> をフィールドに付けられます(C#のreadonlyフィールド相当)。</p>
+
+<p class="code-caption">アクセス修飾子</p>
+<pre><code>class Repository {
+  private connectionString: string;      // クラス内からのみ
+  protected logger: Console = console;   // 自クラスと派生クラスから
+  public readonly name: string;          // どこからでも読める・書き換え不可
+
+  constructor(connStr: string, name: string) {
+    this.connectionString = connStr;
+    this.name = name;
+  }
+}
+
+const repo = new Repository("...", "UserRepo");
+repo.connectionString;   // エラー: Property 'connectionString' is private ...
+repo.name = "X";         // エラー: read-only</code></pre>
+
+<p><strong>パラメータプロパティ(parameter property)</strong>は、コンストラクタ引数に修飾子を付けるだけでフィールド宣言と代入を済ませる短縮記法です。C#のプライマリコンストラクタ(C# 12)に似た省力化です。</p>
+
+<p class="code-caption">パラメータプロパティ — 定型コードの削減</p>
+<pre><code>// 上のRepositoryと同じ意味がこれだけで書ける
+class Repository {
+  constructor(
+    private connectionString: string,
+    public readonly name: string,
+    protected logger: Console = console,
+  ) {}
+  // 修飾子付きの引数は自動的に「同名フィールドの宣言+代入」になる
+}</code></pre>
+
+<h3 id="ch9-3">9.3 implements・abstract・getter/setter</h3>
+
+<p class="code-caption">interfaceの実装と抽象クラス</p>
+<pre><code>interface Exportable {
+  toCsv(): string;
+}
+
+// 抽象クラス — C#とほぼ同じ
+abstract class ReportBase implements Exportable {
+  constructor(protected title: string) {}
+
+  abstract buildRows(): string[][];   // 派生クラスに実装を強制
+
+  toCsv(): string {
+    return this.buildRows().map((r) =&gt; r.join(",")).join("\n");
+  }
+}
+
+class SalesReport extends ReportBase {
+  buildRows(): string[][] {
+    return [["月", "売上"], ["6月", "1200000"]];
+  }
+}
+
+const r = new SalesReport("売上報告");
+new ReportBase("x");   // エラー: 抽象クラスはインスタンス化できない</code></pre>
+
+<div class="note">
+<p><strong>implementsは「検査」であって「機能追加」ではない</strong>点に注意。構造的型付け(5.3)の世界では、implementsと書かなくてもtoCsv()を持つクラスはExportableとして扱えます。implements句の役割は「このクラスがinterfaceを満たしていることをその場で検査させる」ことです(実装漏れを定義位置でエラーにできる)。</p>
+</div>
+
+<p class="code-caption">getter / setter — C#のプロパティに相当</p>
+<pre><code>class Temperature {
+  private _celsius = 0;
+
+  get celsius(): number { return this._celsius; }
+  set celsius(value: number) {
+    if (value &lt; -273.15) throw new Error("絶対零度未満は不可");
+    this._celsius = value;
+  }
+
+  get fahrenheit(): number { return this._celsius * 1.8 + 32; }  // 読み取り専用プロパティ
+}
+
+const t = new Temperature();
+t.celsius = 25;              // setterが呼ばれる(メソッド呼び出し構文でない点はC#と同じ)
+console.log(t.fahrenheit);   // 77</code></pre>
+
+<h3 id="ch9-4">9.4 privateと#(ECMAScriptプライベート)の違い</h3>
+
+<p>プライベートの表現が2つある点は要注意です。</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>観点</th><th>TypeScriptの <code>private</code></th><th>ECMAScriptの <code>#</code>(ハードプライベート)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>由来</td><td>TypeScript独自(型システム上の概念)</td><td>JavaScript本体の言語機能(ES2022)</td></tr>
+    <tr><td>実行時の強制力</td><td><strong>ない</strong>(型消去で消える。JSからは普通に触れる)</td><td><strong>ある</strong>(実行時も外部アクセス不可)</td></tr>
+    <tr><td>回避手段</td><td><code>(obj as any).x</code> や生JSで触れてしまう</td><td>原理的に不可能</td></tr>
+    <tr><td>記法</td><td><code>private secret: string</code></td><td><code>#secret: string</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="code-caption">2つのプライベート</p>
+<pre><code>class Safe {
+  private pin1 = "1234";   // コンパイル時のみの保護
+  #pin2 = "5678";          // 実行時も保護される本物のプライベート
+
+  check(input: string): boolean {
+    return input === this.#pin2;
+  }
+}
+
+const s = new Safe();
+s.pin1;              // コンパイルエラー(でもJSに変換後は触れてしまう)
+(s as any).pin1;     // 通ってしまう!(anyによる脱出)
+s.#pin2;             // 構文レベルで不可。JSでもアクセス不能</code></pre>
+
+<div class="compare">
+C#のprivateはCLRが実行時にも強制します(リフレクションを除く)。TypeScriptのprivateは型消去で消えるため「紳士協定」にすぎません。実行時にも本当に隠したいなら <code>#</code> を使います。新規コードでは <code>#</code> を推奨する流れが強まっていますが、パラメータプロパティが使えない・古いtargetでは変換コストがある、などの理由で <code>private</code> も依然広く使われています。
+</div>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch10">
+<h2>10. ジェネリクス</h2>
+
+<h3 id="ch10-1">10.1 型パラメータの基本</h3>
+
+<p><strong>ジェネリクス(generics)</strong>は「型を引数として受け取る」仕組みで、C#のジェネリクスと概念・記法(<code>&lt;T&gt;</code>)ともにほぼ同じです。C#のジェネリクスもAnders Hejlsbergの設計ですから、当然の類似です。</p>
+
+<p class="code-caption">ジェネリック関数の基本</p>
+<pre><code>// T は呼び出し時に決まる「型の引数」
+function firstOrNull&lt;T&gt;(items: T[]): T | null {
+  return items.length &gt; 0 ? items[0] : null;
+}
+
+const n = firstOrNull([1, 2, 3]);        // T = number と推論 → n: number | null
+const s = firstOrNull(["a", "b"]);       // T = string と推論 → s: string | null
+const e = firstOrNull&lt;string&gt;([]);       // 明示指定も可能
+
+// ジェネリクスがないと any を使うしかなく、型情報が失われる:
+function firstBad(items: any[]): any { return items[0]; }
+const x = firstBad([1, 2, 3]);   // x は any — 以降チェック不能</code></pre>
+
+<h3 id="ch10-2">10.2 型制約(extends)とデフォルト型引数</h3>
+
+<p>型パラメータに「最低限この形を持っていること」という条件を付けるには <code>extends</code> を使います。C#の <code>where T : ...</code> に相当します。</p>
+
+<p class="code-caption">extends による型制約</p>
+<pre><code>// T は length プロパティを持つ型に限定
+function longest&lt;T extends { length: number }&gt;(a: T, b: T): T {
+  return a.length &gt;= b.length ? a : b;
+}
+
+longest("abc", "de");         // OK(stringはlengthを持つ)
+longest([1, 2], [3]);         // OK(配列もlengthを持つ)
+longest(10, 20);              // エラー: number に length はない
+
+// keyof との組み合わせ — 「実在するプロパティ名しか渡せない」関数(11.1で詳述)
+function pluck&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] {
+  return obj[key];
+}
+const user = { id: 1, name: "佐藤" };
+pluck(user, "name");    // 戻り値は string と推論
+pluck(user, "email");   // エラー: '"email"' は '"id" | "name"' に代入不可
+
+// デフォルト型引数 — C#にはない機能
+interface ApiResponse&lt;T = unknown&gt; {
+  status: number;
+  data: T;
+}
+const r1: ApiResponse = { status: 200, data: "何でも" };          // T = unknown
+const r2: ApiResponse&lt;{ id: number }&gt; = { status: 200, data: { id: 1 } };</code></pre>
+
+<div class="compare">
+C#の <code>where T : IComparable</code> は「名前的」制約(そのインターフェースを実装していること)ですが、TypeScriptの <code>T extends { length: number }</code> は「構造的」制約(その形を持っていればよい)です。インターフェースの実装宣言がない型でも、形が合えば通ります。また、C#のwhere句にある <code>new()</code> や <code>struct</code> のような制約はTypeScriptにはなく、逆にTypeScriptは「keyof T のいずれか」のような、C#では書けない精密な制約が書けます。
+</div>
+
+<h3 id="ch10-3">10.3 ジェネリック関数・インターフェース・クラス</h3>
+
+<p class="code-caption">ジェネリックインターフェースとジェネリッククラス</p>
+<pre><code>// ジェネリックインターフェース — C#の IRepository&lt;T&gt; と同じ発想
+interface Repository&lt;T, TKey = number&gt; {
+  findById(id: TKey): T | undefined;
+  save(entity: T): void;
+  delete(id: TKey): boolean;
+}
+
+interface Product { id: number; name: string; price: number; }
+
+// ジェネリッククラスによる実装
+class InMemoryRepository&lt;T extends { id: number }&gt; implements Repository&lt;T&gt; {
+  private items = new Map&lt;number, T&gt;();
+
+  findById(id: number): T | undefined {
+    return this.items.get(id);
+  }
+  save(entity: T): void {
+    this.items.set(entity.id, entity);
+  }
+  delete(id: number): boolean {
+    return this.items.delete(id);
+  }
+}
+
+const repo = new InMemoryRepository&lt;Product&gt;();
+repo.save({ id: 1, name: "エアコン", price: 128000 });
+const p = repo.findById(1);   // 型: Product | undefined</code></pre>
+
+<h3 id="ch10-4">10.4 実用パターン</h3>
+
+<p class="code-caption">実務で頻出するジェネリクスの型シグネチャ</p>
+<pre><code>// (1) 変換関数を受け取る(C#のLINQ Selectに相当する map の型)
+function mapArray&lt;T, U&gt;(items: T[], fn: (item: T) =&gt; U): U[] {
+  const result: U[] = [];
+  for (const item of items) result.push(fn(item));
+  return result;
+}
+const lengths = mapArray(["abc", "de"], (s) =&gt; s.length);   // number[]
+
+// (2) 結果型パターン — 成功/失敗をユニオンで返す(例外に頼らない設計)
+type Result&lt;T, E = Error&gt; =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
+function tryParseJson&lt;T&gt;(text: string): Result&lt;T&gt; {
+  try {
+    return { ok: true, value: JSON.parse(text) as T };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e : new Error(String(e)) };
+  }
+}
+
+const parsed = tryParseJson&lt;{ id: number }&gt;('{"id":1}');
+if (parsed.ok) {
+  console.log(parsed.value.id);    // 成功側に絞り込まれている
+} else {
+  console.error(parsed.error.message);
+}
+
+// (3) constへの型パラメータ(TS 5.0〜): リテラルを保ったまま受ける
+function makeTuple&lt;const T extends readonly unknown[]&gt;(...items: T): T {
+  return items;
+}
+const t = makeTuple("a", 1);   // 型: readonly ["a", 1](広がらない)</code></pre>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+<!-- ============================================================ -->
+<section id="ch11">
+<h2>11. 高度な型 — 型レベルプログラミング</h2>
+
+<p>ここからはTypeScript独自の深い世界です。TypeScriptの型システムは「型から別の型を計算する」機能群を持ち、これを組み合わせると<strong>型レベルプログラミング(type-level programming)</strong>と呼ばれる、コンパイル時だけに存在するもう一つのプログラミングが可能になります。C#のジェネリクスが「型のテンプレート」に留まるのに対し、TypeScriptの型は<strong>条件分岐・変換・文字列操作までできる小さな関数型言語</strong>です。最初は圧倒されますが、ライブラリの型定義を読むために必須の知識です。</p>
+
+<h3 id="ch11-1">11.1 keyofとtypeof(型文脈)</h3>
+
+<p class="code-caption">keyof — 型のプロパティ名をユニオンとして取り出す</p>
+<pre><code>interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+
+type UserKeys = keyof User;   // "id" | "name" | "email"
+
+let k: UserKeys = "name";     // OK
+k = "age";                    // エラー: 存在しないキー</code></pre>
+
+<p class="code-caption">typeof(型文脈)— 値から型を導出する</p>
+<pre><code>// JavaScriptの実行時typeofとは別物。「型を書く場所」で使うと値の型を取れる
+const defaultConfig = {
+  host: "localhost",
+  port: 1433,
+  options: { encrypt: true },
+};
+
+type Config = typeof defaultConfig;
+// 推論: { host: string; port: number; options: { encrypt: boolean } }
+// → 「値が正、型は値から導出」というDRYな設計ができる
+
+// keyof typeof の合わせ技(定数オブジェクトからキーの型を作る)
+const STATUS_LABEL = {
+  draft: "下書き",
+  published: "公開済み",
+  archived: "アーカイブ",
+} as const;
+
+type Status = keyof typeof STATUS_LABEL;   // "draft" | "published" | "archived"
+
+function label(s: Status): string {
+  return STATUS_LABEL[s];
+}</code></pre>
+
+<h3 id="ch11-2">11.2 インデックスアクセス型</h3>
+
+<p class="code-caption">T[K] — 型のプロパティの型を取り出す</p>
+<pre><code>interface Order {
+  id: number;
+  customer: { name: string; email: string };
+  items: { productId: number; quantity: number }[];
+}
+
+type OrderId = Order["id"];              // number
+type Customer = Order["customer"];       // { name: string; email: string }
+type OrderItem = Order["items"][number]; // 配列の要素型を取り出すイディオム!
+// → { productId: number; quantity: number }
+
+type IdOrCustomer = Order["id" | "customer"];   // number | { ... }(ユニオンも渡せる)</code></pre>
+
+<h3 id="ch11-3">11.3 条件型とinfer</h3>
+
+<p><strong>条件型(conditional type)</strong>は型レベルのif文です。<code>T extends U ? X : Y</code>(TがUに代入可能ならX、でなければY)と読みます。</p>
+
+<p class="code-caption">条件型の基本</p>
+<pre><code>type IsString&lt;T&gt; = T extends string ? "yes" : "no";
+
+type A = IsString&lt;"hello"&gt;;   // "yes"
+type B = IsString&lt;42&gt;;        // "no"
+
+// ユニオンを渡すと「分配」される(分配条件型)
+type NonNull&lt;T&gt; = T extends null | undefined ? never : T;
+type C = NonNull&lt;string | null | number&gt;;   // string | number
+// (string→string, null→never, number→number と個別評価され、neverは消える)</code></pre>
+
+<p><strong>infer</strong>は条件型の中で「この位置の型を変数に捕まえる」キーワードです。パターンマッチのように使います。</p>
+
+<p class="code-caption">infer — 型の一部を抽出する</p>
+<pre><code>// 配列の要素型を取り出す
+type ElementOf&lt;T&gt; = T extends (infer E)[] ? E : never;
+type E1 = ElementOf&lt;string[]&gt;;    // string
+
+// 関数の戻り値型を取り出す(組み込みReturnTypeの実装そのもの)
+type MyReturnType&lt;T&gt; = T extends (...args: never[]) =&gt; infer R ? R : never;
+
+function getUser() { return { id: 1, name: "佐藤" }; }
+type User = MyReturnType&lt;typeof getUser&gt;;   // { id: number; name: string }
+
+// Promiseの中身を取り出す
+type Unwrap&lt;T&gt; = T extends Promise&lt;infer V&gt; ? V : T;
+type V1 = Unwrap&lt;Promise&lt;number&gt;&gt;;   // number
+type V2 = Unwrap&lt;string&gt;;            // string(Promiseでなければそのまま)</code></pre>
+
+<h3 id="ch11-4">11.4 マップ型</h3>
+
+<p><strong>マップ型(mapped type)</strong>は「既存の型の全プロパティを一括変換して新しい型を作る」機能です。型レベルのforeachだと考えてください。</p>
+
+<p class="code-caption">マップ型 — プロパティの一括変換</p>
+<pre><code>interface User { id: number; name: string; email: string; }
+
+// 全プロパティをオプショナルに(組み込みPartialの実装)
+type MyPartial&lt;T&gt; = { [K in keyof T]?: T[K] };
+
+// 全プロパティをreadonlyに(組み込みReadonlyの実装)
+type MyReadonly&lt;T&gt; = { readonly [K in keyof T]: T[K] };
+
+// 修飾子の除去(-?, -readonly)
+type MyRequired&lt;T&gt; = { [K in keyof T]-?: T[K] };
+
+// 値の型を変える: 全プロパティを「取得関数」にする
+type Getters&lt;T&gt; = {
+  [K in keyof T as `get${Capitalize&lt;string &amp; K&gt;}`]: () =&gt; T[K];
+};
+type UserGetters = Getters&lt;User&gt;;
+// { getId: () =&gt; number; getName: () =&gt; string; getEmail: () =&gt; string }
+// ↑ as によるキーの改名+テンプレートリテラル型(次節)の合わせ技</code></pre>
+
+<h3 id="ch11-5">11.5 テンプレートリテラル型</h3>
+
+<p>文字列リテラル型をテンプレート構文で合成できます。<strong>型の世界で文字列を組み立てる・分解する</strong>機能で、他言語にほぼ類例がありません。</p>
+
+<p class="code-caption">テンプレートリテラル型</p>
+<pre><code>type Lang = "ja" | "en";
+type Page = "home" | "about";
+
+// 組み合わせが自動展開される
+type Route = `/${Lang}/${Page}`;
+// "/ja/home" | "/ja/about" | "/en/home" | "/en/about"
+
+// イベント名の型安全な生成
+type EventName&lt;T extends string&gt; = `on${Capitalize&lt;T&gt;}`;
+type ClickEvent = EventName&lt;"click"&gt;;   // "onClick"
+
+// inferと組み合わせて文字列を「分解」もできる
+type ExtractTable&lt;T&gt; = T extends `SELECT * FROM ${infer Table}` ? Table : never;
+type T1 = ExtractTable&lt;"SELECT * FROM Users"&gt;;   // "Users"
+
+// 組み込みの文字列操作型: Uppercase / Lowercase / Capitalize / Uncapitalize</code></pre>
+
+<h3 id="ch11-6">11.6 組み込みユーティリティ型 全網羅</h3>
+
+<p>ここまでの機構(マップ型・条件型)で実装された便利型が標準添付されています。<strong>ユーティリティ型(utility types)</strong>と呼ばれ、実務で毎日使います。</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>ユーティリティ型</th><th>効果</th><th>例</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Partial&lt;T&gt;</code></td><td>全プロパティをオプショナルに</td><td>更新用DTO: <code>Partial&lt;User&gt;</code></td></tr>
+    <tr><td><code>Required&lt;T&gt;</code></td><td>全プロパティを必須に</td><td><code>Required&lt;Config&gt;</code></td></tr>
+    <tr><td><code>Readonly&lt;T&gt;</code></td><td>全プロパティをreadonlyに</td><td>イミュータブルな状態</td></tr>
+    <tr><td><code>Pick&lt;T, K&gt;</code></td><td>指定キーだけ抜き出す</td><td><code>Pick&lt;User, "id" | "name"&gt;</code></td></tr>
+    <tr><td><code>Omit&lt;T, K&gt;</code></td><td>指定キーを除外する</td><td><code>Omit&lt;User, "password"&gt;</code></td></tr>
+    <tr><td><code>Record&lt;K, V&gt;</code></td><td>キーK・値Vの辞書型</td><td><code>Record&lt;string, number&gt;</code></td></tr>
+    <tr><td><code>Exclude&lt;T, U&gt;</code></td><td>ユニオンTからUに合う枝を除去</td><td><code>Exclude&lt;"a"|"b"|"c", "a"&gt;</code> → <code>"b"|"c"</code></td></tr>
+    <tr><td><code>Extract&lt;T, U&gt;</code></td><td>ユニオンTからUに合う枝だけ残す</td><td><code>Extract&lt;string|number, string&gt;</code> → <code>string</code></td></tr>
+    <tr><td><code>NonNullable&lt;T&gt;</code></td><td>null/undefinedを除去</td><td><code>NonNullable&lt;string|null&gt;</code> → <code>string</code></td></tr>
+    <tr><td><code>ReturnType&lt;T&gt;</code></td><td>関数型の戻り値型</td><td><code>ReturnType&lt;typeof getUser&gt;</code></td></tr>
+    <tr><td><code>Parameters&lt;T&gt;</code></td><td>関数型の引数型(タプル)</td><td><code>Parameters&lt;typeof fn&gt;[0]</code></td></tr>
+    <tr><td><code>ConstructorParameters&lt;T&gt;</code></td><td>コンストラクタの引数型</td><td>DIコンテナ等</td></tr>
+    <tr><td><code>InstanceType&lt;T&gt;</code></td><td>コンストラクタ型のインスタンス型</td><td>クラスファクトリ</td></tr>
+    <tr><td><code>Awaited&lt;T&gt;</code></td><td>Promiseの中身(ネストも解く)</td><td>14.2参照</td></tr>
+    <tr><td><code>NoInfer&lt;T&gt;</code></td><td>その位置からの型推論を抑止</td><td>推論制御(TS 5.4〜)</td></tr>
+    <tr><td><code>Uppercase&lt;S&gt;</code> 等</td><td>文字列リテラル型の大文字/小文字変換</td><td>11.5参照</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="code-caption">ユーティリティ型の実務例 — DTOの派生</p>
+<pre><code>interface User {
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+  createdAt: Date;
+}
+
+// 作成リクエスト: idとcreatedAtはサーバが振るので除外
+type CreateUserDto = Omit&lt;User, "id" | "createdAt"&gt;;
+
+// 更新リクエスト: 変更したい項目だけ送る(id以外すべて任意)
+type UpdateUserDto = Partial&lt;Omit&lt;User, "id"&gt;&gt;;
+
+// 一覧表示用: 安全な項目だけ
+type UserSummary = Pick&lt;User, "id" | "name"&gt;;
+
+// ステータス別の件数集計
+type StatusCount = Record&lt;"active" | "suspended" | "deleted", number&gt;;
+const counts: StatusCount = { active: 120, suspended: 4, deleted: 33 };</code></pre>
+
+<div class="compare">
+C#でCreateUserDto / UpdateUserDto / UserSummaryを作るには、それぞれ別のクラスを手書きし、元のUserクラスの変更に手作業で追随する必要があります(またはAutoMapper等で写像)。TypeScriptではOmit/Partial/Pickにより<strong>元の型から派生型を「計算」で導出</strong>でき、Userに列を追加すればすべての派生型に自動反映されます。DB設計変更への追随コストが劇的に下がる、実務上の大きな武器です。
+</div>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch12">
+<h2>12. enumとconst enum</h2>
+
+<h3 id="ch12-1">12.1 数値enumと文字列enum</h3>
+
+<p><code>enum</code> はC#経験者に馴染み深い構文で、TypeScriptがJavaScriptに「追加」した数少ない実行時機能の一つです(型消去の例外)。</p>
+
+<p class="code-caption">数値enumと文字列enum</p>
+<pre><code>// 数値enum — C#と同様、0から自動採番(明示も可)
+enum OrderStatus {
+  Pending,      // 0
+  Confirmed,    // 1
+  Shipped = 10, // 10
+  Delivered,    // 11
+}
+
+// 文字列enum — 値の意味がログ等で読める。実務では文字列enumが好まれる
+enum LogLevel {
+  Debug = "DEBUG",
+  Info = "INFO",
+  Error = "ERROR",
+}
+
+let s: OrderStatus = OrderStatus.Shipped;
+let l: LogLevel = LogLevel.Info;
+
+// 数値enumは双方向マッピングを持つ(文字列enumは持たない)
+OrderStatus[10];              // "Shipped"(値→名前の逆引き)</code></pre>
+
+<h3 id="ch12-2">12.2 const enumと実行時コード</h3>
+
+<p>enumは「実行時コードが生成される」構文です。生成されるJavaScriptを見てみましょう。</p>
+
+<p class="code-caption">enumのコンパイル結果 — オブジェクトが生成される</p>
+<pre><code>// 入力: enum LogLevel { Debug = "DEBUG", Info = "INFO" }
+// 出力されるJavaScript:
+var LogLevel;
+(function (LogLevel) {
+    LogLevel["Debug"] = "DEBUG";
+    LogLevel["Info"] = "INFO";
+})(LogLevel || (LogLevel = {}));
+// → 実行時に実在するオブジェクトになる(interface等とは違う!)
+
+// const enum なら実行時オブジェクトを作らず、使用箇所に値が埋め込まれる(インライン化)
+const enum Direction { Up, Down }
+const d = Direction.Up;
+// 出力JS: const d = 0 /* Direction.Up */;</code></pre>
+
+<div class="warning">
+<p><strong>const enumは現代では非推奨寄りです。</strong> インライン化には「プロジェクト全体の型情報」が必要ですが、esbuild/Vite/Node.jsの型ストリッピングなど現代の主流ツールは<strong>1ファイルずつ型を剥がすだけ</strong>なのでconst enumを正しく処理できません(通常のenumも型ストリッピング単体では動かず、変換オプションが必要です)。新規コードではenum自体を避け、次節のリテラルユニオンを使うのが安全です。</p>
+</div>
+
+<h3 id="ch12-3">12.3 現代の推奨 — リテラルユニオン型との使い分け</h3>
+
+<p class="code-caption">enumの代替: リテラルユニオン+定数オブジェクト</p>
+<pre><code>// パターンA: リテラルユニオンだけで十分なことが多い
+type LogLevel = "DEBUG" | "INFO" | "ERROR";
+function log(level: LogLevel, msg: string) { /* ... */ }
+log("INFO", "起動");     // 補完も効き、タイプミスはエラー。実行時コードはゼロ
+
+// パターンB: 値の列挙も欲しいときは as const オブジェクト+導出型
+const OrderStatus = {
+  Pending: "pending",
+  Confirmed: "confirmed",
+  Shipped: "shipped",
+} as const;
+type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
+// "pending" | "confirmed" | "shipped"
+// 値と型を同名にできる(TypeScriptは値の名前空間と型の名前空間が別)
+
+function advance(s: OrderStatus): OrderStatus { /* ... */ return s; }
+advance(OrderStatus.Pending);   // enumと同じ書き味
+advance("confirmed");           // 生の文字列も渡せる(enumより柔軟)</code></pre>
+
+<div class="compare">
+C#ではenumが列挙の唯一の標準手段ですが、TypeScriptではenumは「JS標準にない独自構文・型ストリッピングと相性が悪い・構造的型付けの世界で浮いている」という理由で避けられる傾向が強まっています。公式ドキュメントも「モダンなTypeScriptではas constオブジェクトで十分かもしれない」と明記しています。<strong>新規コードはリテラルユニオン(+必要ならas constオブジェクト)、enumは既存コードとの互換のためだけに理解しておく</strong>、が2026年時点の実務指針です。
+</div>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch13">
+<h2>13. モジュールと宣言ファイル</h2>
+
+<h3 id="ch13-1">13.1 import / export(ESM)</h3>
+
+<p>モジュールの仕組み自体はJavaScript(ESM)と同じです(javascript.html参照)。TypeScript固有の話は「型もimport/exportの対象になる」ことです。</p>
+
+<p class="code-caption">型のエクスポートとインポート</p>
+<pre><code>// ─── models/user.ts ───
+export interface User {
+  id: number;
+  name: string;
+}
+
+export function createUser(name: string): User {
+  return { id: Date.now(), name };
+}
+
+export const MAX_NAME_LENGTH = 50;
+
+// ─── main.ts ───
+import { createUser, MAX_NAME_LENGTH, type User } from "./models/user.js";
+// 注: module=nodenextでは拡張子は出力後の .js で書く(TS 5.7以降は .ts のまま
+// 書ける設定 allowImportingTsExtensions + rewriteRelativeImportExtensions もある)
+
+const u: User = createUser("佐藤");</code></pre>
+
+<h3 id="ch13-2">13.2 型のみのimport(import type)</h3>
+
+<p><code>import type</code> は「これは型としてしか使わない」という宣言で、<strong>コンパイル後に確実に消えます</strong>。</p>
+
+<p class="code-caption">import typeの意義</p>
+<pre><code>// 型としてだけ使うなら:
+import type { User } from "./models/user.js";      // 文全体が型専用
+import { createUser, type User } from "./models/user.js";  // 混在型(typeを個別指定)
+
+// なぜ重要か:
+// (1) 1ファイルずつ変換するツール(esbuild、Nodeの型ストリッピング)は
+//     「このimportは型だけか、値も含むか」をファイル単体では判別できない。
+//     import typeなら機械的に消せる
+// (2) 実行時に不要なモジュール読み込み(副作用・循環参照)を避けられる
+// verbatimModuleSyntax オプションを有効にすると、型のみの利用に
+// import type を強制でき、この問題を根絶できる(推奨)</code></pre>
+
+<h3 id="ch13-3">13.3 .d.tsファイルとDefinitelyTyped(@types/)</h3>
+
+<p><strong>宣言ファイル(declaration file、.d.ts)</strong>は「実装を含まず、型情報だけを記述したファイル」です。C#でいうと、DLLに対するXMLドキュメント+メタデータのような役割で、<strong>JavaScriptで書かれたライブラリに後付けで型を与える</strong>仕組みです。</p>
+
+<p class="code-caption">.d.tsファイルの例</p>
+<pre><code>// calc.js(素のJavaScript実装)があるとして、
+// calc.d.ts を隣に置くとTypeScriptから型付きで使える:
+export declare function add(a: number, b: number): number;
+export declare function sum(...values: number[]): number;
+
+// 自分のライブラリの.d.tsは tsc が自動生成できる:
+// tsconfig.json → "declaration": true</code></pre>
+
+<p><strong>DefinitelyTyped</strong>は、型定義を持たないJavaScriptライブラリのための、コミュニティ運営の巨大な型定義集です。npmの <code>@types/</code> スコープで配布されます。</p>
+
+<p class="code-caption">@types/ パッケージの導入</p>
+<pre><code># 例: Express(JS製ライブラリ)本体と型定義を入れる
+npm install express
+npm install --save-dev @types/express
+
+# Node.js標準API(fs, pathなど)の型も@typesから:
+npm install --save-dev @types/node
+
+# 最近のライブラリ(zod, axios等)は型定義を同梱していることが多く、
+# その場合 @types/ は不要。package.json の "types" フィールドで判別できる</code></pre>
+
+<h3 id="ch13-4">13.4 declareとアンビエント宣言</h3>
+
+<p><code>declare</code> キーワードは「実体はどこか別の場所に存在する。型だけ教える」という<strong>アンビエント宣言(ambient declaration)</strong>を作ります。グローバル変数を注入するスクリプトや、型のないモジュールに対して使います。</p>
+
+<p class="code-caption">アンビエント宣言の実例</p>
+<pre><code>// ─── globals.d.ts ───
+// (1) scriptタグで読み込まれるグローバル変数に型を与える
+declare const APP_VERSION: string;
+
+// (2) グローバルスコープの拡張(既存interfaceへの宣言マージ)
+declare global {
+  interface Window {
+    myAppConfig: { apiBase: string };
+  }
+}
+
+// (3) 型定義のないnpmモジュールを黙らせる(最終手段)
+declare module "legacy-lib" {
+  export function doSomething(input: string): unknown;
+}
+
+export {};  // このファイルをモジュール扱いにするための空export
+
+// ─── 利用側 ───
+console.log(APP_VERSION);            // OK
+window.myAppConfig.apiBase;          // OK</code></pre>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch14">
+<h2>14. 非同期の型付け</h2>
+
+<h3 id="ch14-1">14.1 Promise&lt;T&gt;とasync関数の戻り値型</h3>
+
+<p>Promise・async/awaitの動作原理はjavascript.htmlで学んだ通りです。TypeScriptが加えるのは「<strong>Promiseが将来解決する値の型</strong>」を <code>Promise&lt;T&gt;</code> として静的に追跡することです。C#の <code>Task&lt;T&gt;</code> と完全に対応する概念です。</p>
+
+<p class="code-caption">async関数の型付け</p>
+<pre><code>interface User { id: number; name: string; }
+
+// async関数の戻り値型は必ず Promise&lt;T&gt;(returnした値が自動的に包まれる)
+async function fetchUser(id: number): Promise&lt;User&gt; {
+  const res = await fetch(`/api/users/${id}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as User;   // 注: asは「信頼」。検証は16.4参照
+}
+
+// await は Promise&lt;T&gt; から T を取り出す
+const user = await fetchUser(1);   // user: User
+user.name;                          // OK
+
+// awaitを忘れると型エラーになってくれる(JSなら黙って壊れるバグ!)
+const u2 = fetchUser(1);
+u2.name;   // エラー: Property 'name' does not exist on type 'Promise&lt;User&gt;'.
+
+// 並列実行の型も追跡される
+const [a, b] = await Promise.all([fetchUser(1), fetchUser(2)]);
+// a: User, b: User(タプルとして個別に推論される)</code></pre>
+
+<div class="compare">
+C#の <code>async Task&lt;User&gt; FetchUserAsync(int id)</code> とTypeScriptの <code>async function fetchUser(id: number): Promise&lt;User&gt;</code> は一対一対応です(Task⇔Promise、await⇔await)。大きな違いは、C#のasyncはスレッドプールと連携しうるのに対し、JavaScriptはシングルスレッドのイベントループ上で動くことです(javascript.html参照)。また「awaitの付け忘れ」がC#では警告どまりのことが多いのに対し、TypeScriptではPromise&lt;T&gt;とTの型不一致として確実にエラーになります。
+</div>
+
+<h3 id="ch14-2">14.2 Awaited&lt;T&gt;</h3>
+
+<p><code>Awaited&lt;T&gt;</code> はユーティリティ型の一つで、「awaitしたときに得られる型」を計算します。ネストしたPromiseも再帰的に解きます。</p>
+
+<p class="code-caption">Awaited&lt;T&gt;の使いどころ</p>
+<pre><code>type A = Awaited&lt;Promise&lt;string&gt;&gt;;            // string
+type B = Awaited&lt;Promise&lt;Promise&lt;number&gt;&gt;&gt;;  // number(ネストも解く)
+type C = Awaited&lt;boolean&gt;;                     // boolean(Promiseでなければそのまま)
+
+// 実用: 「API関数の戻り値の型」を関数から導出する
+async function loadDashboard() {
+  return { sales: 120, orders: [1, 2, 3] };
+}
+type DashboardData = Awaited&lt;ReturnType&lt;typeof loadDashboard&gt;&gt;;
+// { sales: number; orders: number[] }
+// → 関数の実装を変えると型も自動で追随する(手書きDTO不要)</code></pre>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch15">
+<h2>15. tsconfig実践</h2>
+
+<h3 id="ch15-1">15.1 strict系フラグ全解説</h3>
+
+<p><code>"strict": true</code> は以下のフラグ群の一括スイッチです。新規プロジェクトでは必ず有効にし、既存JSからの移行では1つずつ段階的に有効化します。</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>フラグ</th><th>内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>strictNullChecks</code></td><td>null/undefinedを型として分離(第8章)。最重要</td></tr>
+    <tr><td><code>noImplicitAny</code></td><td>型が推論できず暗黙にanyになる箇所をエラーに。2番目に重要</td></tr>
+    <tr><td><code>strictFunctionTypes</code></td><td>関数型の引数を反変として厳密に検査</td></tr>
+    <tr><td><code>strictBindCallApply</code></td><td>bind/call/applyの引数を厳密に検査</td></tr>
+    <tr><td><code>strictPropertyInitialization</code></td><td>クラスフィールドの初期化漏れをエラーに(9.1)</td></tr>
+    <tr><td><code>strictBuiltinIteratorReturn</code></td><td>組み込みイテレータの戻り値型を厳密化(TS 5.6〜)</td></tr>
+    <tr><td><code>noImplicitThis</code></td><td>thisが暗黙にanyになる箇所をエラーに</td></tr>
+    <tr><td><code>useUnknownInCatchVariables</code></td><td>catchの変数をanyでなくunknownに(安全側)</td></tr>
+    <tr><td><code>alwaysStrict</code></td><td>常にJSの"use strict"モードで出力</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>strictには含まれないが推奨されることが多い追加フラグ:</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>フラグ</th><th>内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>noUncheckedIndexedAccess</code></td><td>配列・辞書の添字アクセスの結果を <code>T | undefined</code> にする(範囲外アクセス対策。厳格派の定番)</td></tr>
+    <tr><td><code>noUnusedLocals</code> / <code>noUnusedParameters</code></td><td>未使用変数・引数をエラーに</td></tr>
+    <tr><td><code>noFallthroughCasesInSwitch</code></td><td>switchのbreak漏れをエラーに</td></tr>
+    <tr><td><code>exactOptionalPropertyTypes</code></td><td><code>x?: string</code> に明示的undefined代入を禁止(より厳密)</td></tr>
+    <tr><td><code>verbatimModuleSyntax</code></td><td>型のみのimportにimport typeを強制(13.2)</td></tr>
+    <tr><td><code>erasableSyntaxOnly</code></td><td>enum等「型剥がしだけでは動かない構文」を禁止(TS 5.8〜。Node直接実行と相性◎)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="ch15-2">15.2 パスエイリアスとプロジェクト参照</h3>
+
+<p class="code-caption">パスエイリアス — 深い相対パス地獄の解消</p>
+<pre><code>// tsconfig.json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]     // "@/models/user" が "src/models/user" を指す
+    }
+  }
+}
+
+// 利用側: import { User } from "@/models/user.js";
+// ../../../models/user のような相対パスが消える
+// 注意: pathsは「型解決」の設定であり、実行時の解決はビルドツール側
+// (Viteのresolve.alias等)にも同じ設定が必要</code></pre>
+
+<p><strong>プロジェクト参照(project references)</strong>は、大規模リポジトリを複数のtsconfigに分割し、<code>tsc --build</code> で依存順に差分ビルドする仕組みです。C#のソリューション(.sln)とプロジェクト参照に相当します。モノレポ(フロント+API+共有型定義)で「共有パッケージの型を参照しつつ、変更部分だけ再ビルド」が可能になります。入門段階では「存在を知っておく」で十分です。</p>
+
+<h3 id="ch15-3">15.3 ビルドツールとの関係 — esbuild / Vite / tsgo</h3>
+
+<p>2.2で述べた「型チェックとコード生成の分離」の実務形です。現代のTS開発は次の分業が標準です。</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>役割</th><th>ツール</th><th>特徴</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>型チェック</td><td><code>tsc --noEmit</code>(TS 7ではGo製で約10倍高速)</td><td>唯一の「正」の型検査。CIで必須実行</td></tr>
+    <tr><td>開発サーバ/バンドル</td><td>Vite(内部でesbuild/Rolldown)</td><td>型を剥がすだけなので爆速。型チェックはしない</td></tr>
+    <tr><td>単発変換</td><td>esbuild、SWC</td><td>ライブラリのビルド等。型チェックはしない</td></tr>
+    <tr><td>実行(開発)</td><td>Node.js直接実行、tsx</td><td>3.4参照。型チェックはしない</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>つまり「<strong>実行系は型を無視して速く動かし、型の正しさはtsc(とエディタ)が別レーンで保証する</strong>」という二層構造です。TypeScript 7(tsgo)の高速化により型チェックのレーンも桁違いに速くなり、この構図はさらに快適になります。</p>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+<!-- ============================================================ -->
+<section id="ch16">
+<h2>16. 実装例集</h2>
+
+<p>ここまでの知識を総動員した、完全に動く実装例です。各例はそのままプロジェクトにコピーして試せます(必要なnpmパッケージは各例の冒頭に記載)。</p>
+
+<h3 id="ch16-1">16.1 型安全な電卓関数</h3>
+
+<p>リテラルユニオン・判別可能ユニオン・網羅性チェック・Result型を組み合わせた基本形です。</p>
+
+<p class="code-caption">calculator.ts — 依存パッケージなし。npx tsx calculator.ts で実行可</p>
+<pre><code>// 演算子をリテラルユニオンで制限(第4章・第12章)
+type Operator = "+" | "-" | "*" | "/";
+
+// 成功/失敗を判別可能ユニオンで表現(第7章・第10章)
+type CalcResult =
+  | { ok: true; value: number }
+  | { ok: false; reason: string };
+
+function calculate(a: number, op: Operator, b: number): CalcResult {
+  switch (op) {
+    case "+":
+      return { ok: true, value: a + b };
+    case "-":
+      return { ok: true, value: a - b };
+    case "*":
+      return { ok: true, value: a * b };
+    case "/":
+      if (b === 0) return { ok: false, reason: "0で除算はできません" };
+      return { ok: true, value: a / b };
+    default: {
+      // 網羅性チェック(7.3): Operatorに演算子を追加すると、ここがエラーになり
+      // 分岐の追加漏れをコンパイル時に検出できる
+      const _exhaustive: never = op;
+      return { ok: false, reason: `未知の演算子: ${_exhaustive}` };
+    }
+  }
+}
+
+// 利用側 — okで絞り込むまでvalueには触れない(触るとコンパイルエラー)
+const results = [
+  calculate(10, "+", 5),
+  calculate(10, "/", 0),
+];
+
+for (const r of results) {
+  if (r.ok) {
+    console.log(`結果: ${r.value}`);
+  } else {
+    console.error(`エラー: ${r.reason}`);
+  }
+}
+// 出力:
+// 結果: 15
+// エラー: 0で除算はできません
+
+calculate(1, "%", 2);   // エラー: '"%"' is not assignable to type 'Operator'.</code></pre>
+
+<h3 id="ch16-2">16.2 CSVパーサ(型ガード活用)</h3>
+
+<p>外部データ(文字列)を安全に型付きデータへ変換する、unknown→型ガード→絞り込みの実践です。</p>
+
+<p class="code-caption">csv-parser.ts — 社員CSVを型安全に読み込む</p>
+<pre><code>interface Employee {
+  id: number;
+  name: string;
+  department: string;
+  salary: number;
+}
+
+// 行データ(string[])がEmployeeに変換可能かを検証し、変換する
+// 戻り値の判別可能ユニオンで「何行目がなぜ失敗したか」も返す
+type ParseRowResult =
+  | { ok: true; employee: Employee }
+  | { ok: false; line: number; message: string };
+
+function parseRow(fields: string[], line: number): ParseRowResult {
+  if (fields.length !== 4) {
+    return { ok: false, line, message: `列数が不正です(${fields.length}列)` };
+  }
+  const [idStr, name, department, salaryStr] = fields;
+
+  const id = Number(idStr);
+  if (!Number.isInteger(id) || id &lt;= 0) {
+    return { ok: false, line, message: `IDが不正です: "${idStr}"` };
+  }
+  if (name.trim() === "") {
+    return { ok: false, line, message: "氏名が空です" };
+  }
+  const salary = Number(salaryStr);
+  if (Number.isNaN(salary)) {
+    return { ok: false, line, message: `給与が数値ではありません: "${salaryStr}"` };
+  }
+  return { ok: true, employee: { id, name: name.trim(), department, salary } };
+}
+
+// ユーザー定義型ガード(7.4): 集計時のフィルタに使う
+function isHighEarner(e: Employee): e is Employee &amp; { salary: number } {
+  return e.salary &gt;= 6_000_000;
+}
+
+function parseCsv(text: string): { employees: Employee[]; errors: string[] } {
+  const employees: Employee[] = [];
+  const errors: string[] = [];
+
+  const lines = text.split(/\r?\n/).filter((l) =&gt; l.trim() !== "");
+  // 1行目はヘッダとしてスキップ
+  for (const [i, lineText] of lines.slice(1).entries()) {
+    const result = parseRow(lineText.split(","), i + 2);
+    if (result.ok) {
+      employees.push(result.employee);
+    } else {
+      errors.push(`${result.line}行目: ${result.message}`);
+    }
+  }
+  return { employees, errors };
+}
+
+// ─── 動作確認 ───
+const csv = `id,name,department,salary
+1,佐藤太郎,保守部,5200000
+2,鈴木花子,工事部,6800000
+x,不正データ,営業部,abc
+3,高橋一郎,営業部,7100000`;
+
+const { employees, errors } = parseCsv(csv);
+console.log(`取り込み: ${employees.length}件 / エラー: ${errors.length}件`);
+errors.forEach((e) =&gt; console.warn(e));
+
+// 配列メソッドはLINQ感覚で(第17章の対応表参照)
+const highEarners = employees.filter(isHighEarner);
+const totalSalary = employees.reduce((sum, e) =&gt; sum + e.salary, 0);
+console.log(`高給与者: ${highEarners.map((e) =&gt; e.name).join(", ")}`);
+console.log(`給与合計: ${totalSalary.toLocaleString()}円`);</code></pre>
+
+<h3 id="ch16-3">16.3 node-mssqlでSQL Server接続CRUD</h3>
+
+<p>読者の皆さんに最も重要な例です。<strong>node-mssql</strong>(npmパッケージ名は <code>mssql</code>)はNode.jsからSQL Serverに接続する定番ライブラリで、<strong>ジェネリクスで結果セットに型を付けられます</strong>。</p>
+
+<p class="code-caption">セットアップ</p>
+<pre><code>npm install mssql
+npm install --save-dev @types/mssql @types/node</code></pre>
+
+<p class="code-caption">db.ts — 接続プールとCRUD(社員テーブル)</p>
+<pre><code>import sql from "mssql";
+
+// ─── 接続設定(実務では環境変数から読む)───
+const config: sql.config = {
+  server: "localhost",
+  database: "HrDb",
+  user: "app_user",
+  password: process.env.DB_PASSWORD ?? "",
+  options: {
+    encrypt: true,                 // Azure SQL では必須
+    trustServerCertificate: true,  // ローカル開発の自己署名証明書用
+  },
+  pool: { max: 10, min: 0, idleTimeoutMillis: 30000 },
+};
+
+// ─── 結果セットの行の型を定義 ───
+// SELECTする列と型を一致させる。T-SQLの型との対応:
+//   INT/BIGINT → number, NVARCHAR → string, BIT → boolean,
+//   DATETIME2 → Date, DECIMAL → number(精度注意), NULL許容列 → | null
+interface EmployeeRow {
+  Id: number;
+  Name: string;
+  Department: string;
+  Salary: number;
+  HiredAt: Date;
+  Note: string | null;      // NULL許容列は | null を忘れずに!
+}
+
+// 接続プール(アプリ全体で1つを共有する)
+const poolPromise = new sql.ConnectionPool(config).connect();
+
+// ─── SELECT: query&lt;T&gt; で行の型を指定するのが最重要ポイント ───
+export async function findByDepartment(department: string): Promise&lt;EmployeeRow[]&gt; {
+  const pool = await poolPromise;
+  const result = await pool
+    .request()
+    .input("dept", sql.NVarChar(50), department)   // パラメータ化必須(SQLi対策)
+    .query&lt;EmployeeRow&gt;(
+      "SELECT Id, Name, Department, Salary, HiredAt, Note FROM dbo.Employees WHERE Department = @dept"
+    );
+
+  return result.recordset;   // 型: EmployeeRow[] — 以降、全列に補完が効く!
+}
+
+// ─── INSERT(採番されたIDを受け取る)───
+export async function insertEmployee(
+  e: Omit&lt;EmployeeRow, "Id"&gt;         // Idは自動採番なので除外(11.6のOmit!)
+): Promise&lt;number&gt; {
+  const pool = await poolPromise;
+  const result = await pool
+    .request()
+    .input("name", sql.NVarChar(50), e.Name)
+    .input("dept", sql.NVarChar(50), e.Department)
+    .input("salary", sql.Decimal(12, 0), e.Salary)
+    .input("hiredAt", sql.DateTime2, e.HiredAt)
+    .input("note", sql.NVarChar(sql.MAX), e.Note)
+    .query&lt;{ NewId: number }&gt;(
+      `INSERT INTO dbo.Employees (Name, Department, Salary, HiredAt, Note)
+       OUTPUT INSERTED.Id AS NewId
+       VALUES (@name, @dept, @salary, @hiredAt, @note)`
+    );
+
+  return result.recordset[0].NewId;
+}
+
+// ─── UPDATE / DELETE(影響行数を返す)───
+export async function updateSalary(id: number, salary: number): Promise&lt;number&gt; {
+  const pool = await poolPromise;
+  const result = await pool
+    .request()
+    .input("id", sql.Int, id)
+    .input("salary", sql.Decimal(12, 0), salary)
+    .query("UPDATE dbo.Employees SET Salary = @salary WHERE Id = @id");
+  return result.rowsAffected[0];
+}
+
+export async function deleteEmployee(id: number): Promise&lt;boolean&gt; {
+  const pool = await poolPromise;
+  const result = await pool
+    .request()
+    .input("id", sql.Int, id)
+    .query("DELETE FROM dbo.Employees WHERE Id = @id");
+  return result.rowsAffected[0] &gt; 0;
+}
+
+// ─── トランザクション ───
+export async function transferBudget(fromId: number, toId: number, amount: number) {
+  const pool = await poolPromise;
+  const tx = new sql.Transaction(pool);
+  await tx.begin();
+  try {
+    await new sql.Request(tx)
+      .input("id", sql.Int, fromId).input("amt", sql.Decimal(12, 0), amount)
+      .query("UPDATE dbo.Budgets SET Amount = Amount - @amt WHERE OwnerId = @id");
+    await new sql.Request(tx)
+      .input("id", sql.Int, toId).input("amt", sql.Decimal(12, 0), amount)
+      .query("UPDATE dbo.Budgets SET Amount = Amount + @amt WHERE OwnerId = @id");
+    await tx.commit();
+  } catch (err) {
+    await tx.rollback();    // C#のusing + TransactionScopeと同じ発想
+    throw err;
+  }
+}</code></pre>
+
+<div class="warning">
+<p><strong><code>query&lt;EmployeeRow&gt;</code> の型指定は「宣言」であって「検証」ではありません(型消去!)。</strong> SELECT句の列名・型と interface がズレていても、コンパイルは通り、実行時に undefined が紛れ込みます。列名の大文字小文字(SQL Serverの列名がそのままプロパティ名になる)、NULL許容列の <code>| null</code> 付け忘れが典型的な事故です。スキーマ変更時はinterfaceの同期を忘れずに。より堅牢にするなら、取得直後にzod(次節)で1行目を検証する、あるいはPrisma/Drizzle等の「スキーマから型を生成する」ORMの採用を検討してください。</p>
+</div>
+
+<h3 id="ch16-4">16.4 fetch + zodによる実行時バリデーション</h3>
+
+<p>「型は実行時に消える」(1.3)の実務対策の決定版です。<strong>zod</strong>は「スキーマを値として定義し、実行時に検証し、TypeScriptの型も自動導出する」ライブラリです。</p>
+
+<p class="code-caption">セットアップと実装 — npm install zod</p>
+<pre><code>import { z } from "zod";
+
+// ─── スキーマ定義(これは実行時に生きているオブジェクト!)───
+const UserSchema = z.object({
+  id: z.number().int().positive(),
+  name: z.string().min(1),
+  email: z.string().email(),
+  age: z.number().int().min(0).nullable(),   // null許容
+  tags: z.array(z.string()).default([]),
+});
+
+// スキーマからTypeScriptの型を自動導出(手書き不要・二重管理の解消)
+type User = z.infer&lt;typeof UserSchema&gt;;
+// { id: number; name: string; email: string; age: number | null; tags: string[] }
+
+// ─── fetchとの組み合わせ ───
+async function fetchUser(id: number): Promise&lt;User&gt; {
+  const res = await fetch(`https://api.example.com/users/${id}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const json: unknown = await res.json();   // まずunknownで受ける(anyにしない!)
+
+  // parse: 検証して合格ならUser型を返す。不合格なら詳細付きで例外
+  return UserSchema.parse(json);
+}
+
+// 例外を投げたくない場合は safeParse(Result型パターン)
+async function fetchUserSafe(id: number) {
+  const res = await fetch(`https://api.example.com/users/${id}`);
+  const result = UserSchema.safeParse(await res.json());
+
+  if (result.success) {
+    return result.data;          // User型
+  } else {
+    console.error(result.error.issues);
+    // 例: [{ path: ["email"], message: "Invalid email", ... }]
+    return null;
+  }
+}</code></pre>
+
+<div class="note">
+<p><strong>「as User」と「UserSchema.parse()」の違いを理解することが、TypeScript中級者への関門です。</strong> <code>as</code> は「コンパイラへの申告」で実行時には何もしません。APIが仕様変更で違う形を返し始めても気づけず、遠く離れた場所で意味不明なエラーになります。zodのparseは境界(API・ファイル・ユーザー入力)で実際に検証し、問題をその場で検出します。<strong>外部との境界ではzod、内部では静的型</strong>、という役割分担が現代のベストプラクティスです。</p>
+</div>
+
+<h3 id="ch16-5">16.5 Express APIに型を付ける</h3>
+
+<p>Node.jsの定番WebフレームワークExpress(javascript.html参照)に型を付け、16.3と16.4を統合したミニAPIサーバです。</p>
+
+<p class="code-caption">server.ts — npm install express zod / npm i -D @types/express</p>
+<pre><code>import express from "express";
+import type { Request, Response } from "express";
+import { z } from "zod";
+
+const app = express();
+app.use(express.json());
+
+// ─── リクエストボディのスキーマ(16.4の応用)───
+const CreateEmployeeSchema = z.object({
+  name: z.string().min(1).max(50),
+  department: z.string().min(1),
+  salary: z.number().int().nonnegative(),
+});
+type CreateEmployee = z.infer&lt;typeof CreateEmployeeSchema&gt;;
+
+interface Employee extends CreateEmployee {
+  id: number;
+}
+
+// 簡易ストア(実務では16.3のnode-mssql実装に差し替える)
+const store = new Map&lt;number, Employee&gt;();
+let nextId = 1;
+
+// ─── GET /employees/:id ───
+// Requestのジェネリクス: Request&lt;Params, ResBody, ReqBody, Query&gt;
+app.get(
+  "/employees/:id",
+  (req: Request&lt;{ id: string }&gt;, res: Response&lt;Employee | { error: string }&gt;) =&gt; {
+    const id = Number(req.params.id);          // paramsは常にstringで届く点に注意
+    const employee = store.get(id);
+    if (!employee) {
+      res.status(404).json({ error: "見つかりません" });
+      return;
+    }
+    res.json(employee);   // Employee以外を渡すとコンパイルエラー
+  }
+);
+
+// ─── POST /employees ───
+app.post("/employees", (req: Request, res: Response) =&gt; {
+  // req.body は any 相当 → 信用せず必ず検証(型消去対策)
+  const parsed = CreateEmployeeSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ errors: parsed.error.issues });
+    return;
+  }
+  const employee: Employee = { id: nextId++, ...parsed.data };
+  store.set(employee.id, employee);
+  res.status(201).json(employee);
+});
+
+app.listen(3000, () =&gt; console.log("http://localhost:3000 で起動"));
+
+// 動作確認(PowerShell):
+// Invoke-RestMethod -Method Post -Uri http://localhost:3000/employees `
+//   -ContentType "application/json" `
+//   -Body '{"name":"佐藤","department":"保守部","salary":5200000}'</code></pre>
+
+<div class="compare">
+このコードはASP.NET CoreのMinimal API(<code>app.MapGet("/employees/{id}", ...)</code>)にそっくりです。違いは、ASP.NET Coreならモデルバインディング+データ注釈で自動検証される入力が、Expressでは「req.bodyはany」なので自前検証(zod)が必須なこと。ここでも「実行時に型が消える」というTypeScriptの性質が設計を規定しています。なお、この検証を自動化したフレームワークが欲しければ、C#経験者にはNestJS(第19章)が最も馴染みます。
+</div>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+<!-- ============================================================ -->
+<section id="ch17">
+<h2>17. C#開発者のためのTypeScript早見表</h2>
+
+<p>本ページの目玉です。C#の概念・構文がTypeScriptで何に対応するかを一望できます。「だいたい同じ・ここが違う」の感覚を掴んでください。</p>
+
+<h3>17.1 言語基礎の対応</h3>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>概念</th><th>C#</th><th>TypeScript</th><th>備考</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>変数宣言</td><td><code>var x = 1;</code> / <code>int x = 1;</code></td><td><code>let x = 1;</code> / <code>let x: number = 1;</code></td><td>型は後置(<code>名前: 型</code>)。定数は <code>const</code></td></tr>
+    <tr><td>文字列</td><td><code>string</code>、<code>$"Hello {name}"</code></td><td><code>string</code>、<code>`Hello ${name}`</code></td><td>補間はバッククォート(テンプレートリテラル)</td></tr>
+    <tr><td>数値型</td><td>int / long / double / decimal</td><td><code>number</code>(+ <code>bigint</code>)</td><td>細分化なし。全部64bit浮動小数点</td></tr>
+    <tr><td>配列</td><td><code>int[]</code> / <code>List&lt;int&gt;</code></td><td><code>number[]</code>(可変長)</td><td>JSの配列は最初からList相当</td></tr>
+    <tr><td>辞書</td><td><code>Dictionary&lt;string, int&gt;</code></td><td><code>Map&lt;string, number&gt;</code> / <code>Record&lt;string, number&gt;</code></td><td>Mapはクラス、Recordはただのオブジェクトの型</td></tr>
+    <tr><td>タプル</td><td><code>(string name, int age)</code></td><td><code>[name: string, age: number]</code></td><td>実体はただの配列</td></tr>
+    <tr><td>null安全</td><td><code>string?</code> + #nullable enable</td><td><code>string | null</code> + strictNullChecks</td><td>TSはユニオン型で表現(第8章)</td></tr>
+    <tr><td>enum</td><td><code>enum Status { Active }</code></td><td><code>type Status = "active" | ...</code> 推奨(enumもある)</td><td>第12章。リテラルユニオンが現代的</td></tr>
+    <tr><td>キャスト</td><td><code>(User)obj</code> / <code>obj as User</code></td><td><code>obj as User</code></td><td><strong>TSのasは実行時チェックなし!</strong> C#のasはnull返却、TSは無検査</td></tr>
+    <tr><td>型判定</td><td><code>obj is User</code></td><td>typeof / instanceof / in / ユーザー定義型ガード</td><td>第7章。interfaceはinstanceof不可(型消去)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>17.2 クラス・インターフェース・ジェネリクスの対応</h3>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>概念</th><th>C#</th><th>TypeScript</th><th>備考</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>クラス定義</td><td><code>class A : B, IC</code></td><td><code>class A extends B implements IC</code></td><td>継承は1つまで(同じ)、記法が明示的</td></tr>
+    <tr><td>コンストラクタ</td><td><code>public A(int x) { }</code> / プライマリコンストラクタ</td><td><code>constructor(private x: number) {}</code></td><td>パラメータプロパティ(9.2)が定型削減</td></tr>
+    <tr><td>プロパティ</td><td><code>public int X { get; set; }</code></td><td>フィールド+必要なら <code>get</code>/<code>set</code>(9.3)</td><td>自動プロパティは不要(フィールドで足りる)</td></tr>
+    <tr><td>アクセス修飾子</td><td>public / private / protected / internal</td><td>public / private / protected(+ <code>#</code>)</td><td>internalはなし。privateは実行時強制なし(9.4)</td></tr>
+    <tr><td>静的メンバー</td><td><code>static</code></td><td><code>static</code></td><td>同じ</td></tr>
+    <tr><td>インターフェース</td><td>実装契約(名前的)</td><td>形の記述(構造的)</td><td><strong>最大の違い</strong>。implementsなしでも構造が合えば互換(5.3)</td></tr>
+    <tr><td>ジェネリクス</td><td><code>class Repo&lt;T&gt; where T : IEntity</code></td><td><code>class Repo&lt;T extends Entity&gt;</code></td><td>whereでなくextends。制約も構造的(第10章)</td></tr>
+    <tr><td>拡張メソッド</td><td><code>static int Ext(this string s)</code></td><td>なし(関数で代用/宣言マージ)</td><td>ユーティリティ関数を作るのが普通</td></tr>
+    <tr><td>属性</td><td><code>[Obsolete]</code>、<code>[Required]</code></td><td>デコレータ <code>@deprecated()</code> 等(ES標準デコレータ)</td><td>Angular/NestJSで多用。リフレクション連携はC#より弱い</td></tr>
+    <tr><td>名前空間</td><td><code>namespace App.Models</code></td><td>ファイル=モジュール(import/export)</td><td>TSのnamespace構文は旧式で非推奨</td></tr>
+    <tr><td>部分クラス</td><td><code>partial class</code></td><td>なし(interfaceの宣言マージは可)</td><td>—</td></tr>
+    <tr><td>レコード型</td><td><code>record User(string Name)</code></td><td><code>type User = { readonly name: string }</code></td><td>値ベース等価性はなし(JSは参照比較)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>17.3 LINQ → 配列メソッドの対応</h3>
+
+<p>C#のLINQメソッド構文は、JavaScriptの配列メソッドにほぼ一対一で対応します。TypeScriptなら型も完全に追跡されるため、書き味はLINQそのものです。</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>LINQ(C#)</th><th>TypeScript配列メソッド</th><th>例</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Select(x =&gt; ...)</code></td><td><code>map(x =&gt; ...)</code></td><td><code>users.map(u =&gt; u.name)</code></td></tr>
+    <tr><td><code>Where(x =&gt; ...)</code></td><td><code>filter(x =&gt; ...)</code></td><td><code>users.filter(u =&gt; u.age &gt;= 30)</code></td></tr>
+    <tr><td><code>FirstOrDefault(x =&gt; ...)</code></td><td><code>find(x =&gt; ...)</code></td><td>戻り値は <code>T | undefined</code>(null安全!)</td></tr>
+    <tr><td><code>Any(x =&gt; ...)</code></td><td><code>some(x =&gt; ...)</code></td><td><code>users.some(u =&gt; u.isAdmin)</code></td></tr>
+    <tr><td><code>All(x =&gt; ...)</code></td><td><code>every(x =&gt; ...)</code></td><td><code>users.every(u =&gt; u.active)</code></td></tr>
+    <tr><td><code>Aggregate(seed, (a, x) =&gt; ...)</code></td><td><code>reduce((a, x) =&gt; ..., seed)</code></td><td><code>nums.reduce((s, n) =&gt; s + n, 0)</code></td></tr>
+    <tr><td><code>OrderBy(x =&gt; ...)</code></td><td><code>toSorted((a, b) =&gt; ...)</code></td><td>比較関数方式。sortは破壊的、toSortedは非破壊</td></tr>
+    <tr><td><code>Skip(n)</code> / <code>Take(n)</code></td><td><code>slice(n)</code> / <code>slice(0, n)</code></td><td>—</td></tr>
+    <tr><td><code>SelectMany(x =&gt; ...)</code></td><td><code>flatMap(x =&gt; ...)</code></td><td><code>orders.flatMap(o =&gt; o.items)</code></td></tr>
+    <tr><td><code>Contains(v)</code></td><td><code>includes(v)</code></td><td>—</td></tr>
+    <tr><td><code>Count(x =&gt; ...)</code></td><td><code>filter(x =&gt; ...).length</code></td><td>—</td></tr>
+    <tr><td><code>Distinct()</code></td><td><code>[...new Set(arr)]</code></td><td>Set経由のイディオム</td></tr>
+    <tr><td><code>GroupBy(x =&gt; ...)</code></td><td><code>Object.groupBy(arr, x =&gt; ...)</code> / <code>Map.groupBy</code></td><td>ES2024で標準化</td></tr>
+    <tr><td>遅延評価(IEnumerable)</td><td>Iteratorヘルパ(<code>values().map()...</code>、ES2025)</td><td>配列メソッドは即時評価な点に注意</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>17.4 非同期・例外・その他の対応</h3>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>概念</th><th>C#</th><th>TypeScript</th><th>備考</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>非同期の器</td><td><code>Task&lt;T&gt;</code></td><td><code>Promise&lt;T&gt;</code></td><td>第14章。ほぼ一対一対応</td></tr>
+    <tr><td>非同期構文</td><td><code>async</code> / <code>await</code></td><td><code>async</code> / <code>await</code></td><td>同じ(設計者も同じ)</td></tr>
+    <tr><td>並列待機</td><td><code>Task.WhenAll(...)</code></td><td><code>Promise.all([...])</code></td><td><code>allSettled</code> = 失敗も収集</td></tr>
+    <tr><td>キャンセル</td><td><code>CancellationToken</code></td><td><code>AbortController</code> / <code>AbortSignal</code></td><td>fetch等に渡す</td></tr>
+    <tr><td>例外</td><td><code>try/catch (Exception ex)</code></td><td><code>try/catch (e)</code> — eは <code>unknown</code></td><td>型でcatchを分けられない。instanceofで判別</td></tr>
+    <tr><td>using / Dispose</td><td><code>using var x = ...</code></td><td><code>using x = ...</code>(TS 5.2〜、Symbol.dispose)</td><td>Explicit Resource Management</td></tr>
+    <tr><td>イテレータ</td><td><code>yield return</code></td><td><code>function*</code> + <code>yield</code></td><td>ジェネレータ関数</td></tr>
+    <tr><td>イベント</td><td><code>event</code> / デリゲート</td><td>コールバック / <code>EventTarget</code> / EventEmitter</td><td>言語機能ではなくパターン</td></tr>
+    <tr><td>DI</td><td>Microsoft.Extensions.DependencyInjection</td><td>フレームワーク依存(NestJSのDI等)</td><td>言語標準はなし</td></tr>
+    <tr><td>ビルド設定</td><td>.csproj</td><td>tsconfig.json + package.json</td><td>第3章・第15章</td></tr>
+    <tr><td>パッケージ管理</td><td>NuGet</td><td>npm</td><td>node_modulesに展開</td></tr>
+    <tr><td>単体テスト</td><td>xUnit / NUnit / MSTest</td><td>Vitest / Jest / node:test</td><td>第18章</td></tr>
+    <tr><td>フォーマッタ/リンタ</td><td>dotnet format / Roslynアナライザ</td><td>Prettier / ESLint(typescript-eslint)</td><td>第18章</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="compare">
+総括すると、C#開発者にとってTypeScriptの文法習得はごく短期間で済みます(async/await、ジェネリクス、クラスはほぼ同じ)。学び直しが必要なのは<strong>考え方が違う3点</strong>だけです — (1)構造的型付け(名前でなく形。5.3)、(2)型消去(実行時に型はない。1.3)、(3)ユニオン型中心の設計(継承よりも判別可能ユニオン。第7章)。この3点を意識的に押さえれば、C#の設計力はそのままTypeScriptで活きます。
+</div>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch18">
+<h2>18. コーディング規約とツール</h2>
+
+<h3>18.1 ESLint(typescript-eslint)</h3>
+
+<p><strong>ESLint</strong>はJavaScript/TypeScriptの標準リンタ(静的解析ツール)で、<strong>typescript-eslint</strong>がTS対応を担います。C#でいうRoslynアナライザ+EditorConfigルールに相当します。tscが「型の正しさ」を見るのに対し、ESLintは「コードの品質・危険なパターン」を見ます。</p>
+
+<p class="code-caption">セットアップ(Flat Config形式、2026年現在の標準)</p>
+<pre><code>npm install --save-dev eslint typescript-eslint
+
+// ─── eslint.config.js ───
+import tseslint from "typescript-eslint";
+
+export default tseslint.config(
+  tseslint.configs.strictTypeChecked,    // 型情報を使う厳格ルールセット
+  tseslint.configs.stylisticTypeChecked, // スタイル系ルール
+  {
+    languageOptions: {
+      parserOptions: { projectService: true },  // tsconfigと連携
+    },
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",         // any禁止
+      "@typescript-eslint/no-floating-promises": "error",    // await忘れ検出
+      "@typescript-eslint/no-non-null-assertion": "warn",    // ! の乱用抑止
+    },
+  }
+);
+
+// 実行: npx eslint src/</code></pre>
+
+<p>特に価値が高いルール:</p>
+
+<ul>
+  <li><code>no-explicit-any</code> — any型の明示使用を禁止(unknownへ誘導)</li>
+  <li><code>no-floating-promises</code> — awaitもcatchもされないPromiseを検出(非同期バグの最大源)</li>
+  <li><code>no-unsafe-*</code> 系 — any値の伝播(代入・呼び出し・返却)を検出</li>
+  <li><code>switch-exhaustiveness-check</code> — switchの網羅性を型ガードなしで検査</li>
+</ul>
+
+<h3>18.2 Prettier</h3>
+
+<p><strong>Prettier</strong>は設定余地をほぼ持たない「意見の強い」コードフォーマッタです。インデント・改行・引用符などの見た目論争を消滅させます。ESLintとの役割分担は「Prettier=整形、ESLint=品質」。保存時整形(VS Codeの <code>editor.formatOnSave</code>)とCIでのチェックが標準です。近年はRust製で高速互換のBiome(フォーマッタ+リンタ一体型)も選択肢です。</p>
+
+<h3>18.3 命名慣習</h3>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>対象</th><th>TypeScript慣習</th><th>C#との違い</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>変数・関数・メソッド・プロパティ</td><td><code>camelCase</code>(先頭小文字)</td><td>C#のPascalCaseなメソッド/プロパティと異なる。最頻出の指摘事項!</td></tr>
+    <tr><td>クラス・interface・type・enum</td><td><code>PascalCase</code></td><td>同じ。ただし<strong>interfaceに「I」プレフィックスは付けない</strong>(IUserでなくUser)</td></tr>
+    <tr><td>定数</td><td><code>UPPER_SNAKE_CASE</code>(モジュールレベルの固定値)</td><td>C#のPascalCase定数と異なる</td></tr>
+    <tr><td>ファイル名</td><td><code>kebab-case.ts</code> または <code>camelCase.ts</code>(チーム規約次第)</td><td>クラス名=ファイル名の強い慣習はない</td></tr>
+    <tr><td>ジェネリクス型パラメータ</td><td><code>T, U, K, V</code> または <code>TEntity</code> 等</td><td>同じ</td></tr>
+    <tr><td>プライベートフィールド</td><td><code>_name</code> 前置または <code>#name</code></td><td>C#の_name慣習に近い</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>18.4 any禁止の運用</h3>
+
+<p>実務チームでの「any禁止」は次の三段構えで運用します。</p>
+
+<ol>
+  <li><strong>tsconfig</strong>: <code>"strict": true</code>(noImplicitAnyで暗黙anyを遮断)</li>
+  <li><strong>ESLint</strong>: <code>no-explicit-any</code> をerrorに(明示anyを遮断)。既存コードからの移行中はwarnから始める</li>
+  <li><strong>例外の作法</strong>: どうしても必要な箇所(型定義が壊れているライブラリ等)は、<code>// eslint-disable-next-line @typescript-eslint/no-explicit-any -- 理由を書く</code> と理由コメント付きで限定的に許可。「まずunknownで受けて絞り込む」「asを使うなら境界でzod検証(16.4)」を代替手段として徹底</li>
+</ol>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<!-- ============================================================ -->
+<section id="ch19">
+<h2>19. エコシステムと学習リソース</h2>
+
+<h3>19.1 主要フレームワークとTypeScript</h3>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>フレームワーク</th><th>分野</th><th>TypeScriptとの関係</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>React</strong></td><td>UIライブラリ(最大シェア)</td><td>TSでの利用が事実上の標準。コンポーネントのpropsをinterfaceで型付けする。拡張子は <code>.tsx</code>(JSX+TS)</td></tr>
+    <tr><td><strong>Vue</strong></td><td>UIフレームワーク</td><td>Vue 3自体がTypeScriptで書き直された。<code>&lt;script setup lang="ts"&gt;</code> で自然にTS</td></tr>
+    <tr><td><strong>Angular</strong></td><td>フルスタックUIフレームワーク(Google製)</td><td><strong>TypeScript必須</strong>(選択の余地なし)。DI・デコレータ多用でC#/Javaエンタープライズ開発者に馴染む設計</td></tr>
+    <tr><td><strong>NestJS</strong></td><td>サーバサイド(Node.js)</td><td>TypeScript前提。コントローラ・DI・デコレータ・モジュール構成がASP.NET Coreに酷似。<strong>C#経験者のサーバサイドTS入門に最適</strong></td></tr>
+    <tr><td><strong>Next.js</strong></td><td>Reactのフルスタックフレームワーク</td><td>create-next-appの既定がTypeScript</td></tr>
+    <tr><td>Prisma / Drizzle</td><td>ORM</td><td>DBスキーマからTS型を自動生成。「スキーマが正、型は導出」でnode-mssql手書き型(16.3)の上位互換</td></tr>
+    <tr><td>Deno / Bun</td><td>代替ランタイム</td><td>どちらもTypeScriptをネイティブ実行(設定不要)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>19.2 公式リソース</h3>
+
+<ul>
+  <li><strong>公式サイト:</strong> <code>https://www.typescriptlang.org/</code></li>
+  <li><strong>The TypeScript Handbook(公式ハンドブック):</strong> <code>https://www.typescriptlang.org/docs/handbook/intro.html</code> — 言語仕様の一次資料。本ガイドの次に通読する価値あり</li>
+  <li><strong>Playground:</strong> <code>https://www.typescriptlang.org/play</code> — ブラウザ上でTS→JS変換と型チェックを確認できる実験場</li>
+  <li><strong>公式ブログ(リリース情報):</strong> <code>https://devblogs.microsoft.com/typescript/</code> — TypeScript 7.0(ネイティブ版)の進捗もここで発表される</li>
+  <li><strong>リリースノート:</strong> <code>https://www.typescriptlang.org/docs/handbook/release-notes/</code></li>
+  <li><strong>GitHub:</strong> <code>https://github.com/microsoft/TypeScript</code>(従来版)/ <code>https://github.com/microsoft/typescript-go</code>(ネイティブ版)</li>
+  <li><strong>日本語学習サイト(コミュニティ):</strong> サバイバルTypeScript <code>https://typescriptbook.jp/</code> — 実務者向けの網羅的日本語資料として定評</li>
+</ul>
+
+<h3>19.3 学習順序の提案(C#経験者向け)</h3>
+
+<ol>
+  <li><strong>まずJavaScriptの実行モデルを固める</strong>(javascript.html)— 非同期・イベントループ・プロトタイプ。TypeScriptの困りごとの半分はJS由来です</li>
+  <li><strong>本ガイド第1〜9章</strong> — 型注釈・構造的型付け・ユニオン型・null安全までが「読み書きできる」ライン</li>
+  <li><strong>Playgroundで型消去を目で確認</strong> — 左にTS、右にJSを見ながら第1章の概念を体感する</li>
+  <li><strong>小さな実物を作る</strong> — 16.3(node-mssql)を自分のDBに向けて動かすのが、業務知識を活かせる最短ルート</li>
+  <li><strong>第10〜11章(ジェネリクス・高度な型)</strong> — ライブラリの型定義が読めるようになり、エラーメッセージの解読力が跳ね上がる</li>
+  <li><strong>フレームワークへ</strong> — サーバサイドならNestJS、画面ならReactかAngular。C#の設計感覚が最も活きるのはNestJSです</li>
+</ol>
+
+<div class="note">
+<p><strong>最後に:</strong> TypeScriptは「JavaScriptの現実」と「C#的な型の理想」の間で絶妙なバランスを取り続けている言語です。型システムの表現力は今やC#を超える場面も多くありますが、それはすべて「実行時には消える」謙虚な層としての話。<strong>型は消える、だから境界では検証する</strong> — この一点を忘れなければ、C#で培った設計力はTypeScriptで存分に活きます。</p>
+</div>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+</section>
+
+<footer>
+  <p>作成日: 2026年7月 | プログラミング言語学習ガイド — TypeScript編</p>
+  <p>確認した主な情報源:</p>
+  <ul>
+    <li>TypeScript公式サイト / Handbook: https://www.typescriptlang.org/ / https://www.typescriptlang.org/docs/handbook/intro.html</li>
+    <li>TypeScript公式ブログ(6.0発表・7.0 Beta/RC発表): https://devblogs.microsoft.com/typescript/</li>
+    <li>TypeScript 6.0 リリースノート: https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html</li>
+    <li>microsoft/TypeScript Releases: https://github.com/microsoft/typescript/releases</li>
+    <li>Node.js公式ドキュメント(TypeScriptモジュール/型ストリッピング): https://nodejs.org/api/typescript.html / https://nodejs.org/learn/typescript/run-natively</li>
+    <li>InfoQ「Microsoft Share Update on TypeScript 7」: https://www.infoq.com/news/2026/01/typescript-7-progress/</li>
+    <li>Visual Studio Magazine「TypeScript 7.0 Beta Arrives on Go-Based Foundation」: https://visualstudiomagazine.com/articles/2026/04/21/</li>
+  </ul>
+  <p>記載のバージョン・機能状況は2026年7月時点の調査に基づきます。</p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共通基礎編 | プログラミング言語学習ガイド</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="container" id="top">
+
+<nav class="site-nav">
+  <a href="index.html">🏠 総合インデックス</a>
+  <a href="fundamentals.html" class="current">共通基礎</a>
+  <a href="csharp.html">C#</a>
+  <a href="python.html">Python</a>
+  <a href="javascript.html">JavaScript</a>
+  <a href="typescript.html">TypeScript</a>
+  <a href="java.html">Java</a>
+  <a href="go.html">Go</a>
+  <a href="rust.html">Rust</a>
+</nav>
+
+<header class="lang-header">
+  <h1>プログラミング言語 共通基礎編</h1>
+  <p class="subtitle">「そもそもプログラミング言語とは何か」から、処理系・型システム・メモリ管理・パラダイム・並行処理まで――7言語を学ぶ前に押さえるべき共通概念の全体像</p>
+  <div class="meta">
+    <span class="version-badge">対象: 全言語共通</span>
+    <span class="version-badge">前提知識: Windows運用 / T-SQL</span>
+    <span class="version-badge">最終更新: 2026年7月</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#what-is">プログラミング言語とは何か</a>
+      <ol>
+        <li><a href="#what-is-layers">機械語・アセンブリ・高級言語の階層</a></li>
+        <li><a href="#what-is-run">ソースコードが実行されるまで</a></li>
+        <li><a href="#what-is-history">プログラミング言語の歴史概観</a></li>
+      </ol>
+    </li>
+    <li><a href="#execution">処理系の仕組み</a>
+      <ol>
+        <li><a href="#exec-compiler">コンパイラ方式</a></li>
+        <li><a href="#exec-interpreter">インタプリタ方式</a></li>
+        <li><a href="#exec-vm">中間コード+仮想マシン方式</a></li>
+        <li><a href="#exec-jit-aot">JITコンパイルとAOTコンパイル</a></li>
+        <li><a href="#exec-summary">方式別の比較まとめ</a></li>
+      </ol>
+    </li>
+    <li><a href="#type-system">型システム</a>
+      <ol>
+        <li><a href="#type-static-dynamic">静的型付けと動的型付け</a></li>
+        <li><a href="#type-strong-weak">強い型付けと弱い型付け</a></li>
+        <li><a href="#type-inference">型推論</a></li>
+        <li><a href="#type-generics">ジェネリクス</a></li>
+        <li><a href="#type-null">null安全性</a></li>
+        <li><a href="#type-matrix">言語別の型システム分類表</a></li>
+      </ol>
+    </li>
+    <li><a href="#memory">メモリ管理</a>
+      <ol>
+        <li><a href="#mem-stack-heap">スタックとヒープ</a></li>
+        <li><a href="#mem-value-ref">値型と参照型</a></li>
+        <li><a href="#mem-gc">ガベージコレクション</a></li>
+        <li><a href="#mem-ownership">Rustの所有権という第3の道</a></li>
+        <li><a href="#mem-leak">メモリリークとは</a></li>
+      </ol>
+    </li>
+    <li><a href="#paradigm">プログラミングパラダイム</a>
+      <ol>
+        <li><a href="#para-procedural">手続き型</a></li>
+        <li><a href="#para-oop">オブジェクト指向</a></li>
+        <li><a href="#para-functional">関数型</a></li>
+        <li><a href="#para-declarative">宣言型 ― SQLは宣言型言語</a></li>
+        <li><a href="#para-multi">マルチパラダイム化の潮流</a></li>
+      </ol>
+    </li>
+    <li><a href="#concurrency">並行処理と非同期処理の基礎概念</a>
+      <ol>
+        <li><a href="#conc-process-thread">プロセスとスレッド</a></li>
+        <li><a href="#conc-async">async/await と非同期処理</a></li>
+        <li><a href="#conc-eventloop">イベントループ</a></li>
+        <li><a href="#conc-csp">CSPモデル ― Goのgoroutine</a></li>
+        <li><a href="#conc-race">データ競合と同期</a></li>
+      </ol>
+    </li>
+    <li><a href="#package">パッケージ管理とビルドの一般論</a>
+      <ol>
+        <li><a href="#pkg-dependency">依存関係管理の考え方</a></li>
+        <li><a href="#pkg-semver">セマンティックバージョニング</a></li>
+        <li><a href="#pkg-lock">ロックファイル</a></li>
+        <li><a href="#pkg-tools">各言語のツール対応表</a></li>
+      </ol>
+    </li>
+    <li><a href="#devenv">開発環境の一般論</a>
+      <ol>
+        <li><a href="#env-editor">エディタとIDE</a></li>
+        <li><a href="#env-terminal">ターミナルとPowerShell</a></li>
+        <li><a href="#env-git">バージョン管理 ― Git</a></li>
+        <li><a href="#env-debugger">デバッガ</a></li>
+        <li><a href="#env-linter">LinterとFormatter</a></li>
+        <li><a href="#env-wsl">WindowsにおけるWSL2の位置づけ</a></li>
+      </ol>
+    </li>
+    <li><a href="#trends">2026年の言語動向</a>
+      <ol>
+        <li><a href="#trends-rankings">主要ランキングの最新状況</a></li>
+        <li><a href="#trends-analysis">動向の読み解き</a></li>
+      </ol>
+    </li>
+    <li><a href="#how-to-read">本ガイドの読み方</a>
+      <ol>
+        <li><a href="#read-positions">7言語それぞれの立ち位置</a></li>
+        <li><a href="#read-order">学習順序の提案</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="what-is">
+<h2>1. プログラミング言語とは何か</h2>
+
+<p><strong>プログラミング言語(Programming Language)</strong>とは、コンピュータに実行させたい処理を、人間が読み書きできる形式で記述するための「人工言語」です。コンピュータのCPU(中央演算処理装置)が直接理解できるのは、0と1の並びである<strong>機械語(Machine Code / Machine Language)</strong>だけです。しかし機械語を人間が直接読み書きするのは極めて困難なため、人間にとって理解しやすい記法で書いたものを機械語へ変換する仕組み――それがプログラミング言語と、その<strong>処理系(Language Implementation)</strong>の役割です。</p>
+
+<p>「言語」という名前が示すとおり、プログラミング言語には自然言語と同様に次の要素があります。</p>
+
+<ul>
+  <li><strong>構文(Syntax)</strong> ― 何をどう書けば文法的に正しいかのルール。たとえば「文の末尾にセミコロンが必要か」「ブロックを波かっこで囲むかインデントで表すか」など。</li>
+  <li><strong>意味論(Semantics)</strong> ― 文法的に正しいコードが「何を意味するか」「実行すると何が起きるか」の定義。</li>
+  <li><strong>標準ライブラリ(Standard Library)</strong> ― 言語に最初から付属する、ファイル操作・文字列処理・ネットワーク通信などの部品集。</li>
+  <li><strong>処理系(Implementation)</strong> ― ソースコードを実際に実行可能にするソフトウェア(コンパイラやインタプリタ。第2章で詳述)。</li>
+</ul>
+
+<div class="compare">
+実はあなたはすでに1つのプログラミング言語を使いこなしています。<strong>T-SQLも立派なプログラミング言語</strong>です。<code>SELECT</code>文には構文規則があり(構文)、実行すれば結果セットが返り(意味論)、<code>GETDATE()</code>や<code>STRING_AGG()</code>のような組み込み関数群があり(標準ライブラリ)、SQL Serverのクエリプロセッサという処理系が実行します。本ガイドで学ぶ7言語は、T-SQLよりも「汎用的」――つまりデータベース操作に限らず、Webサーバー・デスクトップアプリ・OSそのものまで、あらゆるソフトウェアを書ける言語だという点が違いです。こうした言語を<strong>汎用プログラミング言語(General-Purpose Programming Language)</strong>、T-SQLのように特定領域に特化した言語を<strong>ドメイン固有言語(Domain-Specific Language; DSL)</strong>と呼びます。
+</div>
+
+<h3 id="what-is-layers">1.1 機械語・アセンブリ・高級言語の階層</h3>
+
+<p>プログラミング言語は「どれだけハードウェアに近いか(=どれだけ人間に近いか)」で階層的に整理できます。ハードウェアに近い言語を<strong>低級言語(Low-Level Language)</strong>、人間の思考に近い言語を<strong>高級言語(High-Level Language)</strong>と呼びます。「低級・高級」は品質の優劣ではなく<strong>抽象度(Abstraction Level)</strong>の高低を表す用語です。</p>
+
+<p class="code-caption">抽象度の階層(上に行くほど人間に近く、下に行くほどCPUに近い)</p>
+<pre><code>┌─────────────────────────────────────────────────────────┐
+│ 高級言語(High-Level Language)                          │
+│   Python / C# / Java / JavaScript / Go / Rust ...       │
+│   例: total = price * 1.1                                │
+│   → 変数・関数・クラスなど人間の思考単位で書ける         │
+├─────────────────────────────────────────────────────────┤
+│ アセンブリ言語(Assembly Language)                      │
+│   例: mov eax, [price]                                   │
+│       imul eax, 110                                      │
+│   → 機械語命令と1対1対応の「ニーモニック(記号)」       │
+├─────────────────────────────────────────────────────────┤
+│ 機械語(Machine Code)                                   │
+│   例: 10001011 01000101 11111000 ...                     │
+│   → CPUが直接解釈する0/1のビット列                       │
+├─────────────────────────────────────────────────────────┤
+│ ハードウェア(CPU / メモリ / ストレージ)                │
+└─────────────────────────────────────────────────────────┘</code></pre>
+
+<h4>機械語(Machine Code)</h4>
+<p>CPUが直接実行できる唯一の言語です。命令の種類(加算・メモリ読み書き・分岐など)はCPUの<strong>命令セットアーキテクチャ(Instruction Set Architecture; ISA)</strong>で決まっており、Intel/AMD系の<strong>x86-64</strong>と、スマートフォンや近年のサーバー・Macで使われる<strong>ARM64(AArch64)</strong>が二大勢力です。重要なのは、<strong>機械語はISAごとに異なる</strong>という点です。x86-64用の機械語はARM64のCPUでは動きません。この「CPUごとの方言問題」をどう解決するかが、第2章で扱う処理系設計の中心テーマになります。</p>
+
+<h4>アセンブリ言語(Assembly Language)</h4>
+<p>機械語の各命令に<code>mov</code>(データ移動)、<code>add</code>(加算)、<code>jmp</code>(ジャンプ)といった人間が読める記号(<strong>ニーモニック; Mnemonic</strong>)を割り当てた言語です。<strong>アセンブラ(Assembler)</strong>というツールが機械語に変換します。機械語とほぼ1対1対応なので、CPUの動きを完全に制御できる反面、「変数」や「関数」のような抽象概念はなく、生産性は極めて低くなります。現在ではOSカーネルの一部・デバイスドライバ・極限の性能チューニングなど限られた場面でのみ直接書かれます。</p>
+
+<h4>高級言語(High-Level Language)</h4>
+<p>本ガイドで扱う7言語はすべて高級言語です。変数・条件分岐・ループ・関数・クラスといった、人間の問題解決の思考単位でプログラムを記述でき、CPUの種類やレジスタ(CPU内部の高速記憶領域)を意識する必要はほぼありません。高級言語の中でもさらに抽象度の差があり、慣例的に次のように呼び分けられます。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>呼び方</th><th>特徴</th><th>代表言語</th></tr>
+  <tr><td>システムプログラミング言語</td><td>メモリ配置を細かく制御でき、OS・ドライバ・組み込みも書ける。実行速度最優先</td><td>C、C++、Rust</td></tr>
+  <tr><td>アプリケーション言語(マネージド言語)</td><td>メモリ管理を処理系が自動で行う(第4章)。業務アプリ・Webサービスの主力</td><td>C#、Java、Go</td></tr>
+  <tr><td>スクリプト言語</td><td>コンパイル操作なしで即実行でき、記述量が少ない。自動化・データ処理・Webに強い</td><td>Python、JavaScript</td></tr>
+</table>
+</div>
+
+<div class="note">
+「スクリプト言語だから遅い・おもちゃ」という時代は終わっています。PythonはAI開発の世界標準言語であり、JavaScriptは世界で最も広く実行されている言語です。ただし「実行速度が必要な処理はC/C++/Rustで書かれた部品を呼び出す」という役割分担(例: PythonのNumPyの内部はC実装)は現在も生きており、階層構造の理解は実務で必ず役立ちます。
+</div>
+
+<h3 id="what-is-run">1.2 ソースコードが実行されるまで</h3>
+
+<p>人間が書いたプログラムのテキストを<strong>ソースコード(Source Code)</strong>と呼びます。ソースコードが実行されるまでの道のりは言語によって異なりますが(第2章)、どの処理系も内部では概ね共通のステップを踏みます。</p>
+
+<p class="code-caption">処理系内部の共通パイプライン</p>
+<pre><code>ソースコード  "total = price * 1.1"
+     │
+     ▼ ① 字句解析(Lexical Analysis)
+トークン列    [total] [=] [price] [*] [1.1]
+     │         ── 文字の並びを「単語」に分割する
+     ▼ ② 構文解析(Parsing)
+抽象構文木    (代入 total (乗算 price 1.1))
+(AST)         ── 文法規則に従って木構造を組み立てる
+     │
+     ▼ ③ 意味解析(Semantic Analysis)
+検証済みAST   ── 型チェック・未定義変数の検出など
+     │
+     ▼ ④ 最適化(Optimization)
+中間表現(IR) ── 無駄な計算の除去、ループ展開など
+     │
+     ▼ ⑤ コード生成(Code Generation)
+機械語 or 中間コード(バイトコード)
+     │
+     ▼ ⑥ 実行
+CPU上で動作(またはVM上で解釈実行)</code></pre>
+
+<p>①〜②で作られる<strong>抽象構文木(Abstract Syntax Tree; AST)</strong>は、コードの文法構造を木構造で表したデータです。エディタのシンタックスハイライトや自動整形、Linter(第8章)もASTを利用して動いています。③の意味解析でエラーになる代表例が「型の不一致」で、これが第3章の型システムにつながります。</p>
+
+<div class="compare">
+このパイプラインは、SQL Serverがクエリを処理する流れと驚くほど似ています。T-SQLを実行すると、SQL Serverは <strong>①パース(構文解析)→ ②バインド(テーブルや列の名前解決=意味解析)→ ③クエリオプティマイザによる実行プラン生成(最適化)→ ④実行</strong> という段階を踏みます。<code>SET SHOWPLAN_XML ON</code>で見る実行プランは、コンパイラでいう「最適化後の中間表現」に相当します。プランキャッシュに実行プランが再利用のため保存されるのは、後述するJITコンパイル結果のキャッシュと同じ発想です。
+</div>
+
+<h4>コンパイルエラーと実行時エラー ― 「いつ壊れるか」の区別</h4>
+
+<p>以降の全章で前提となる重要な区別を、ここで定義しておきます。プログラムの誤り(バグ)は、発見されるタイミングで2種類に分かれます。</p>
+
+<ul>
+  <li><strong>コンパイルエラー(Compile-Time Error / 静的エラー):</strong> 実行前の変換・検査段階で発見されるエラー。構文の誤り、型の不一致、未定義の変数参照など。<strong>ユーザーに被害が及ぶ前に必ず見つかる</strong>ため「良いエラー」です。</li>
+  <li><strong>実行時エラー(Runtime Error / 動的エラー):</strong> プログラムが動いている最中に発生するエラー。null参照、ゼロ除算、配列の範囲外アクセス、ファイルが存在しない等。<strong>その行が実行されるまで発覚しない</strong>ため、テスト漏れがあれば本番障害になります。</li>
+  <li><strong>論理エラー(Logic Error):</strong> エラーとしては現れないが結果が仕様と違う誤り(税率のかけ間違い等)。機械には検出できず、テストとレビューだけが防衛線です。</li>
+</ul>
+
+<p>言語設計の歴史は、<strong>「実行時エラーをいかにコンパイルエラーへ引っ越しさせるか」の歴史</strong>と言い換えられます。静的型付け(第3章)は型の不一致を、null安全性(第3章)はnull参照を、Rustの所有権(第4章)はメモリ誤操作とデータ競合を、それぞれ実行時からコンパイル時へ移した仕組みです。この観点を持って以降の章を読むと、各機能の存在理由が一本の線でつながります。</p>
+
+<h4>言語仕様と処理系実装の区別</h4>
+
+<p>もう1つ、正確な理解のために「言語」という言葉を2つに分けておきます。<strong>言語仕様(Language Specification)</strong>は文法と意味論を定めた文書、<strong>処理系実装(Implementation)</strong>はそれを実行可能にする具体的なソフトウェアです。両者は別物で、1つの仕様に複数の実装が存在し得ます。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>言語</th><th>仕様の管理者・標準</th><th>主要な実装</th></tr>
+  <tr><td>JavaScript</td><td>Ecma International(<strong>ECMA-262 = ECMAScript</strong>として毎年6月に改訂)</td><td>V8(Chrome/Edge/Node.js)、SpiderMonkey(Firefox)、JavaScriptCore(Safari)</td></tr>
+  <tr><td>C#</td><td>Microsoft主導(ECMA-334として標準化も)</td><td>.NET(事実上唯一の本流)、Mono(Unity等の歴史的経緯)</td></tr>
+  <tr><td>Java</td><td>Oracle主導のJCP(Java Community Process)</td><td>OpenJDK系(Oracle JDK、Temurin、Amazon Corretto、Microsoft Build of OpenJDK)</td></tr>
+  <tr><td>Python</td><td>PSF(Python Software Foundation)、PEPで改訂</td><td><strong>CPython</strong>(標準)、PyPy(高速JIT実装)</td></tr>
+  <tr><td>Go / Rust</td><td>それぞれ公式チームが仕様と実装を一体管理</td><td>gc(Go公式)、rustc(Rust公式)がほぼ唯一</td></tr>
+</table>
+</div>
+
+<p>「JavaScriptの正式名称がECMAScriptなのはなぜか」「Javaのディストリビューションがたくさんあるのはなぜか」という初学者の定番の疑問は、この仕様と実装の分離で説明できます。SQLにもISO/IEC 9075という標準仕様があり、SQL Server(T-SQL)、Oracle(PL/SQL)、PostgreSQLがそれぞれ方言を持つ実装である――という関係と同型です。</p>
+
+<h3 id="what-is-history">1.3 プログラミング言語の歴史概観</h3>
+
+<p>現在の主要言語は、約70年の言語史の積み重ねの上にあります。系譜を知ると「なぜこの言語はこういう文法なのか」が腑に落ちるようになります。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>年代</th><th>言語(登場年)</th><th>位置づけ・後世への影響</th></tr>
+  <tr><td>1950年代</td><td>FORTRAN(1957)<br>LISP(1958)<br>COBOL(1959)</td><td>FORTRANは世界初の実用的高級言語(科学技術計算)。LISPは関数型の源流。COBOLは事務処理用で、現在もレガシー金融システムに残存</td></tr>
+  <tr><td>1970年代</td><td>C(1972)<br>SQL(1974)<br>Smalltalk(1972)</td><td><strong>Cは以後ほぼすべての言語の文法の祖</strong>(波かっこ、<code>for</code>文、演算子)。UNIXを書くために生まれた。SQLは宣言型DSLの金字塔。Smalltalkは純粋オブジェクト指向の源流</td></tr>
+  <tr><td>1980年代</td><td>C++(1983)<br>Objective-C(1984)<br>Perl(1987)</td><td>C++は「C+オブジェクト指向」。ゲームエンジン・ブラウザ・DBMS(SQL Server自体もC++主体)の実装言語。Perlはスクリプト言語ブームの火付け役</td></tr>
+  <tr><td>1990年代</td><td>Python(1991)<br>Java(1995)<br>JavaScript(1995)<br>PHP(1995)<br>Ruby(1995)</td><td>Javaは「一度書けばどこでも動く」VM方式を大衆化、企業システムの標準に。JavaScriptはブラウザ用に10日間で設計された言語が世界標準へ。Pythonは読みやすさ最優先の設計</td></tr>
+  <tr><td>2000年代</td><td><strong>C#(2000)</strong><br>Scala(2004)</td><td>C#はMicrosoftがJavaへの対抗として.NETと共に投入。以後20年をかけてWindows開発の中核言語に。Scalaは関数型+オブジェクト指向融合の先駆</td></tr>
+  <tr><td>2010年代</td><td>Go(2009)<br>Rust(2010)<br>Kotlin(2011)<br>TypeScript(2012)<br>Swift(2014)</td><td>「モダン言語」世代。GoはGoogle発でクラウドインフラの共通語に。RustはGCなしでメモリ安全を実現(第4章)。TypeScriptはJavaScriptに静的型を後付け。Kotlin/SwiftはそれぞれAndroid/iOSの公式言語</td></tr>
+  <tr><td>2020年代</td><td>(新言語より既存言語の進化が主)</td><td>各言語が相互に機能を輸入し合うマルチパラダイム時代(第5章)。AIコーディング支援の普及で「読みやすく型情報が豊富な言語」が優位に(第9章)</td></tr>
+</table>
+</div>
+
+<p class="code-caption">主要言語の系譜(影響関係の簡略図)</p>
+<pre><code>FORTRAN(1957)──科学計算の伝統──→ Python(数値計算ライブラリ文化)
+LISP(1958)────関数型の思想────→ JavaScript / 各言語の関数型機能
+     │
+ALGOL(1960)…構造化プログラミングの祖
+     │
+     ▼
+C(1972)━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┓
+     │                        ┃                          ┃
+     ▼                        ▼                          ▼
+C++(1983)                Go(2009)                  JavaScript(1995)
+     │                   (Cの簡潔さへの回帰)              │
+     ├──→ Java(1995)                                     ▼
+     │        │                                   TypeScript(2012)
+     │        ▼                                  (JSに静的型を追加)
+     │    C#(2000)…Javaの設計を参考にMSが開発
+     │
+     └──→ Rust(2010)…C++の性能+メモリ安全</code></pre>
+
+<div class="note">
+本ガイドの7言語のうち、C#・Java・JavaScript・TypeScript・Go・Rustはすべて<strong>C系構文(C-family Syntax)</strong>――波かっこ<code>{ }</code>でブロックを作り、文をセミコロンで終える書き方――を採用しています(Goはセミコロン自動挿入、JavaScriptは省略可)。例外はPythonで、インデント(字下げ)そのものでブロックを表します。つまりCの文法感覚を一度身につければ、6言語に応用が利きます。
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="execution">
+<h2>2. 処理系の仕組み ― コードはどうやって動くのか</h2>
+
+<p>同じ「高級言語」でも、ソースコードを実行可能にする方法(<strong>実行方式</strong>)は言語ごとに大きく異なります。実行方式は、その言語の<strong>実行速度・配布のしやすさ・開発時の手軽さ・起動時間</strong>をほぼ決定づける、最重要の設計選択です。大別すると次の3方式+2技術を押さえれば全体像がつかめます。</p>
+
+<h3 id="exec-compiler">2.1 コンパイラ方式(事前に機械語へ変換)</h3>
+
+<p><strong>コンパイラ(Compiler)</strong>は、ソースコード全体を実行前に一括で<strong>ネイティブコード(Native Code)</strong>――そのCPUのISA用の機械語――へ変換するプログラムです。変換作業を<strong>コンパイル(Compile)</strong>、変換して得られる実行ファイル(Windowsなら<code>.exe</code>)を<strong>バイナリ(Binary)</strong>と呼びます。</p>
+
+<p class="code-caption">コンパイラ方式の流れ(C、C++、Go、Rust)</p>
+<pre><code>【開発マシン】
+main.rs(ソースコード)
+   │  コンパイル(rustc / go build など)
+   ▼
+main.exe(x86-64機械語のバイナリ)──コピー──→【実行マシン】
+                                              │
+                                              ▼
+                                        OSが直接ロードして
+                                        CPUがそのまま実行(最速)</code></pre>
+
+<ul>
+  <li><strong>代表言語:</strong> C、C++、<strong>Go、Rust</strong></li>
+  <li><strong>長所:</strong> 実行速度が最速クラス。実行マシンに処理系のインストールが不要(バイナリ単体で動く)。コンパイル時に多くのエラーを検出できる</li>
+  <li><strong>短所:</strong> CPUアーキテクチャ×OSの組み合わせごとにビルドが必要(Windows x64用のexeはLinux ARM64では動かない)。コードを直すたびにコンパイルの待ち時間が発生する(特にC++とRustは長い)</li>
+</ul>
+
+<div class="note">
+GoとRustは<strong>クロスコンパイル(Cross Compilation)</strong>――Windows上でLinux用バイナリを生成するような「別環境向けビルド」――が標準サポートされています。Goの場合 <code>GOOS=linux GOARCH=arm64 go build</code> と環境変数を指定するだけです。クラウドのLinuxサーバーへ配布するツールをWindowsで開発する、という現代的ワークフローと相性が良いのはこのためです。
+</div>
+
+<h3 id="exec-interpreter">2.2 インタプリタ方式(逐次解釈して実行)</h3>
+
+<p><strong>インタプリタ(Interpreter)</strong>は、ソースコードを事前に機械語へ変換せず、<strong>実行時に1文ずつ解釈しながら実行する</strong>プログラムです。「通訳者」の名のとおり、コードとCPUの間に常に通訳が立つイメージです。</p>
+
+<p class="code-caption">インタプリタ方式の流れ(古典的なスクリプト言語)</p>
+<pre><code>script.py(ソースコード)
+   │
+   ▼
+┌───────────────────────────────┐
+│ インタプリタ(python.exe)     │  ← 実行マシンに必要
+│  1行読む → 解釈 → 実行        │
+│  次の行読む → 解釈 → 実行     │  …を繰り返す
+└───────────────────────────────┘
+   │
+   ▼
+ CPU(インタプリタ自身が機械語で動き、
+      コードの「意味」を代行実行する)</code></pre>
+
+<ul>
+  <li><strong>代表言語:</strong> シェルスクリプト、初期のBASIC。(現代のPython/JavaScriptは後述のとおり純粋なインタプリタではない)</li>
+  <li><strong>長所:</strong> 書いたら即実行できる(コンパイル待ちゼロ)。対話的実行(REPL: Read-Eval-Print Loop、1行ずつ入力して結果を確かめる環境)が可能。OSやCPUが違っても同じソースコードが動く</li>
+  <li><strong>短所:</strong> 実行のたびに解釈コストがかかるため遅い。実行してみるまでエラーが見つからない。実行マシンにインタプリタのインストールが必要</li>
+</ul>
+
+<h3 id="exec-vm">2.3 中間コード+仮想マシン方式(JVM・.NET CLR)</h3>
+
+<p>コンパイラ方式とインタプリタ方式の「いいとこ取り」を狙うのが中間コード方式です。ソースコードをいったん<strong>中間コード(Intermediate Code / Bytecode; バイトコード)</strong>という「架空の理想CPU向けの機械語」にコンパイルし、それを<strong>仮想マシン(Virtual Machine; VM)</strong>というソフトウェアが実行します。ここでいうVMは、Hyper-VやVMwareのようなOS仮想化ではなく、<strong>プロセス内で動く言語実行エンジン</strong>を指す点に注意してください。</p>
+
+<p class="code-caption">中間コード+VM方式の流れ(C#/.NET、Java)</p>
+<pre><code>【開発時】
+Program.cs ──コンパイル(dotnet build)──→ Program.dll
+                                          (IL: 中間言語)
+【実行時】どのOS/CPUでも同じdllが使える
+        ┌────────────────────────────────────┐
+        │ .NETランタイム(CLR)               │
+        │   IL を読み込み                     │
+        │   → JITコンパイラがその場で         │
+        │     実CPU用の機械語に変換して実行   │
+        └────────────────────────────────────┘
+   Windows x64 でも Linux ARM64 でも、
+   その環境用のランタイムさえあれば同一バイナリが動く</code></pre>
+
+<p>二大実装が、Javaの<strong>JVM(Java Virtual Machine)</strong>と、C#の<strong>.NET CLR(Common Language Runtime; 共通言語ランタイム)</strong>です。Javaのバイトコードは<code>.class</code>/<code>.jar</code>、C#の中間コードは<strong>IL(Intermediate Language)</strong>と呼ばれ<code>.dll</code>/<code>.exe</code>に格納されます。</p>
+
+<ul>
+  <li><strong>代表言語:</strong> <strong>Java、C#</strong>、Kotlin、Scala(JVM系)、F#、VB.NET(.NET系)</li>
+  <li><strong>長所:</strong> 「一度コンパイルすればどこでも動く」移植性。実行前の型チェックとコンパイルエラー検出。後述のJITにより実行速度もネイティブに肉薄。VMが提供するGC・セキュリティ機構の恩恵</li>
+  <li><strong>短所:</strong> 実行マシンにランタイム(JRE / .NETランタイム)が必要。VM起動のぶん立ち上がりが遅い。メモリ消費が比較的多い</li>
+</ul>
+
+<div class="compare">
+「ILとCLR」の関係は、Windows運用者には<strong>「実行プランとSQL Serverデータベースエンジン」</strong>の関係として理解できます。T-SQLは直接CPUで動くのではなく、オプティマイザが生成した実行プラン(中間表現)をデータベースエンジン(実行環境=VM相当)が解釈・実行します。またSQL Server 2005以降の<strong>SQLCLR</strong>機能は、まさにこの.NET CLRをSQL Serverプロセス内にホストして、C#で書いたストアドプロシージャやUDFを実行する仕組みです。「CLRストアドプロシージャ」という名前の由来がこの章の内容そのものです。
+</div>
+
+<h3 id="exec-jit-aot">2.4 JITコンパイルとAOTコンパイル</h3>
+
+<h4>JITコンパイル(Just-In-Time Compilation; 実行時コンパイル)</h4>
+<p>VM方式の「解釈実行は遅い」という弱点を解決する技術です。VMが実行中に「このメソッドは頻繁に呼ばれている」と検出すると、<strong>その場で(Just In Time)中間コードを実CPUの機械語へコンパイルし、以後はネイティブ速度で実行</strong>します。頻出コード(ホットパス)ほど積極的に最適化されるため、長時間動くサーバーアプリでは起動直後より数分後のほうが速い、という現象が起きます(ウォームアップ)。</p>
+<p>重要なのは、<strong>現代の「インタプリタ言語」もほぼすべてJITを備えている</strong>ことです。JavaScriptのV8エンジン(Chrome/Node.js)は世界最高水準のJITを持ち、Pythonも3.13以降で実験的JITが導入され、3.14でも改良が続いています。「コンパイラ言語 vs インタプリタ言語」という古典的二分法は、実態としては「事前コンパイルか、実行時コンパイルか」の違いに変わりつつあります。</p>
+
+<h4>AOTコンパイル(Ahead-Of-Time Compilation; 事前コンパイル)</h4>
+<p>JITとは逆に、VM言語をあえて<strong>配布前にネイティブコードまでコンパイルしてしまう</strong>技術です。.NETの<strong>Native AOT</strong>、Javaの<strong>GraalVM Native Image</strong>が代表で、ランタイム不要・起動が数ミリ秒・メモリ消費減というコンパイラ方式の利点を獲得できます。クラウドのサーバーレス関数(起動時間が課金と性能に直結)やCLIツールで需要が高まっています。引き換えに、実行時にコードを動的生成する機能(リフレクションの一部など)に制約が生じます。</p>
+
+<div class="warning">
+JITには「実行プロファイルに基づく最適化ができる」という理論上の優位があり、<strong>AOTが常に速いわけではありません</strong>。起動は AOT が圧勝、長時間実行のピーク性能は JIT が勝つこともある、と覚えてください。SQL Serverでいえば「初回実行時にプラン生成コストを払うが、以後キャッシュで高速」というプランキャッシュの挙動がJITのウォームアップに似ています。
+</div>
+
+<h3 id="exec-summary">2.5 方式別の比較まとめ</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>方式</th><th>本ガイドでの該当言語</th><th>実行速度</th><th>起動時間</th><th>配布</th><th>開発の手軽さ</th></tr>
+  <tr><td>ネイティブコンパイル</td><td>Go、Rust(、C/C++)</td><td>◎ 最速</td><td>◎ 即起動</td><td>◎ 単一バイナリ</td><td>△ コンパイル待ちあり</td></tr>
+  <tr><td>中間コード+VM(JIT)</td><td>C#、Java</td><td>○ ネイティブに肉薄</td><td>△ VM起動が必要</td><td>○ ランタイム必要</td><td>○ ビルドは高速</td></tr>
+  <tr><td>同上+AOTオプション</td><td>C#(Native AOT)、Java(GraalVM)</td><td>○</td><td>◎</td><td>◎ 単一バイナリ</td><td>△ 制約あり</td></tr>
+  <tr><td>インタプリタ+JIT</td><td>Python、JavaScript</td><td>△〜○(JIT対象次第)</td><td>○</td><td>△ 処理系+依存パッケージ必要</td><td>◎ 書いて即実行</td></tr>
+  <tr><td>トランスパイル</td><td>TypeScript(→JavaScript)</td><td>(変換先のJSに従う)</td><td>同左</td><td>同左</td><td>○ 型チェックの工程が入る</td></tr>
+</table>
+</div>
+
+<h4>実行方式を手元で体感するコマンド一覧</h4>
+
+<p>各言語の「Hello, World!」を実行するコマンドを見比べると、この章で学んだ実行方式の違いがそのまま現れます(環境構築の詳細は各言語編で扱います)。</p>
+
+<p class="code-caption">実行方式の違いはコマンドに現れる(PowerShellでの例)</p>
+<pre><code><span class="cm"># ── インタプリタ方式: ソースを直接指定して即実行 ──</span>
+python hello.py
+node hello.js
+
+<span class="cm"># ── VM方式: ビルド(中間コード生成)と実行が分かれる ──</span>
+dotnet run                  <span class="cm"># C# (ビルド+実行を一括で行う便利コマンド)</span>
+javac Hello.java            <span class="cm"># Java コンパイル(.class = バイトコード生成)</span>
+java Hello                  <span class="cm"># JVMで実行</span>
+
+<span class="cm"># ── ネイティブコンパイル方式: バイナリを作ってから実行 ──</span>
+go build -o hello.exe .     <span class="cm"># Go   → hello.exe(単一バイナリ)が生成される</span>
+.\hello.exe
+cargo build --release      <span class="cm"># Rust → target\release\ にバイナリ生成</span>
+
+<span class="cm"># ── トランスパイル方式: TS→JSに変換してからJSとして実行 ──</span>
+tsc hello.ts                <span class="cm"># 型チェック+hello.jsを生成</span>
+node hello.js</code></pre>
+
+<p>表の最後にある<strong>トランスパイル(Transpile / Transcompile)</strong>は「高級言語から別の高級言語への変換」を指します。TypeScriptは実行方式を持たない言語で、コンパイラ(<code>tsc</code>)が型チェックをしたうえで<strong>JavaScriptへ変換</strong>し、実行はJavaScript処理系(ブラウザやNode.js)に委ねます。この特殊な立ち位置はTypeScript編で詳しく扱います。</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="type-system">
+<h2>3. 型システム ― 値の「種類」を誰がいつ確かめるか</h2>
+
+<p><strong>型(Type)</strong>とは、値の種類と、その値に対して許される操作の集合です。「42は整数型であり、加算できるが大文字化はできない」「"hello"は文字列型であり、連結できるが平方根は取れない」――こうした分類と検査のルール体系全体を<strong>型システム(Type System)</strong>と呼びます。型システムは言語の個性が最も色濃く出る部分で、7言語の違いを理解する最重要の軸です。</p>
+
+<div class="compare">
+型の概念自体はMSSQLの知識がそのまま使えます。<code>INT</code>、<code>NVARCHAR(50)</code>、<code>DATETIME2</code>、<code>DECIMAL(18,2)</code>はすべて型であり、<code>CREATE TABLE</code>で列に型を宣言するのは「静的型付け」の行為そのものです。<code>INT</code>列に文字列をINSERTしようとすればエラーになる――これが型検査です。一方で<code>'123' + 1</code>が暗黙変換で124になる(そして<code>'abc' + 1</code>が実行時エラーになる)T-SQLの挙動は、後述する「暗黙の型変換の危うさ」の好例です。<code>SELECT CAST('2026-07-05' AS DATE)</code>のような明示変換が推奨されるのは、プログラミング言語でも同じです。
+</div>
+
+<h3 id="type-static-dynamic">3.1 静的型付けと動的型付け ― 「いつ」検査するか</h3>
+
+<p><strong>静的型付け(Static Typing)</strong>は、<strong>コンパイル時(実行前)</strong>に全ての式の型を確定・検査する方式です。型が合わないコードはそもそも実行ファイルになりません。</p>
+
+<p class="code-caption">静的型付けの例(C#)― 実行する前にコンパイラがエラーを出す</p>
+<pre><code>int count = 10;
+count = "hello";   <span class="cm">// ← コンパイルエラー: string を int に変換できません</span>
+                   <span class="cm">//    プログラムは実行すらされない=バグが本番に届かない</span></code></pre>
+
+<p><strong>動的型付け(Dynamic Typing)</strong>は、型検査を<strong>実行時</strong>まで遅らせる方式です。変数はどんな型の値でも保持でき、「その操作ができるか」は実際にその行が実行された瞬間に判定されます。</p>
+
+<p class="code-caption">動的型付けの例(Python)― 実行されるまでエラーが分からない</p>
+<pre><code>count = 10
+count = "hello"        <span class="cm"># OK。変数はただのラベルで、型は値の側にある</span>
+result = count + 5     <span class="cm"># ここで初めて実行時エラー(TypeError)</span>
+                       <span class="cm"># このコード行が実行されない限りバグは潜伏し続ける</span></code></pre>
+
+<div class="table-wrap">
+<table>
+  <tr><th>観点</th><th>静的型付け(C#、Java、Go、Rust、TypeScript)</th><th>動的型付け(Python、JavaScript)</th></tr>
+  <tr><td>エラー発見のタイミング</td><td>コンパイル時(早い=安全)</td><td>実行時(遅い=テストで炙り出す必要)</td></tr>
+  <tr><td>記述量</td><td>型注釈のぶん多め(型推論で軽減)</td><td>少ない。素早く書ける</td></tr>
+  <tr><td>実行速度</td><td>型が確定しているので最適化しやすく速い</td><td>実行時の型判定コストで不利(JITで緩和)</td></tr>
+  <tr><td>IDE支援</td><td>補完・リファクタリングが正確</td><td>限定的(型ヒントで改善可能)</td></tr>
+  <tr><td>大規模開発</td><td>向く(型が仕様書・契約になる)</td><td>人数と規模が増えるとつらくなる</td></tr>
+  <tr><td>小さなスクリプト・実験</td><td>やや大げさ</td><td>最適</td></tr>
+</table>
+</div>
+
+<div class="note">
+2010年代後半からの業界全体の潮流は明確に<strong>「静的型への回帰」</strong>です。JavaScriptに型を足したTypeScriptの急伸(第9章)、Pythonへの型ヒント(Type Hints)の標準搭載と普及、Ruby/PHPへの型検査導入がその証拠です。動的型付け言語の手軽さで書き始め、規模が拡大したら型で守る――という折衷が現代の主流です。この方式は<strong>漸進的型付け(Gradual Typing)</strong>と呼ばれます。
+</div>
+
+<h3 id="type-strong-weak">3.2 強い型付けと弱い型付け ― 「どれだけ厳格に」検査するか</h3>
+
+<p>静的/動的とは独立したもう1つの軸が、<strong>暗黙の型変換(Implicit Type Conversion / Coercion)</strong>をどこまで許すかです。異なる型同士の演算を、言語が気を利かせて勝手に変換して通すのが<strong>弱い型付け(Weak Typing)</strong>、原則エラーにするのが<strong>強い型付け(Strong Typing)</strong>です(学術的に厳密な定義はなく程度問題ですが、実務上は有用な区別です)。</p>
+
+<p class="code-caption">弱い型付けの典型例(JavaScript)― 暗黙変換が引き起こす有名な珍現象</p>
+<pre><code>1 + "2"      <span class="cm">// → "12"   (数値が文字列に変換されて連結)</span>
+1 - "2"      <span class="cm">// → -1     (今度は文字列が数値に変換されて減算!)</span>
+[] + []      <span class="cm">// → ""     (空文字列)</span>
+[] + {}      <span class="cm">// → "[object Object]"</span>
+"10" == 10   <span class="cm">// → true   (== は型変換してから比較する)</span>
+"10" === 10  <span class="cm">// → false  (=== は型も含めて比較。実務では常に===を使う)</span></code></pre>
+
+<p class="code-caption">強い型付けの例(Python)― 動的型付けだが変換は厳格</p>
+<pre><code>1 + "2"          <span class="cm"># TypeError: 勝手に変換せずエラーにする</span>
+1 + int("2")     <span class="cm"># → 3   明示的に変換すればOK</span>
+str(1) + "2"     <span class="cm"># → "12"</span></code></pre>
+
+<p>本ガイドの7言語では、<strong>JavaScriptだけが顕著に弱い型付け</strong>で、他の6言語は強い型付けに分類されます。特にGoは <code>int</code> と <code>int64</code> の演算すら明示変換が必要なほど厳格です。JavaScriptの弱さを静的型検査で封じ込めるのがTypeScriptの存在意義の1つです。</p>
+
+<h4>構造的型付けと名前的型付け ― 「何をもって同じ型とみなすか」</h4>
+
+<p>静的型付け言語の中にも、型の同一性・互換性の判定基準に2つの流儀があります。</p>
+
+<ul>
+  <li><strong>名前的型付け(Nominal Typing):</strong> 型の互換性を<strong>名前(宣言)</strong>で判定する。「<code>IPaymentMethod</code>を実装すると宣言したクラスだけ」が互換。C#、Java、Rustはこちら。</li>
+  <li><strong>構造的型付け(Structural Typing):</strong> 型の互換性を<strong>構造(持っているメンバー)</strong>で判定する。宣言がなくても「必要なプロパティ・メソッドを全部持っていれば」互換。TypeScriptとGoのインターフェースはこちら。</li>
+</ul>
+
+<p class="code-caption">構造的型付けの例(TypeScript)― 宣言しなくても形が合えば通る</p>
+<pre><code>interface Point {
+  x: number;
+  y: number;
+}
+
+function printPoint(p: Point) {
+  console.log(`(${p.x}, ${p.y})`);
+}
+
+<span class="cm">// Point を implements すると一言も書いていないオブジェクトだが…</span>
+const spot = { x: 10, y: 20, name: "倉庫A" };
+
+printPoint(spot);   <span class="cm">// OK! x:number と y:number を持っている=構造が合致</span></code></pre>
+
+<p>構造的型付けは、動的型付け言語の文化である<strong>ダックタイピング(Duck Typing)</strong>――「アヒルのように歩き、アヒルのように鳴くなら、それはアヒルだ」、つまり実際に必要な操作ができるかだけを問う流儀――を静的検査の世界に持ち込んだものです。JavaScriptの自由な文化と型検査を両立させる必要があったTypeScriptが構造的型付けを選んだのは必然でした。Goも「インターフェースの実装宣言が不要(メソッドを持っていれば自動的に実装扱い)」という構造的アプローチで、パッケージ間の結合を薄く保っています。</p>
+
+<h3 id="type-inference">3.3 型推論(Type Inference)</h3>
+
+<p><strong>型推論</strong>とは、プログラマが型を書かなくても<strong>コンパイラが文脈から型を自動決定する</strong>機能です。「静的型付けの安全性」と「動的型付けの記述の軽さ」を両立させる、モダン言語の必須装備です。重要なのは、<strong>型を書かなくても型は厳密に存在する</strong>という点です(動的型付けとは別物)。</p>
+
+<p class="code-caption">各言語の型推論の書き方(すべて静的に型が確定している)</p>
+<pre><code><span class="cm">// C#  : var キーワード</span>
+var name = "Tanaka";        <span class="cm">// string と推論</span>
+var count = 42;             <span class="cm">// int と推論</span>
+
+<span class="cm">// Java : var(Java 10以降)</span>
+var list = new ArrayList&lt;String&gt;();
+
+<span class="cm">// Go   : := 演算子(短変数宣言)</span>
+name := "Tanaka"            <span class="cm">// string と推論</span>
+
+<span class="cm">// Rust : let(型注釈は原則省略可)</span>
+let name = "Tanaka";        <span class="cm">// &amp;str と推論</span>
+
+<span class="cm">// TypeScript : 初期化子から推論</span>
+let name = "Tanaka";        <span class="cm">// string と推論。name = 1 はエラー</span></code></pre>
+
+<h3 id="type-generics">3.4 ジェネリクス(Generics; 総称型)</h3>
+
+<p><strong>ジェネリクス</strong>とは、<strong>型そのものをパラメータ(引数)にする</strong>仕組みです。「文字列のリスト」「整数のリスト」「顧客オブジェクトのリスト」…と型ごとに別々のリストクラスを書く代わりに、「<strong>T型のリスト</strong> <code>List&lt;T&gt;</code>」を1つ書けば、<code>T</code>にどんな型でも当てはめられます。型安全性(intのリストに文字列は入らない)とコード再利用を両立する、静的型付け言語の中核機能です。</p>
+
+<p class="code-caption">ジェネリクスの例(C#)</p>
+<pre><code><span class="cm">// T は「後で決まる型」のプレースホルダ</span>
+List&lt;int&gt; numbers = new List&lt;int&gt;();
+numbers.Add(42);          <span class="cm">// OK</span>
+numbers.Add("hello");     <span class="cm">// コンパイルエラー! 型安全が守られる</span>
+
+<span class="cm">// 自作のジェネリックメソッド: どんな型のペアでも作れる</span>
+T First&lt;T&gt;(List&lt;T&gt; items)
+{
+    return items[0];      <span class="cm">// 戻り値の型は呼び出し側のTで決まる</span>
+}</code></pre>
+
+<p>7言語での対応状況: C#・Java・Rust・TypeScriptは強力なジェネリクスを持ちます。Goは長らく非搭載でしたが<strong>Go 1.18(2022年)でついに導入</strong>されました(意図的にシンプルな設計)。Python/JavaScriptは動的型付けなのでそもそも不要(どの型でも入る)ですが、Pythonの型ヒントには<code>list[int]</code>のようなジェネリクス記法が存在します。</p>
+
+<h3 id="type-null">3.5 null安全性(Null Safety)</h3>
+
+<p><strong>null(ヌル)</strong>は「値が存在しない」ことを表す特殊な値です(言語により<code>null</code>/<code>nil</code>/<code>None</code>)。問題は、nullが入っている変数のメンバーへアクセスすると<strong>実行時エラー(NullReferenceException、NullPointerException、通称「ぬるぽ」)でプログラムが即死する</strong>ことです。nullの発明者トニー・ホーア自身が「10億ドルの過ち(The Billion Dollar Mistake)」と呼んだほど、業界最大級のバグ源です。</p>
+
+<div class="compare">
+T-SQLの<code>NULL</code>との共通点と相違点を押さえましょう。共通点は「値の不在」を表すこと。<code>WHERE col = NULL</code>が機能せず<code>IS NULL</code>が必要になる、<code>NULL</code>を含む演算結果が<code>NULL</code>に伝播する、といった「NULLの特別扱い」に日々悩まされてきた経験は、そのままプログラミング言語のnull問題の理解に直結します。相違点は深刻度で、SQLのNULLは結果がNULLになるだけですが、アプリケーションコードのnull参照は<strong>プログラム全体の異常終了(クラッシュ)</strong>を招きます。だからこそ各言語は言語仕様レベルの対策を進化させてきました。
+</div>
+
+<p><strong>null安全性</strong>とは、「nullかもしれない値」を型システムで区別し、<strong>nullチェックを忘れたコードをコンパイルエラーにする</strong>仕組みです。各言語のアプローチ:</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>言語</th><th>アプローチ</th><th>例</th></tr>
+  <tr><td>C#(8.0以降)</td><td>null許容参照型。<code>string</code>はnull不可、<code>string?</code>はnull可。チェックなしのアクセスは警告</td><td><code>string? name = null;</code><br><code>int len = name.Length; // 警告</code></td></tr>
+  <tr><td>TypeScript</td><td><code>strictNullChecks</code>で<code>string | null</code>のような合併型として明示。TypeScript 6.0からstrict既定</td><td><code>let name: string | null;</code></td></tr>
+  <tr><td>Rust</td><td><strong>nullが言語に存在しない</strong>。値の不在は<code>Option&lt;T&gt;</code>型(<code>Some(値)</code>か<code>None</code>)で表現し、中身を使うには必ず場合分けが必要</td><td><code>let name: Option&lt;String&gt;;</code></td></tr>
+  <tr><td>Java</td><td>言語仕様の保証はなし。<code>Optional&lt;T&gt;</code>クラスと<code>@Nullable</code>注釈+静的解析で運用対処</td><td><code>Optional&lt;String&gt; name;</code></td></tr>
+  <tr><td>Go</td><td>nil存在。ポインタ・マップ等はnilになり得るが、ゼロ値(zero value)文化でnil遭遇を減らす設計</td><td><code>var p *User // nil</code></td></tr>
+  <tr><td>Python / JavaScript</td><td><code>None</code>/<code>null</code>・<code>undefined</code>あり。実行時チェックのみ(型ヒント/TSで補強可)</td><td><code>if name is not None:</code></td></tr>
+</table>
+</div>
+
+<h4>関連概念: エラーの伝え方 ― 例外方式とResult型方式</h4>
+
+<p>null安全性と地続きの話題として、「関数が失敗をどう呼び出し元へ伝えるか」にも2つの流儀があり、言語の性格がよく表れます。</p>
+
+<p><strong>例外(Exception)方式</strong>は、エラー発生時に通常の実行フローを中断して<strong>例外オブジェクトを投げ(throw)</strong>、呼び出し階層を遡って<strong>catch(捕捉)</strong>される場所まで一気に脱出する仕組みです。C#、Java、Python、JavaScriptが採用します。正常系のコードをエラー処理で汚さずに書ける反面、「この関数がどんな例外を投げ得るか」が型に現れず(Javaの検査例外を除く)、捕捉漏れは即クラッシュにつながります。</p>
+
+<p class="code-caption">例外方式(C#)</p>
+<pre><code>try
+{
+    var config = File.ReadAllText("config.json");   <span class="cm">// 失敗すると例外を投げる</span>
+    var settings = JsonSerializer.Deserialize&lt;Settings&gt;(config);
+}
+catch (FileNotFoundException ex)
+{
+    logger.LogError(ex, "設定ファイルがありません");   <span class="cm">// 種類別に捕捉</span>
+}
+finally
+{
+    <span class="cm">// 成功・失敗にかかわらず必ず実行される後始末</span>
+}</code></pre>
+
+<p><strong>Result型(戻り値)方式</strong>は、失敗の可能性を<strong>戻り値の型として明示</strong>する流儀です。GoとRustが採用し、「エラー処理を書き忘れるとコンパイラや規約が咎める」ことで処理漏れを構造的に防ぎます。</p>
+
+<p class="code-caption">戻り値方式(Go と Rust)</p>
+<pre><code><span class="cm">// Go : 多値返却の第2戻り値が慣習的にエラー。無視すると目立つ</span>
+data, err := os.ReadFile("config.json")
+if err != nil {
+    return fmt.Errorf("設定読み込み失敗: %w", err)   <span class="cm">// 呼び出し元へ委譲</span>
+}
+
+<span class="cm">// Rust : Result&lt;成功値, エラー&gt; 型。中身を使うには必ず場合分けが要る</span>
+let data = fs::read_to_string("config.json")?;
+<span class="cm">//  ^ ? 演算子 = 成功なら中身を取り出し、失敗なら即座に呼び出し元へ返す</span></code></pre>
+
+<div class="note">
+T-SQLの<code>TRY...CATCH</code>と<code>@@ERROR</code>チェックの関係が、そのまま「例外方式 vs 戻り値方式」に対応します。<code>BEGIN TRY ... END TRY BEGIN CATCH ... END CATCH</code>は例外方式、ステートメントごとに<code>IF @@ERROR &lt;&gt; 0</code>を確認する古典的スタイルは戻り値方式の発想です。どちらの流儀にも「エラーを握りつぶさない」「後始末(ROLLBACK/リソース解放)を確実に行う」という共通の規律が求められる点も同じです。
+</div>
+
+<h3 id="type-matrix">3.6 言語別の型システム分類表</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>言語</th><th>静的/動的</th><th>強/弱</th><th>型推論</th><th>ジェネリクス</th><th>null安全</th></tr>
+  <tr><td>C#</td><td>静的</td><td>強い</td><td>あり(<code>var</code>)</td><td>◎ 強力</td><td>○ null許容参照型(C# 8+)</td></tr>
+  <tr><td>Python</td><td>動的</td><td>強い</td><td>―(型ヒントは任意)</td><td>△ 型ヒント上のみ</td><td>× 実行時のみ</td></tr>
+  <tr><td>JavaScript</td><td>動的</td><td><strong>弱い</strong></td><td>―</td><td>―</td><td>× 実行時のみ</td></tr>
+  <tr><td>TypeScript</td><td>静的(JSに漸進的に付与)</td><td>強い(検査上)</td><td>◎ 非常に強力</td><td>◎ 最高水準の表現力</td><td>○ strictNullChecks</td></tr>
+  <tr><td>Java</td><td>静的</td><td>強い</td><td>あり(<code>var</code>, Java 10+)</td><td>○(型消去方式)</td><td>△ Optionalで運用対処</td></tr>
+  <tr><td>Go</td><td>静的</td><td>強い(特に厳格)</td><td>あり(<code>:=</code>)</td><td>○(1.18+、簡素)</td><td>△ nilあり・ゼロ値文化</td></tr>
+  <tr><td>Rust</td><td>静的</td><td>強い(最も厳格)</td><td>◎ 強力</td><td>◎ 強力(トレイト境界)</td><td>◎ nullが存在しない</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>MSSQLのデータ型</th><th>C#</th><th>Java</th><th>Python</th><th>Go</th><th>Rust</th><th>TypeScript/JS</th></tr>
+  <tr><td><code>INT</code></td><td><code>int</code></td><td><code>int</code></td><td><code>int</code>(桁数無制限)</td><td><code>int32</code>/<code>int</code></td><td><code>i32</code></td><td><code>number</code></td></tr>
+  <tr><td><code>BIGINT</code></td><td><code>long</code></td><td><code>long</code></td><td><code>int</code></td><td><code>int64</code></td><td><code>i64</code></td><td><code>bigint</code></td></tr>
+  <tr><td><code>DECIMAL(18,2)</code></td><td><code>decimal</code></td><td><code>BigDecimal</code></td><td><code>decimal.Decimal</code></td><td>(標準になし・外部pkg)</td><td>(外部crate)</td><td>(外部lib)</td></tr>
+  <tr><td><code>FLOAT</code></td><td><code>double</code></td><td><code>double</code></td><td><code>float</code></td><td><code>float64</code></td><td><code>f64</code></td><td><code>number</code></td></tr>
+  <tr><td><code>NVARCHAR</code></td><td><code>string</code></td><td><code>String</code></td><td><code>str</code></td><td><code>string</code></td><td><code>String</code>/<code>&amp;str</code></td><td><code>string</code></td></tr>
+  <tr><td><code>BIT</code></td><td><code>bool</code></td><td><code>boolean</code></td><td><code>bool</code></td><td><code>bool</code></td><td><code>bool</code></td><td><code>boolean</code></td></tr>
+  <tr><td><code>DATETIME2</code></td><td><code>DateTime</code></td><td><code>LocalDateTime</code></td><td><code>datetime</code></td><td><code>time.Time</code></td><td>(chrono crate)</td><td><code>Date</code></td></tr>
+  <tr><td><code>UNIQUEIDENTIFIER</code></td><td><code>Guid</code></td><td><code>UUID</code></td><td><code>uuid.UUID</code></td><td>(google/uuid pkg)</td><td>(uuid crate)</td><td><code>string</code>で扱うのが通例</td></tr>
+  <tr><td><code>NULL</code>許容列</td><td><code>int?</code>, <code>string?</code></td><td><code>Integer</code>, <code>Optional</code></td><td><code>Optional[int]</code>(=<code>int | None</code>)</td><td><code>*int</code>や<code>sql.NullInt64</code></td><td><code>Option&lt;i32&gt;</code></td><td><code>number | null</code></td></tr>
+</table>
+</div>
+
+<div class="warning">
+金額計算に<code>FLOAT</code>/<code>double</code>を使ってはいけない、というMSSQLでの鉄則はどの言語でも共通です。2進浮動小数点数(IEEE 754)は0.1を正確に表現できないため、<code>0.1 + 0.2 == 0.3</code> は多くの言語で<strong>false</strong>になります。金額はC#なら<code>decimal</code>、Javaなら<code>BigDecimal</code>、Pythonなら<code>decimal.Decimal</code>を使います。JavaScript/TypeScriptは数値型が<code>number</code>(=倍精度浮動小数点)しかないため、金額処理には特に注意が必要です。
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="memory">
+<h2>4. メモリ管理 ― 使い終わった記憶領域を誰が片付けるか</h2>
+
+<p>プログラムは実行中、変数やオブジェクトのために<strong>メモリ(主記憶)</strong>を確保し、不要になったら解放する必要があります。この「解放」を誰がどう行うかは言語設計の一大テーマであり、<strong>手動管理(C/C++)→ ガベージコレクション(Java/C#/Go/Python/JS)→ 所有権(Rust)</strong>という進化の歴史そのものです。</p>
+
+<h3 id="mem-stack-heap">4.1 スタックとヒープ</h3>
+
+<p>プロセスに割り当てられるメモリは、用途別に領域が分かれています。プログラミングで特に重要なのが<strong>スタック(Stack)</strong>と<strong>ヒープ(Heap)</strong>です。</p>
+
+<p class="code-caption">プロセスのメモリレイアウト(概念図)</p>
+<pre><code>┌───────────────────────────┐ 高位アドレス
+│ スタック(Stack)          │ ← 関数呼び出しごとに自動で伸縮
+│   ・ローカル変数           │    確保も解放も超高速(ポインタ移動のみ)
+│   ・関数の引数・戻り先     │    サイズは小さい(既定1〜8MB程度)
+│   ↓ 呼び出しが深いほど成長 │    関数を抜けると自動で消える
+├───────────────────────────┤
+│        (空き領域)        │
+├───────────────────────────┤
+│   ↑ 必要に応じて成長       │
+│ ヒープ(Heap)             │ ← 実行時に動的に確保する領域
+│   ・new したオブジェクト   │    サイズ自由・寿命自由
+│   ・可変長の配列や文字列   │    「いつ解放するか」が問題になる ★本章の主題
+├───────────────────────────┤
+│ 静的領域(グローバル変数) │
+├───────────────────────────┤
+│ コード領域(機械語)       │
+└───────────────────────────┘ 低位アドレス</code></pre>
+
+<ul>
+  <li><strong>スタック:</strong> 関数が呼ばれると、その関数のローカル変数用の領域(スタックフレーム)が積まれ、関数が終わると自動で丸ごと破棄されます。管理コストほぼゼロ。ただし関数の寿命を超えてデータを残せず、再帰が深すぎると<strong>スタックオーバーフロー(Stack Overflow)</strong>――あの有名Q&amp;Aサイトの名前の由来――が起きます。</li>
+  <li><strong>ヒープ:</strong> 「関数が終わっても生き続けるデータ」「サイズが実行時まで分からないデータ」を置く場所です。柔軟な代わりに、<strong>「もう誰も使っていない」と判断して解放する仕事</strong>が必要になります。この仕事の担い手が言語ごとに違うのです。</li>
+</ul>
+
+<h3 id="mem-value-ref">4.2 値型と参照型</h3>
+
+<p>変数への代入や関数への引き渡しのとき、<strong>値そのものをコピーする</strong>のが<strong>値型(Value Type)</strong>、<strong>値の置き場所(メモリアドレス=参照)だけを渡す</strong>のが<strong>参照型(Reference Type)</strong>です。この違いはバグの温床になりやすいため、必ず理解が必要です。</p>
+
+<p class="code-caption">値型と参照型の挙動の違い(C#)</p>
+<pre><code><span class="cm">// 値型(int, double, bool, struct など)→ コピーされる</span>
+int a = 10;
+int b = a;      <span class="cm">// bはaの「コピー」</span>
+b = 20;
+Console.WriteLine(a);   <span class="cm">// → 10(aは無傷)</span>
+
+<span class="cm">// 参照型(class のインスタンス、配列など)→ 同じ実体を指す</span>
+var list1 = new List&lt;int&gt; { 1, 2, 3 };
+var list2 = list1;       <span class="cm">// list2は「同じリスト」を指すラベル</span>
+list2.Add(4);
+Console.WriteLine(list1.Count);   <span class="cm">// → 4(list1側も変わった!)</span></code></pre>
+
+<p class="code-caption">メモリ上のイメージ</p>
+<pre><code>値型:                       参照型:
+ スタック                    スタック           ヒープ
+┌────────┐                 ┌─────────┐      ┌───────────────┐
+│ a = 10 │                 │ list1 ●─┼──┐  │ List実体      │
+│ b = 20 │ ←独立した2つ    │ list2 ●─┼──┴─→│ {1,2,3,4}     │
+└────────┘                 └─────────┘      └───────────────┘
+                            2つの変数が同じ実体を指す</code></pre>
+
+<p>言語別の整理: C#は<code>struct</code>(値型)と<code>class</code>(参照型)を明確に区別します。Javaはプリミティブ型(<code>int</code>等)のみ値型で、オブジェクトはすべて参照型。Pythonは「すべてがオブジェクト(参照)」ですが数値・文字列などは<strong>イミュータブル(Immutable; 変更不可)</strong>なので実害が出にくい設計。Goは基本コピー渡しで、ポインタ(<code>*T</code>)により明示的に参照を渡します。Rustは次節の所有権で独自の解決をします。</p>
+
+<h3 id="mem-gc">4.3 ガベージコレクション(Garbage Collection; GC)</h3>
+
+<p>C言語ではヒープの解放はプログラマの責任で(<code>malloc</code>/<code>free</code>)、解放忘れ(メモリリーク)や解放済み領域への誤アクセス(Use-After-Free; 重大なセキュリティ脆弱性の主要原因)が頻発しました。この問題を解決するのが<strong>ガベージコレクション(Garbage Collection; GC)</strong>――<strong>「もう到達できない(誰からも参照されていない)オブジェクト」をランタイムが自動検出して回収する仕組み</strong>です。C#、Java、Go、Python、JavaScriptはすべてGC言語です。主な実現方式は2系統あります。</p>
+
+<h4>参照カウント方式(Reference Counting)</h4>
+<p>各オブジェクトに「自分を指している参照の数」を記録し、<strong>カウントが0になった瞬間に即回収</strong>する方式です。CPythonの主要機構がこれです。単純で回収タイミングが予測しやすい反面、<strong>循環参照(AがBを参照しBがAを参照する)だとカウントが0にならず回収できない</strong>弱点があり、CPythonは補助的な循環検出GCを併用しています。</p>
+
+<p class="code-caption">循環参照のイメージ</p>
+<pre><code>変数からの参照が切れても…
+            ┌──────┐  参照   ┌──────┐
+ (外部から │  A   │ ──────→ │  B   │
+  参照ゼロ)│count1│ ←────── │count1│
+            └──────┘  参照   └──────┘
+ お互いを参照し合っているためカウントが1のまま
+ → 参照カウント方式だけでは永遠に回収されない</code></pre>
+
+<h4>トレーシングGC(Tracing GC)</h4>
+<p>「生きている変数(ルート)から参照をたどって到達できるオブジェクト」に印を付け、<strong>到達できなかったものをまとめて回収</strong>する方式(マーク&amp;スイープ; Mark and Sweep)。循環参照も正しく回収できます。C#/.NET、Java(JVM)、Go、JavaScript(V8)の本流方式です。課題は、回収処理のために全スレッドを一時停止する<strong>Stop-The-World(STW)</strong>ポーズで、各処理系はこれを短縮する技術を競っています(Goは1ミリ秒未満のSTWを誇り、Javaは低遅延GCのZGC/Shenandoahを提供)。</p>
+
+<h4>世代別GC(Generational GC)</h4>
+<p>トレーシングGCの高速化テクニックで、<strong>「ほとんどのオブジェクトは生まれてすぐ死ぬ」(世代仮説)</strong>という経験則を利用します。オブジェクトを寿命で世代分けし、若い世代だけを高頻度・高速にスキャンします。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>.NETのGC世代</th><th>中身</th><th>回収頻度</th></tr>
+  <tr><td>Gen 0</td><td>生まれたてのオブジェクト</td><td>非常に高頻度(高速)</td></tr>
+  <tr><td>Gen 1</td><td>Gen 0の回収を生き延びたもの(緩衝帯)</td><td>中頻度</td></tr>
+  <tr><td>Gen 2</td><td>長寿命オブジェクト(キャッシュ、シングルトン等)</td><td>低頻度(フルGC=重い)</td></tr>
+  <tr><td>LOH(大型オブジェクトヒープ)</td><td>85,000バイト以上の大型データ</td><td>Gen 2と同時</td></tr>
+</table>
+</div>
+
+<div class="compare">
+GCの「世代」の発想は、SQL Serverの<strong>バッファプール管理</strong>と通じます。SQL Serverはメモリ上のページをLRU的なアルゴリズム(アクセス頻度)で管理し、使われないページから解放しますが、これは「よく使われるデータとそうでないデータを区別して管理コストを下げる」という点でGCの世代仮説と同じ思想です。また、フルGC(Gen 2回収)中の応答停止がアプリの「突然のもたつき」として観測されるのは、チェックポイントやメモリ圧迫時のSQL Serverの一時的なスループット低下に似た、運用監視上の重要シグナルです。PerfMonで<code>.NET CLR Memory</code>カウンタを見る日が来るかもしれません。
+</div>
+
+<h4>GCが面倒を見ないもの ― リソース管理(using / with / RAII)</h4>
+
+<p>GCが回収するのは<strong>メモリだけ</strong>です。ファイルハンドル、データベース接続、ネットワークソケット、OSのロックといった<strong>外部リソース</strong>は、GCの回収を待っていてはいけません(回収タイミングは不定なので、接続が長時間開きっぱなしになる)。そこで各言語は「ブロックを抜けたら確実に解放する」構文を用意しています。</p>
+
+<p class="code-caption">確実なリソース解放の構文(C# / Python / Java)</p>
+<pre><code><span class="cm">// C# : using宣言(IDisposableインターフェース)</span>
+using var conn = new SqlConnection(connString);
+conn.Open();
+<span class="cm">// ...クエリ実行... スコープを抜けた時点で必ず conn.Dispose() が呼ばれる</span>
+
+<span class="cm"># Python : with文(コンテキストマネージャ)</span>
+with open("data.csv", encoding="utf-8") as f:
+    process(f.read())
+<span class="cm"># withブロックを抜けた時点で必ず f.close() が呼ばれる(例外発生時も)</span>
+
+<span class="cm">// Java : try-with-resources(AutoCloseableインターフェース)</span>
+try (Connection conn = dataSource.getConnection()) {
+    <span class="cm">// ...クエリ実行...</span>
+}   <span class="cm">// 必ず conn.close() が呼ばれる</span></code></pre>
+
+<div class="warning">
+DB接続の解放漏れは、DBA側からは<strong>「スリープ状態のセッションの蓄積」「接続プールの枯渇」</strong>として観測される、アプリ⇔DB境界の代表的トラブルです。<code>sys.dm_exec_sessions</code>を眺めて「アプリが接続を返していない」と疑った経験があるなら、その犯人はまさにこの構文を使い忘れたコードです。C#/Java/Pythonを書くときは「Disposable/Closeableなものは必ずusing/with/try-with-resourcesで包む」を鉄則にしてください。
+</div>
+
+<p>なおC++とRustでは、この仕組みが言語の根幹に組み込まれています。<strong>RAII(Resource Acquisition Is Initialization)</strong>と呼ばれ、「オブジェクトの寿命=リソースの保有期間」とし、スコープを抜けた瞬間にデストラクタ(Rustでは<code>Drop</code>トレイト)が自動でリソースを解放します。Rustの所有権はメモリだけでなく、あらゆるリソースの解放をコンパイル時に保証する仕組みでもあるのです。</p>
+
+<h3 id="mem-ownership">4.4 Rustの所有権(Ownership)という第3の道</h3>
+
+<p>「手動管理は危険、GCは実行時コスト(メモリ消費・STW)がかかる」――この二択に対する第3の答えがRustの<strong>所有権システム(Ownership System)</strong>です。核心は、<strong>メモリの解放タイミングをコンパイル時に確定させる</strong>こと。実行時のGCが不要になり、C++並みの速度とGC言語以上の安全性を同時に達成します。ルールは3つだけです。</p>
+
+<ol>
+  <li>すべての値は、ただ1つの変数(<strong>所有者; Owner</strong>)に所有される</li>
+  <li>所有者は同時に1つだけ(代入や関数渡しで所有権は<strong>移動(Move)</strong>する)</li>
+  <li>所有者がスコープ(有効範囲)を抜けた時点で、値は自動的に解放される</li>
+</ol>
+
+<p class="code-caption">所有権の移動(Rust)― コンパイラが解放時点を静的に決める</p>
+<pre><code>fn main() {
+    let s1 = String::from("hello");  <span class="cm">// s1がヒープ上の文字列を所有</span>
+    let s2 = s1;                     <span class="cm">// 所有権がs2へ「移動」(コピーではない)</span>
+
+    println!("{}", s1);              <span class="cm">// ← コンパイルエラー!</span>
+                                     <span class="cm">//    s1はもう所有者ではないので使えない</span>
+    println!("{}", s2);              <span class="cm">// OK</span>
+}   <span class="cm">// ← ここでs2がスコープを抜ける = この瞬間に解放、とコンパイル時に確定</span></code></pre>
+
+<p>所有権を渡さずに値を使わせたいときは<strong>借用(Borrowing)</strong>――参照(<code>&amp;s</code>)の貸し出し――を使います。コンパイラの<strong>借用チェッカー(Borrow Checker)</strong>が「不変の参照(<code>&amp;T</code>)は同時に何個でも可、可変の参照(<code>&amp;mut T</code>)は同時に1個だけ」というルールを強制し、これが後述するデータ競合(第6章)の<strong>コンパイル時排除</strong>まで実現します。学習コストは7言語中最高ですが、得られる保証も最強です。</p>
+
+<h3 id="mem-leak">4.5 メモリリークとは</h3>
+
+<p><strong>メモリリーク(Memory Leak)</strong>とは、<strong>不要になったメモリが解放されずに蓄積し続ける</strong>不具合です。長時間稼働するサーバープロセスで特に深刻で、「再起動直後は快調、数日でメモリ枯渇してクラッシュ」という典型症状を示します。</p>
+
+<div class="warning">
+「GC言語ならメモリリークは起きない」は誤解です。GCが回収できるのは「参照されていない」オブジェクトだけなので、<strong>参照は残っているが論理的にはもう不要</strong>なオブジェクトはリークします。典型例: ① 無限に成長するキャッシュ用の静的な辞書/マップ、② 解除し忘れたイベントハンドラ(C#では発行側が購読者を参照し続ける有名なリークパターン)、③ クロージャが大きなオブジェクトを捕まえたまま長寿命コールバックに登録される(JavaScript)。運用者視点では「プロセスのプライベートバイトが単調増加し続ける」ことが検知シグナルです。
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>言語</th><th>メモリ管理方式</th><th>特徴</th></tr>
+  <tr><td>C#</td><td>世代別トレーシングGC(.NET CLR)</td><td>サーバーGC/ワークステーションGCを選択可。<code>IDisposable</code>/<code>using</code>でGC外リソース(ファイル、DB接続)を確実解放</td></tr>
+  <tr><td>Java</td><td>世代別トレーシングGC(JVM、複数実装から選択)</td><td>G1(既定)/ZGC/Shenandoah等をチューニング可能。GCチューニングが運用スキルとして確立</td></tr>
+  <tr><td>Python</td><td>参照カウント+循環検出GC</td><td>解放タイミングが比較的予測しやすい。<code>with</code>文でリソース管理</td></tr>
+  <tr><td>JavaScript</td><td>世代別トレーシングGC(V8等)</td><td>開発者からの制御手段はほぼなし。ブラウザ/Node.jsに委任</td></tr>
+  <tr><td>Go</td><td>並行トレーシングGC(非世代別)</td><td>STW 1ms未満を目標とした低遅延設計。チューニングノブを意図的に最小化(<code>GOGC</code>等のみ)</td></tr>
+  <tr><td>Rust</td><td><strong>所有権(GCなし)</strong></td><td>コンパイル時にすべて確定。実行時オーバーヘッドゼロ</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="paradigm">
+<h2>5. プログラミングパラダイム ― コードの組み立て方の思想</h2>
+
+<p><strong>パラダイム(Paradigm)</strong>とは、プログラムをどんな部品でどう組み立てるかという<strong>設計思想の流派</strong>です。言語はそれぞれ得意なパラダイムを持ちますが、現代の主要言語はほぼすべて複数パラダイムを併用できる<strong>マルチパラダイム言語</strong>です。まず4大パラダイムを順に見ます。</p>
+
+<h3 id="para-procedural">5.1 手続き型プログラミング(Procedural Programming)</h3>
+
+<p>処理を<strong>上から下へ実行される命令の列</strong>として書き、共通処理を<strong>手続き(プロシージャ/関数)</strong>に切り出して再利用する、最も基本的なスタイルです。C、初期のBASICが代表で、あらゆる言語の土台です。「状態(変数)を命令で書き換えながら進む」性質から、後述の宣言型と対比して<strong>命令型(Imperative)</strong>とも総称されます。</p>
+
+<p class="code-caption">手続き型の例(Python)― 命令を順に並べる</p>
+<pre><code>def calc_total(prices):
+    total = 0
+    for p in prices:          <span class="cm"># 1件ずつ「どうやって」処理するかを記述</span>
+        if p &gt; 0:
+            total += p        <span class="cm"># 変数(状態)を書き換えながら進む</span>
+    return total</code></pre>
+
+<div class="compare">
+ストアドプロシージャの中で<code>DECLARE</code>した変数を<code>WHILE</code>ループやカーソルで書き換えていく処理は、まさに手続き型プログラミングです。T-SQLの「プロシージャ」という名前自体が手続き型の用語です。そして「カーソルで1行ずつ処理するより、集合演算のSELECT1発のほうが速くて読みやすい」というSQLチューニングの定石は、後述の<strong>宣言型・関数型スタイルが手続き型より優れる場面がある</strong>ことの、あなたが既に体得している実例です。
+</div>
+
+<h3 id="para-oop">5.2 オブジェクト指向プログラミング(Object-Oriented Programming; OOP)</h3>
+
+<p><strong>データ(状態)と、それを操作する処理(メソッド)をひとまとめの「オブジェクト」にする</strong>スタイルです。大規模化するソフトウェアを「責務を持った部品の集まり」として整理するために発展し、Java・C#の企業システム開発で圧倒的な主流となりました。3本柱を押さえます。</p>
+
+<h4>① カプセル化(Encapsulation)</h4>
+<p>オブジェクト内部のデータを外から直接触れないよう隠蔽し(<code>private</code>)、公開された操作(<code>public</code>なメソッド)経由でのみ変更を許すこと。「残高を直接書き換えさせず、必ず入金・出金メソッドを通す」ことで、不正な状態(残高がマイナスなど)の混入経路を閉じられます。</p>
+
+<p class="code-caption">カプセル化の例(C#)</p>
+<pre><code>public class BankAccount
+{
+    private decimal _balance;              <span class="cm">// 外から直接触れない</span>
+
+    public decimal Balance =&gt; _balance;    <span class="cm">// 読み取りのみ公開</span>
+
+    public void Withdraw(decimal amount)   <span class="cm">// 変更は必ずこの窓口経由</span>
+    {
+        if (amount &lt;= 0 || amount &gt; _balance)
+            throw new InvalidOperationException("不正な出金額です");
+        _balance -= amount;                <span class="cm">// ルールを通過した変更だけが起きる</span>
+    }
+}</code></pre>
+
+<h4>② 継承(Inheritance)</h4>
+<p>既存クラス(基底クラス/親)の性質を引き継いだ新クラス(派生クラス/子)を作る仕組み。「社員 is a 人間」のような<strong>is-a関係</strong>をモデル化します。ただし濫用すると親子の結合が密になりすぎるため、現代では「<strong>継承よりコンポジション(合成; 部品として持つこと)を優先せよ</strong>」が定説で、Goは意図的にクラス継承を持たず、Rustにも継承はありません。</p>
+
+<h4>③ ポリモーフィズム(Polymorphism; 多態性)</h4>
+<p><strong>同じ呼び出し方で、相手の型に応じて異なる動作をさせる</strong>仕組み。呼び出し側は「支払い方法(インターフェース)」だけ知っていれば、実体がクレジットカードでも電子マネーでも同じコードで動きます。<strong>インターフェース(Interface)</strong>――「このメソッド群を持っていること」という契約だけを定めた型――が現代OOPの中心装置です。</p>
+
+<p class="code-caption">インターフェースとポリモーフィズム(C#)</p>
+<pre><code>public interface IPaymentMethod          <span class="cm">// 「契約」だけを定義</span>
+{
+    void Pay(decimal amount);
+}
+
+public class CreditCard : IPaymentMethod
+{
+    public void Pay(decimal amount) =&gt; Console.WriteLine($"カードで{amount}円決済");
+}
+
+public class EMoney : IPaymentMethod
+{
+    public void Pay(decimal amount) =&gt; Console.WriteLine($"電子マネーで{amount}円決済");
+}
+
+<span class="cm">// 呼び出し側は実体を知らなくてよい ── これがポリモーフィズム</span>
+void Checkout(IPaymentMethod method, decimal amount)
+{
+    method.Pay(amount);   <span class="cm">// 実体がカードなら明細発行、電子マネーなら残高減算</span>
+}</code></pre>
+
+<h3 id="para-functional">5.3 関数型プログラミング(Functional Programming; FP)</h3>
+
+<p>計算を<strong>「状態の書き換え」ではなく「関数の適用と合成」</strong>で表現するスタイルです。LISPを源流とし、並行処理時代(第6章)に「状態を書き換えないなら競合も起きない」という利点が再評価されて、主要言語に一気に輸入されました。3つの柱で理解します。</p>
+
+<h4>① イミュータブル(Immutable; 不変性)</h4>
+<p>一度作ったデータを<strong>書き換えず、変更が必要なら新しい値を作る</strong>方針です。「この変数はどこかで誰かに書き換えられているかも」という追跡地獄が消え、コードの推論とテストが劇的に楽になります。Rustの変数が既定で不変(変更には<code>mut</code>宣言が必要)、C#の<code>record</code>型・<code>readonly</code>、JavaScriptの<code>const</code>など、各言語が不変性を推奨する機能を備えています。</p>
+
+<h4>② 純粋関数(Pure Function)</h4>
+<p><strong>同じ入力には必ず同じ出力を返し、外部の状態を一切変更しない(副作用がない)</strong>関数です。副作用(Side Effect)とは、グローバル変数の変更・ファイル書き込み・DB更新など「戻り値を返す」以外の外界への影響のこと。純粋関数はテストが容易で、並列実行しても安全で、結果のキャッシュ(メモ化)も自由にできます。</p>
+
+<h4>③ 高階関数(Higher-Order Function)</h4>
+<p><strong>関数を引数として受け取る、または関数を返す関数</strong>です。「関数を値として扱える」(第一級関数; First-Class Function)ことが前提で、その場で使い捨ての関数を書く記法が<strong>ラムダ式(Lambda Expression)/無名関数</strong>です。定番トリオ <code>map</code>(全要素を変換)/<code>filter</code>(条件で絞り込み)/<code>reduce</code>(畳み込んで集約)は7言語すべてに存在します。</p>
+
+<p class="code-caption">同じ処理の手続き型と関数型の比較(C#のLINQ)</p>
+<pre><code><span class="cm">// お題: 注文リストから「1万円以上の注文」の金額合計を出す</span>
+
+<span class="cm">// ── 手続き型: 「どうやって」を書く ──</span>
+decimal total = 0;
+foreach (var order in orders)
+{
+    if (order.Amount &gt;= 10000)
+        total += order.Amount;
+}
+
+<span class="cm">// ── 関数型(LINQ): 「何が欲しいか」を書く ──</span>
+var total = orders
+    .Where(o =&gt; o.Amount &gt;= 10000)   <span class="cm">// filter相当。 o =&gt; ... がラムダ式</span>
+    .Sum(o =&gt; o.Amount);             <span class="cm">// reduce相当</span></code></pre>
+
+<div class="compare">
+上のLINQ版を見て「SELECT SUM(Amount) FROM Orders WHERE Amount &gt;= 10000 と同じだ」と感じたなら、それは正しい直感です。C#のLINQ(Language Integrated Query)は<strong>SQLの集合操作の発想をプログラミング言語に持ち込んだ機能</strong>で、Microsoft自身がSQLとの親和性を意図して設計しました。<code>Where</code>=WHERE句、<code>Select</code>=SELECT句、<code>GroupBy</code>=GROUP BY、<code>OrderBy</code>=ORDER BY、<code>Join</code>=JOINに対応します。T-SQL経験者はLINQ、ひいては各言語のmap/filter/reduceを最短距離で習得できます。
+</div>
+
+<h4>クロージャ(Closure)― 関数型を支える縁の下の仕組み</h4>
+
+<p>高階関数・ラムダ式とセットで必ず登場するのが<strong>クロージャ(Closure; 関数閉包)</strong>です。クロージャとは、<strong>自分が定義された場所の変数(環境)を捕まえたまま持ち歩く関数</strong>のこと。関数が作られた場所のローカル変数は、通常なら関数終了とともに消えますが、クロージャに捕獲(キャプチャ)された変数は生き続けます。</p>
+
+<p class="code-caption">クロージャの例(JavaScript)― counterの変数countは関数終了後も生きる</p>
+<pre><code>function createCounter() {
+  let count = 0;                 <span class="cm">// このローカル変数を…</span>
+  return function () {
+    count += 1;                  <span class="cm">// …内側の関数が「捕まえて」いる</span>
+    return count;
+  };
+}
+
+const counter = createCounter(); <span class="cm">// createCounterは終了したのに</span>
+counter();   <span class="cm">// → 1     countは消えず</span>
+counter();   <span class="cm">// → 2     呼ぶたびに増え続ける</span>
+counter();   <span class="cm">// → 3</span></code></pre>
+
+<p>クロージャは7言語すべてに存在し、コールバック・イベントハンドラ・LINQのラムダ式・デコレータ(Python)など、現代コードの至る所で暗黙に使われています。同時に、第4章で触れた「クロージャが大きなオブジェクトを捕まえたままのメモリリーク」や、「ループ変数をクロージャで捕まえたら全部同じ値になっていた」という言語ごとの有名な落とし穴の舞台でもあるため、各言語編で挙動の違いを確認します。</p>
+
+<h4>パターンマッチング(Pattern Matching)― 関数型由来の新常識</h4>
+
+<p>値の<strong>構造</strong>に応じて分岐と分解を同時に行う構文で、関数型言語(ML、Haskell)から主要言語へ輸入された近年最大のヒット機能です。単なる<code>switch</code>文の強化版ではなく、「この形なら中身を取り出してこう処理」を宣言的に書けます。C#(<code>switch</code>式、C# 8以降段階強化)、Python(<code>match</code>文、3.10+)、Java(<code>switch</code>のパターン強化、21+)、Rust(<code>match</code>、言語の中核)が搭載済みです。</p>
+
+<p class="code-caption">パターンマッチングの例(C#のswitch式)</p>
+<pre><code>string Describe(object shape) =&gt; shape switch
+{
+    Circle { Radius: 0 }        =&gt; "点",
+    Circle c                    =&gt; $"半径{c.Radius}の円",
+    Rectangle { W: var w, H: var h } when w == h
+                                =&gt; $"一辺{w}の正方形",   <span class="cm">// 分解+条件</span>
+    Rectangle r                 =&gt; $"{r.W}×{r.H}の長方形",
+    null                        =&gt; "図形なし",
+    _                           =&gt; "未知の図形"           <span class="cm">// 既定(discard)</span>
+};</code></pre>
+
+<h3 id="para-declarative">5.4 宣言型プログラミング(Declarative Programming)― SQLは宣言型!</h3>
+
+<p><strong>「どうやって計算するか(How)」ではなく「何が欲しいか(What)」を記述する</strong>スタイルの総称です。そして<strong>SQLこそ世界で最も成功した宣言型言語</strong>です。<code>SELECT</code>文はテーブルをどの順に走査し、どの結合アルゴリズム(Nested Loop / Hash / Merge)を使うかを指定しません――それを決めるのはクエリオプティマイザの仕事です。「Whatを書けばHowは処理系が最適化する」という宣言型の理想を、あなたは毎日体験しています。</p>
+
+<p>宣言型の仲間には、HTML(文書構造の宣言)、CSS(見た目の宣言)、正規表現(パターンの宣言)、Kubernetesのマニフェスト(あるべきインフラ状態の宣言)、そして関数型プログラミングも広義には含まれます。UIの世界でも、Reactに代表される「UIは状態の関数である」という<strong>宣言的UI</strong>が現在の主流です(JavaScript/TypeScript編で詳述)。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>観点</th><th>命令型(手続き型)</th><th>宣言型</th></tr>
+  <tr><td>記述するもの</td><td>手順(How)</td><td>結果の姿(What)</td></tr>
+  <tr><td>最適化の担い手</td><td>プログラマ</td><td>処理系(オプティマイザ)</td></tr>
+  <tr><td>例</td><td>C、ループで集計する処理</td><td>SQL、HTML、CSS、正規表現、LINQ</td></tr>
+  <tr><td>状態の書き換え</td><td>中心的な手段</td><td>原則現れない</td></tr>
+</table>
+</div>
+
+<h3 id="para-multi">5.5 マルチパラダイム化の潮流</h3>
+
+<p>2026年現在、「純粋なOOP言語」「純粋な関数型言語」という区分は実務ではほぼ意味を失い、<strong>主要言語はすべてマルチパラダイム</strong>です。各言語の重心の違いだけが個性として残っています。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>言語</th><th>手続き型</th><th>オブジェクト指向</th><th>関数型</th><th>重心・特色</th></tr>
+  <tr><td>C#</td><td>○</td><td>◎ 中核</td><td>○ LINQ・record・パターンマッチング</td><td>OOP基盤に関数型機能を積極輸入し続ける優等生</td></tr>
+  <tr><td>Python</td><td>◎ 入口はここ</td><td>○ クラスあり(全てがオブジェクト)</td><td>○ 内包表記・関数は第一級</td><td>「書きやすさ」最優先のバランス型</td></tr>
+  <tr><td>JavaScript</td><td>○</td><td>○ プロトタイプベース(class構文あり)</td><td>◎ 関数中心の文化</td><td>コールバック・クロージャなど関数が主役</td></tr>
+  <tr><td>TypeScript</td><td>○</td><td>◎ interfaceが強力</td><td>◎</td><td>JSの文化+型による設計表現</td></tr>
+  <tr><td>Java</td><td>○</td><td>◎ 中核(全コードがクラスに属す)</td><td>○ Stream API・ラムダ(Java 8+)、record</td><td>最も伝統的なOOP。近年関数型を追加</td></tr>
+  <tr><td>Go</td><td>◎ 中核</td><td>△ 構造体+インターフェース(クラス・継承なし)</td><td>△ 最小限</td><td>意図的に機能を絞った「シンプル至上主義」</td></tr>
+  <tr><td>Rust</td><td>○</td><td>△ トレイト(継承なし)</td><td>◎ 式指向・パターンマッチ・イミュータブル既定</td><td>関数型の影響が最も濃い設計</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="concurrency">
+<h2>6. 並行処理と非同期処理の基礎概念</h2>
+
+<p>CPUのクロック周波数向上が頭打ちになり、性能向上は<strong>コア数の増加</strong>(マルチコア化)で実現される時代になりました。複数の処理を同時に進める<strong>並行処理(Concurrency)</strong>は、現代のアプリ開発で避けて通れない主題です。まず用語を正確に区別します。</p>
+
+<ul>
+  <li><strong>並行(Concurrency):</strong> 複数のタスクを<strong>切り替えながら</strong>進めること。コアが1つでも成立する(見かけ上の同時進行)</li>
+  <li><strong>並列(Parallelism):</strong> 複数のタスクを複数のコアで<strong>物理的に同時に</strong>実行すること</li>
+  <li><strong>非同期(Asynchronous):</strong> 時間のかかる処理(I/O待ちなど)の完了を<strong>待たずに</strong>次の処理へ進む方式</li>
+</ul>
+
+<h3 id="conc-process-thread">6.1 プロセスとスレッド</h3>
+
+<p><strong>プロセス(Process)</strong>は実行中のプログラムの単位で、OSからメモリ空間を独立して割り当てられます。<strong>スレッド(Thread)</strong>はプロセス内部の実行の流れで、1プロセスは複数スレッドを持て、<strong>同一プロセス内のスレッドはメモリを共有します</strong>。この「共有」が並行処理の力の源泉であり、同時に諸悪の根源(6.5節のデータ競合)でもあります。</p>
+
+<p class="code-caption">プロセスとスレッドの関係</p>
+<pre><code>OS
+├── プロセスA(例: sqlservr.exe)     ├── プロセスB(例: 自作アプリ)
+│    メモリ空間A(独立)              │    メモリ空間B(独立)
+│    ├── スレッド1 ─┐                │    ├── メインスレッド
+│    ├── スレッド2  ├ 同じメモリを   │    └── ワーカースレッド
+│    └── スレッド3 ─┘ 共有・並列実行 │
+│                                    │
+└─ プロセス間は原則隔離(通信にはパイプ・ソケット等が必要)</code></pre>
+
+<div class="compare">
+タスクマネージャやPerfMonでプロセス・スレッド数を監視してきた経験、そしてSQL Serverの<strong>ワーカースレッド(max worker threads)</strong>や<strong>並列クエリ(MAXDOP、CXPACKET待機)</strong>の知識は、この章の内容と直結しています。MAXDOPの調整は「並列化はタダではない(分割・統合のオーバーヘッドがある)」ことの実地教育ですし、デッドロックグラフの解析経験は、6.5節のロック競合の理解でそのまま活きます。アプリ側のデッドロックも原理は同じ(相互にロックを待ち合う)ですが、SQL Serverと違って<strong>自動検出・犠牲者選定をしてくれる審判はいない</strong>のが恐ろしい点です。
+</div>
+
+<p>OSスレッドは1本あたり約1MBのスタックを消費し、生成・切り替え(コンテキストスイッチ)のコストも無視できません。「1万クライアントの同時接続を1万本のスレッドで捌く」のは非現実的で(C10K問題)、これを解決するために次の非同期処理が発達しました。</p>
+
+<h3 id="conc-async">6.2 async/await と非同期処理</h3>
+
+<p>アプリの処理時間の大半は、実はCPU計算ではなく<strong>I/O待ち</strong>(DBへのクエリ応答待ち、HTTP応答待ち、ファイル読み込み待ち)です。<strong>同期(Synchronous)処理</strong>ではスレッドが待ちの間ブロックされて何もできませんが、<strong>非同期(Asynchronous)処理</strong>では待ちの間スレッドを解放し、他の仕事に回せます。</p>
+
+<p>かつて非同期処理は「コールバック関数の入れ子地獄(Callback Hell)」を生みましたが、C#が2012年に発明した<strong><code>async</code>/<code>await</code>構文</strong>がこれを解決しました。<strong>同期処理と同じ見た目のまま非同期に実行される</strong>画期的な記法で、その後JavaScript、Python、Rustなど業界全体に採用が広がった、C#発の最大の言語的発明です。</p>
+
+<p class="code-caption">async/awaitの例(C#)― 見た目は同期、動きは非同期</p>
+<pre><code>public async Task&lt;Report&gt; CreateReportAsync(int customerId)
+{
+    <span class="cm">// awaitの行でスレッドは解放され、他のリクエスト処理に回る</span>
+    var customer = await GetCustomerAsync(customerId);   <span class="cm">// DB照会(I/O待ち)</span>
+    var orders   = await GetOrdersAsync(customerId);     <span class="cm">// DB照会(I/O待ち)</span>
+
+    <span class="cm">// 応答が届いたら、ここから処理が再開される</span>
+    return BuildReport(customer, orders);
+}</code></pre>
+
+<div class="note">
+「並列」と「非同期」の使い分けの指針: <strong>CPU負荷の高い計算(画像処理、集計)を速くしたいなら並列(マルチスレッド/マルチプロセス)</strong>、<strong>I/O待ちの多い処理(Web API、DBアクセス)を効率化したいなら非同期(async/await)</strong>です。Webサーバー開発は後者が圧倒的多数なので、実務ではまずasync/awaitの理解が優先です。
+</div>
+
+<h3 id="conc-eventloop">6.3 イベントループ(Event Loop)</h3>
+
+<p><strong>イベントループ</strong>は、<strong>単一スレッドで大量の非同期処理を捌く</strong>実行モデルです。JavaScript(ブラウザ/Node.js)の心臓部で、Pythonの<code>asyncio</code>も同じモデルです。「タスクの待ち行列から1つ取り出して実行し、I/O待ちになったら次のタスクへ」を高速に回し続けるループで、スレッドが1本なのでデータ競合の多くを構造的に回避できます。</p>
+
+<p class="code-caption">イベントループの動作イメージ(Node.js)</p>
+<pre><code>        ┌──────────────────────────────┐
+        │        イベントループ         │←── タイマー完了・I/O完了・
+        │  (単一スレッドでぐるぐる回る) │     クリック等の「イベント」が
+        └──────┬───────────────────────┘     キューに届く
+               │ キューから1つ取り出して実行
+               ▼
+   ┌─ タスクは短く実行し、I/O は OS に依頼して即返す ─┐
+   │  DB問い合わせ → 「終わったらキューに入れて」と    │
+   │  依頼だけして、すぐ次のタスクの処理へ             │
+   └───────────────────────────────────────────────────┘
+   ※ 重い同期計算を書くとループ全体が止まる(ブロッキング)ので禁物</code></pre>
+
+<div class="warning">
+イベントループモデルの弱点は、<strong>1つの重い同期処理が全体を止める</strong>ことです。Node.jsサーバーで巨大JSONの同期パースや無限ループを書くと、全クライアントへの応答が停止します。「イベントループをブロックするな」はJavaScript開発の第一戒律です。
+</div>
+
+<h3 id="conc-csp">6.4 CSPモデル ― Goのgoroutine</h3>
+
+<p>Goは並行処理に<strong>CSP(Communicating Sequential Processes)</strong>という理論モデルを採用しました。標語は「<strong>メモリを共有して通信するな。通信によってメモリを共有せよ</strong>」。スレッド間で同じ変数を触り合う(=ロックが必要になる)代わりに、<strong>チャネル(Channel)</strong>という型付きのパイプでデータの受け渡しそのものを行います。</p>
+
+<p>担い手の<strong>goroutine(ゴルーチン)</strong>は、GoランタイムがOSスレッドの上に多重化する超軽量スレッドです(初期スタック数KB、数百万個の起動も実用範囲)。<code>go</code>キーワード1つで起動できる手軽さが、Goがクラウドインフラ分野を席巻した理由の1つです。</p>
+
+<p class="code-caption">goroutineとチャネル(Go)</p>
+<pre><code>func main() {
+    ch := make(chan string)          <span class="cm">// string を運ぶチャネルを作る</span>
+
+    go fetchTitle("https://example.com", ch)  <span class="cm">// goの一言で並行実行開始</span>
+    go fetchTitle("https://example.org", ch)
+
+    <span class="cm">// チャネルからの受信(&lt;-ch)は、値が届くまで待つ</span>
+    fmt.Println(&lt;-ch)                <span class="cm">// 先に終わったほうの結果</span>
+    fmt.Println(&lt;-ch)                <span class="cm">// もう一方の結果</span>
+}
+
+func fetchTitle(url string, ch chan string) {
+    <span class="cm">// ...ページ取得処理...</span>
+    ch &lt;- url + " のタイトル"        <span class="cm">// チャネルへ送信(共有変数を触らない)</span>
+}</code></pre>
+
+<h3 id="conc-race">6.5 データ競合と同期</h3>
+
+<p><strong>データ競合(Data Race)</strong>とは、<strong>複数のスレッドが同じメモリ位置に同時アクセスし、少なくとも一方が書き込みである</strong>状態です。実行タイミング次第で結果が変わる(再現困難な)バグの温床で、並行処理の最大の敵です。</p>
+
+<p class="code-caption">データ競合の古典例: カウンタの読み書き交錯</p>
+<pre><code>共有変数 count = 100 に対し、2つのスレッドが同時に count++ を実行
+
+スレッドA            スレッドB          countの値
+─────────            ─────────          ─────────
+read  → 100                                100
+                     read  → 100           100
++1    → 101                                100
+                     +1    → 101           100
+write → 101                                101
+                     write → 101           101  ★2回加算したのに+1しか
+                                                 反映されない(更新の喪失)</code></pre>
+
+<p>対策は「同時に触らせない」ことで、代表的な同期手段(<strong>同期プリミティブ; Synchronization Primitives</strong>)を整理すると次の通りです。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>手段</th><th>働き</th><th>典型的な用途</th></tr>
+  <tr><td>ミューテックス / ロック</td><td>一度に1スレッドだけ通す関所を作る</td><td>共有データ構造の更新全般</td></tr>
+  <tr><td>リーダー・ライターロック</td><td>読み取りは複数同時OK、書き込みは排他</td><td>読み取りが圧倒的に多いキャッシュ等</td></tr>
+  <tr><td>セマフォ(Semaphore)</td><td>同時にN個までの通行を許可する</td><td>同時接続数・同時実行数の制限</td></tr>
+  <tr><td>アトミック操作</td><td>単一の読み書き・加算を分割不可能に行う</td><td>カウンタ、フラグ(ロックより軽量)</td></tr>
+  <tr><td>チャネル / キュー</td><td>データの受け渡し自体を通信にする(共有しない)</td><td>Goのchannel、生産者・消費者パターン</td></tr>
+  <tr><td>イミュータブルデータ</td><td>そもそも書き換え不能にする(競合の根絶)</td><td>設定値、関数型スタイルのデータ処理</td></tr>
+</table>
+</div>
+
+<p>まとめると、<strong>ロック(Lock)/ミューテックス(Mutex; Mutual Exclusion=相互排他)</strong>で臨界区間を1スレッドずつ通す、<strong>アトミック操作(Atomic Operation; 分割不可能な読み書き)</strong>を使う、そもそも<strong>イミュータブルなデータだけ共有する</strong>、Goのように<strong>チャネルで受け渡す</strong>、などの手段があります。ただしロックには、互いのロックを待ち合って永久に停止する<strong>デッドロック(Deadlock)</strong>という新たな危険が伴います。</p>
+
+<div class="compare">
+この節はDBAの土俵です。データ競合の例は、トランザクション分離レベルの教科書に出てくる<strong>更新の喪失(Lost Update)</strong>そのものですし、ロック/ラッチ、ブロッキング、デッドロックの概念はSQL Serverの待機統計・デッドロックグラフで馴染みのもの。アプリ側との違いは、SQL Serverではロック管理をエンジンが自動で行う(あなたは分離レベルを選ぶだけ)のに対し、アプリコードでは<strong>プログラマ自身がロックの取得・解放・取得順序を設計する</strong>点です。なおRustは、借用チェッカー(第4章)により<strong>データ競合をコンパイルエラーとして排除できる</strong>唯一のメジャー言語で、これが「Fearless Concurrency(恐れなき並行処理)」と呼ばれる所以です。
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>言語</th><th>主要な並行・非同期モデル</th><th>特徴</th></tr>
+  <tr><td>C#</td><td>async/await + Task、マルチスレッド(TPL)</td><td>async/await発祥。I/Oも並列計算も一級のサポート</td></tr>
+  <tr><td>Python</td><td>asyncio(async/await)、マルチプロセス</td><td>長年GIL(グローバルインタプリタロック)によりスレッド並列に制約。3.13+でGIL除去版(free-threading)が段階導入中</td></tr>
+  <tr><td>JavaScript</td><td>イベントループ + async/await/Promise</td><td>言語仕様がシングルスレッド前提。並列にはWorker</td></tr>
+  <tr><td>TypeScript</td><td>(JavaScriptと同一)</td><td>型でPromiseの扱いを安全化</td></tr>
+  <tr><td>Java</td><td>スレッド、仮想スレッド(Java 21+)、CompletableFuture</td><td>仮想スレッド(goroutine相当の軽量スレッド)で同期風の書き方のままスケール</td></tr>
+  <tr><td>Go</td><td>goroutine + チャネル(CSP)</td><td>並行処理を言語の中心に据えた設計。async/await構文は存在しない(不要)</td></tr>
+  <tr><td>Rust</td><td>async/await + 実行ランタイム(Tokio等)、スレッド</td><td>データ競合をコンパイル時に排除。最高の安全性と引き換えに学習コスト大</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="package">
+<h2>7. パッケージ管理とビルドの一般論</h2>
+
+<p>現代の開発は「すべてを自作する」のではなく、<strong>パッケージ(Package)/ライブラリ(Library)</strong>――他者が公開した再利用可能なコード部品――を組み合わせて行います。それを支えるのが<strong>パッケージマネージャ(Package Manager)</strong>と<strong>公開レジストリ(Registry)</strong>のエコシステムです。言語選定では文法よりエコシステムの充実度が決め手になることすらあります。</p>
+
+<h4>ライブラリとフレームワークの違い</h4>
+
+<p>混同されやすい2語を先に区別します。<strong>ライブラリ(Library)</strong>は「あなたのコードが呼び出す部品」で、制御の主導権はあなた側にあります(例: 日付処理、CSVパーサ)。<strong>フレームワーク(Framework)</strong>は「あなたのコードを呼び出す骨組み」で、主導権はフレームワーク側にあり、あなたは所定の場所に処理を書き込みます(例: ASP.NET Core、Django、React)。この主導権の逆転は<strong>制御の反転(Inversion of Control; IoC)</strong>と呼ばれ、「フレームワークの流儀を学ぶ=その分野の開発の型を学ぶ」ことを意味します。各言語編では言語仕様に加えて主要フレームワークの位置づけも紹介します。</p>
+
+<h3 id="pkg-dependency">7.1 依存関係管理の考え方</h3>
+
+<p>プロジェクトが利用するパッケージを<strong>依存関係(Dependency)</strong>と呼びます。厄介なのは、依存パッケージ自身がさらに別のパッケージに依存する(<strong>推移的依存; Transitive Dependency</strong>)ことで、中規模プロジェクトでも依存の総数は数百に達します。パッケージマネージャの仕事は次の通りです。</p>
+
+<ul>
+  <li>マニフェストファイル(<code>*.csproj</code>、<code>package.json</code>、<code>Cargo.toml</code>等)に書かれた依存の宣言を読む</li>
+  <li>推移的依存も含めた<strong>依存グラフを解決</strong>し、互換なバージョンの組み合わせを算出する</li>
+  <li>レジストリからダウンロードし、ビルドに組み込む</li>
+</ul>
+
+<p class="code-caption">依存関係グラフのイメージ(バージョン競合の発生)</p>
+<pre><code>自分のアプリ
+ ├── ライブラリA v2.0
+ │      └── JSON処理ライブラリ v13.x を要求 ─┐
+ └── ライブラリB v1.5                        ├─ 競合!どちらを使う?
+        └── JSON処理ライブラリ v12.x を要求 ─┘
+ → この解決規則(最近傍優先/最大バージョン採用/複数共存)が
+   パッケージマネージャごとの個性になる</code></pre>
+
+<div class="warning">
+依存パッケージは他人のコードであり、<strong>サプライチェーン攻撃(Supply Chain Attack)</strong>――人気パッケージの乗っ取りやタイポスクワッティング(似た名前の悪意あるパッケージ)による攻撃――のリスクを常に持ちます。log4j(Java)やnpmエコシステムでの事件は情報システム部門なら把握しておくべき事案です。対策の基本は、ロックファイルによる固定(7.3節)、脆弱性スキャン(GitHubのDependabot、<code>npm audit</code>等)、むやみに依存を増やさないことです。
+</div>
+
+<h3 id="pkg-semver">7.2 セマンティックバージョニング(Semantic Versioning; SemVer)</h3>
+
+<p>バージョン番号を<strong><code>MAJOR.MINOR.PATCH</code>(例: 2.5.1)</strong>の3部構成とし、それぞれの数字の増加に意味を持たせる業界標準の規約です。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>桁</th><th>上げるとき</th><th>利用者への意味</th></tr>
+  <tr><td><strong>MAJOR</strong>(2.5.1 → <strong>3</strong>.0.0)</td><td><strong>後方互換性を壊す変更</strong>(API削除・挙動変更)</td><td>更新すると自分のコードが壊れる可能性。移行作業前提</td></tr>
+  <tr><td><strong>MINOR</strong>(2.5.1 → 2.<strong>6</strong>.0)</td><td>後方互換な<strong>機能追加</strong></td><td>安全に更新でき、新機能が使える</td></tr>
+  <tr><td><strong>PATCH</strong>(2.5.1 → 2.5.<strong>2</strong>)</td><td>後方互換な<strong>バグ修正</strong>のみ</td><td>基本的に即更新してよい</td></tr>
+</table>
+</div>
+
+<p>マニフェストでは「どこまでの自動更新を許すか」を範囲指定できます(npmの例: <code>^2.5.1</code>=2.x系の最新まで可、<code>~2.5.1</code>=2.5.x系のみ可、<code>2.5.1</code>=完全固定)。「MAJORが同じなら壊れないはず」という<strong>信頼の約束</strong>がSemVerの本質ですが、あくまで紳士協定なので、ロックファイルによる担保が別途必要になります。</p>
+
+<div class="compare">
+SQL Serverのバージョン管理と対比すると理解が早まります。「SQL Server 2019 → 2022」のようなメジャーアップグレードでは互換性レベル(compatibility level)の検証や回帰テストを行うはずです。一方CU(累積更新)は原則互換で適用します。これはまさにMAJOR更新とMINOR/PATCH更新の運用姿勢の違いです。また、互換性レベル設定(<code>ALTER DATABASE ... SET COMPATIBILITY_LEVEL</code>)は「エンジンは新しくても古い挙動を維持する」仕組みで、言語界の後方互換維持戦略(Goの「Go 1互換性保証」など)と同じ思想です。
+</div>
+
+<h3 id="pkg-lock">7.3 ロックファイル(Lock File)</h3>
+
+<p>マニフェストが「許容範囲」の宣言であるのに対し、<strong>ロックファイル</strong>は依存解決の結果――<strong>推移的依存も含めた全パッケージの正確なバージョンとハッシュ値</strong>――を記録したファイルです(<code>package-lock.json</code>、<code>Cargo.lock</code>、<code>go.sum</code>等)。これをリポジトリにコミットすることで、<strong>誰がいつどのマシンでビルドしても完全に同じ依存構成になる(再現可能ビルド; Reproducible Build)</strong>ことが保証されます。「自分のPCでは動くのにサーバーでは動かない」の主要因を1つ潰せる、現代開発の必須プラクティスです。</p>
+
+<h3 id="pkg-tools">7.4 各言語のツール対応表</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>言語</th><th>パッケージマネージャ</th><th>公開レジストリ</th><th>マニフェスト</th><th>ロックファイル</th><th>ビルドツール</th></tr>
+  <tr><td>C#</td><td><strong>NuGet</strong>(dotnet CLIに統合)</td><td>nuget.org</td><td><code>*.csproj</code></td><td><code>packages.lock.json</code>(任意)</td><td><code>dotnet build</code>(MSBuild)</td></tr>
+  <tr><td>Python</td><td><strong>pip</strong> / 近年は<strong>uv</strong>・Poetryが台頭</td><td>PyPI(pypi.org)</td><td><code>pyproject.toml</code></td><td><code>uv.lock</code>等(ツール依存)</td><td>(ビルド不要。パッケージングはbuild/hatch等)</td></tr>
+  <tr><td>JavaScript/TypeScript</td><td><strong>npm</strong> / pnpm / yarn / bun</td><td>npmレジストリ(世界最大)</td><td><code>package.json</code></td><td><code>package-lock.json</code>等</td><td>Vite、esbuild、tsc など用途別</td></tr>
+  <tr><td>Java</td><td><strong>Maven</strong> / <strong>Gradle</strong>(ビルド兼任)</td><td>Maven Central</td><td><code>pom.xml</code> / <code>build.gradle</code></td><td>(Gradleはlockfile任意)</td><td>Maven / Gradle</td></tr>
+  <tr><td>Go</td><td><strong>go mod</strong>(標準ツールチェーンに内蔵)</td><td>分散型(GitHub等を直接参照+proxy.golang.org)</td><td><code>go.mod</code></td><td><code>go.sum</code></td><td><code>go build</code>(内蔵)</td></tr>
+  <tr><td>Rust</td><td><strong>cargo</strong>(標準ツールチェーンに内蔵)</td><td>crates.io</td><td><code>Cargo.toml</code></td><td><code>Cargo.lock</code></td><td><code>cargo build</code>(内蔵)</td></tr>
+</table>
+</div>
+
+<div class="note">
+GoとRustは<strong>パッケージ管理・ビルド・テスト・整形が公式ツールに一本化</strong>されており、環境構築で迷子になりにくいのが美点です。対照的にJavaScriptは選択肢が多く(それだけ活発)、Pythonは歴史的にツールが乱立してきましたが、2024年以降は高速な統合ツール<strong>uv</strong>への収斂が急速に進んでいます。C#はVisual Studio/dotnet CLIに統合されており、Microsoft製品管理の感覚に最も近い体験です。
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="devenv">
+<h2>8. 開発環境の一般論</h2>
+
+<p>言語を学ぶ前に、道具立ての全体像を押さえます。幸いWindows環境はこの10年で開発者体験が劇的に改善しており、<strong>Windowsのまま7言語すべての開発が快適に可能</strong>です。</p>
+
+<h3 id="env-editor">8.1 エディタとIDE</h3>
+
+<p><strong>IDE(Integrated Development Environment; 統合開発環境)</strong>は、エディタ・ビルド・デバッガ・補完などを一体化したツールです。軽量エディタとフル機能IDEの中間として、拡張機能で育てる<strong>VS Code</strong>が事実上の業界標準になっています。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>ツール</th><th>性格</th><th>得意言語</th><th>備考</th></tr>
+  <tr><td><strong>Visual Studio Code</strong>(無料)</td><td>拡張機能で何でも対応する軽量エディタ。業界シェア1位</td><td>全言語(特にJS/TS、Python、Go)</td><td>本ガイドの推奨基盤。GitHub Copilot等のAI支援も統合</td></tr>
+  <tr><td><strong>Visual Studio 2026</strong>(個人・小規模は無料のCommunity)</td><td>Microsoft純正のフルIDE</td><td>C#、C++</td><td>C#開発の最強環境。SSMSに慣れた身には親しみやすい</td></tr>
+  <tr><td><strong>JetBrains系</strong>(有料中心)</td><td>言語特化のフルIDE群</td><td>IntelliJ IDEA=Java/Kotlin、PyCharm=Python、Rider=C#、GoLand=Go、RustRover=Rust、WebStorm=JS/TS</td><td>リファクタリング支援が強力。プロの定番</td></tr>
+</table>
+</div>
+
+<p>VS Codeの言語対応の中核は<strong>Language Server Protocol(LSP)</strong>という仕組みです。補完・定義ジャンプ・エラー表示などの言語知識を「言語サーバー」という別プロセスに分離し、エディタと標準プロトコルで通信します。1つの言語サーバーを書けば全エディタで使える――この発明(Microsoft発)により、あらゆる言語がどのエディタでも一級の支援を受けられるようになりました。</p>
+
+<h3 id="env-terminal">8.2 ターミナルとPowerShell</h3>
+
+<p>現代の開発はGUIだけでは完結せず、<strong>CLI(Command-Line Interface)</strong>操作が日常になります。<code>dotnet run</code>、<code>python script.py</code>、<code>npm install</code>、<code>git commit</code>――すべてターミナルから叩くコマンドです。Windowsでは<strong>Windows Terminal</strong>(タブ型ターミナル)+<strong>PowerShell 7</strong>の組み合わせが標準的な構成です。</p>
+
+<div class="compare">
+PowerShellの経験は開発学習の大きなアドバンテージです。PowerShell自体が.NET上に構築された本格的なプログラミング言語であり、<code>Get-Process | Where-Object { $_.CPU -gt 100 }</code>のようなパイプライン処理は、C#のLINQや関数型のfilter/mapと同じ発想です。また<code>$PROFILE</code>、実行ポリシー、モジュール(<code>Install-Module</code>)の知識は、そのまま各言語の設定ファイル・パッケージ管理の理解に転移します。SQLCMD/Invoke-SqlCmdでのDB自動化経験があれば、なおさらです。
+</div>
+
+<h3 id="env-git">8.3 バージョン管理 ― Git</h3>
+
+<p><strong>Git</strong>は、ソースコードの変更履歴を記録・共有する<strong>分散型バージョン管理システム(Distributed Version Control System; DVCS)</strong>で、現在事実上の唯一の選択肢です。全履歴のスナップショットを各開発者のローカルに複製し(分散)、<strong>コミット(Commit; 変更の記録)→ ブランチ(Branch; 並行作業用の分岐)→ マージ(Merge; 統合)</strong>のサイクルで開発を進めます。ホスティングサービスの<strong>GitHub</strong>(Microsoft傘下)は、コード共有に加えて、コードレビュー(Pull Request)、CI/CD(自動ビルド・テスト・デプロイ; GitHub Actions)、脆弱性監視まで担う開発基盤になっています。</p>
+
+<p class="code-caption">最低限のGitワークフロー</p>
+<pre><code>git init                      <span class="cm"># リポジトリ作成</span>
+git add .                     <span class="cm"># 変更をステージに載せる</span>
+git commit -m "初回実装"      <span class="cm"># 変更を記録(ローカル)</span>
+git branch feature/report     <span class="cm"># 機能開発用ブランチを作成</span>
+git switch feature/report     <span class="cm"># ブランチへ切り替え</span>
+<span class="cm"># ...編集とコミットを繰り返す...</span>
+git switch main
+git merge feature/report      <span class="cm"># mainへ統合</span>
+git push origin main          <span class="cm"># GitHub等のリモートへ送信</span></code></pre>
+
+<div class="note">
+データベース運用でいえば、Gitは「フルバックアップ+すべての差分バックアップ+任意時点への復元」を、テキストに対して超軽量に実現する仕組みです。<code>git log</code>が履歴、<code>git diff</code>が差分、<code>git revert</code>がロールバックに相当します。スキーマ定義(CREATE文)やデプロイスクリプトをGit管理する「Database as Code」も現代の標準プラクティスであり、DBAこそGitを学ぶ価値があります。
+</div>
+
+<h3 id="env-debugger">8.4 デバッガ(Debugger)</h3>
+
+<p><strong>デバッガ</strong>は、実行中のプログラムを一時停止させて内部状態を観察する装置です。<code>print</code>文を仕込む原始的デバッグから卒業し、次の基本操作を各言語で使えるようになることが目標です。</p>
+
+<ul>
+  <li><strong>ブレークポイント(Breakpoint):</strong> 指定行で実行を一時停止させる</li>
+  <li><strong>ステップ実行(Step Over / Step Into / Step Out):</strong> 1行ずつ実行を進める(関数の中に入る/入らない/抜ける)</li>
+  <li><strong>ウォッチ(Watch):</strong> 変数・式の現在値を監視する</li>
+  <li><strong>コールスタック(Call Stack):</strong> 「今どの関数から呼ばれてここにいるか」の履歴を見る</li>
+  <li><strong>条件付きブレークポイント:</strong> 「<code>i == 9999</code>のときだけ停止」のような条件停止(ループ内バグの調査に必須)</li>
+</ul>
+
+<p>VS Code/Visual Studioでは<strong>F5=デバッグ開始、F9=ブレークポイント設置、F10=ステップオーバー、F11=ステップイン</strong>というキー割り当てが7言語共通で使えます。</p>
+
+<h3 id="env-linter">8.5 LinterとFormatter</h3>
+
+<p><strong>Linter(リンター)</strong>は、コードを実行せずに解析して「バグの疑い・危険な書き方・規約違反」を指摘する<strong>静的解析(Static Analysis)</strong>ツールです(例: 未使用変数、常にtrueになる条件式)。<strong>Formatter(フォーマッタ)</strong>は、インデント・改行位置などの見た目を機械的に統一するツールです。「コードの見た目の議論に人間の時間を使わない」ため、保存時自動整形+CIでの強制が現代の標準です。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>言語</th><th>Linter</th><th>Formatter</th><th>備考</th></tr>
+  <tr><td>C#</td><td>Roslynアナライザー(コンパイラ統合)</td><td><code>dotnet format</code></td><td>コンパイラ自体が高度な静的解析を内蔵</td></tr>
+  <tr><td>Python</td><td><strong>Ruff</strong>(Rust製・超高速で標準化)</td><td>Ruff / Black</td><td>型チェッカー(mypy/pyright)も併用</td></tr>
+  <tr><td>JavaScript/TypeScript</td><td>ESLint / Biome</td><td>Prettier / Biome</td><td>Biome(Rust製)が高速な統合ツールとして台頭</td></tr>
+  <tr><td>Java</td><td>SpotBugs、Error Prone等</td><td>google-java-format等</td><td>IDE(IntelliJ)内蔵の検査も強力</td></tr>
+  <tr><td>Go</td><td><code>go vet</code> / staticcheck</td><td><strong><code>gofmt</code>(公式・議論の余地なし)</strong></td><td>「整形スタイルは1つだけ」という思想の元祖</td></tr>
+  <tr><td>Rust</td><td><strong>Clippy</strong>(公式)</td><td><code>rustfmt</code>(公式)</td><td>コンパイラのエラーメッセージ自体が教育的で有名</td></tr>
+</table>
+</div>
+
+<h4>テストの自動化 ― 品質保証の共通語</h4>
+
+<p>LinterとFormatterに並ぶ第3の品質装置が<strong>自動テスト(Automated Testing)</strong>です。プログラムの検証コードそのものをプログラムとして書き、コマンド1つで全機能の動作確認を再実行できるようにします。最小単位の関数・クラスを検証する<strong>ユニットテスト(Unit Test)</strong>、部品の組み合わせを検証する<strong>統合テスト(Integration Test)</strong>、ユーザー操作を模す<strong>E2Eテスト(End-to-End Test)</strong>という階層(テストピラミッド)で構成します。各言語に標準的なテストフレームワークがあり(C#=xUnit/NUnit、Python=pytest、JavaScript/TypeScript=Vitest/Jest、Java=JUnit、Go=標準<code>go test</code>、Rust=標準<code>cargo test</code>)、GoとRustはテスト機構が言語標準ツールに内蔵されています。</p>
+
+<p>テストをGitのプッシュごとに自動実行する仕組みが<strong>CI(Continuous Integration; 継続的インテグレーション)</strong>、検証済みコードの本番反映まで自動化するのが<strong>CD(Continuous Delivery/Deployment)</strong>で、GitHub Actionsが現在の代表的基盤です。「人間の手作業を減らし、機械に再現可能な検証をさせる」という思想は、DB運用における定期ジョブ・DBCC CHECKDBの自動化と同じ発想です。</p>
+
+<h4>AIコーディング支援の位置づけ(2026年)</h4>
+
+<p>GitHub Copilot、Claude、ChatGPTなどの<strong>AIコーディング支援</strong>は、2026年時点で開発現場の標準装備になりました(Stack Overflow調査でも開発者の大多数が利用)。エディタ内での補完・生成にとどまらず、タスク単位でコードを書き上げる<strong>エージェント型</strong>の利用が広がっています。学習者への示唆は2つです。第一に、<strong>本ガイドが扱う「概念の理解」の価値はむしろ上がる</strong>こと――AIの出力の正誤を判断し、適切な指示を出すには、型システム・メモリ・並行処理の理解が不可欠です。第二に、AI生成コードも人間のコードと同じく<strong>レビュー・テスト・静的解析の品質ゲートを通す</strong>のが原則であること。「動くコードを速く得る」時代だからこそ、「正しいコードを見分ける目」が学習の主目的になります。</p>
+
+<h3 id="env-wsl">8.6 WindowsにおけるWSL2の位置づけ</h3>
+
+<p><strong>WSL2(Windows Subsystem for Linux 2)</strong>は、Windows上で<strong>本物のLinuxカーネルを軽量仮想マシンとして動かし、Ubuntu等のLinux環境をシームレスに使える</strong>機能です。なぜ開発者に必須級かというと、<strong>本番サーバーの大多数はLinux</strong>だからです(クラウドのコンテナ環境はほぼLinux)。開発をLinuxと同じ環境で行えば「Windowsでは動いたのに本番で動かない」を避けられます。</p>
+
+<ul>
+  <li>VS Codeは<strong>Remote - WSL拡張</strong>により、エディタ本体はWindows側・実行環境はWSL2側という透過的な開発ができる</li>
+  <li><strong>Docker Desktop</strong>のコンテナ実行基盤もWSL2(コンテナ=アプリと依存環境一式をパッケージ化して、どこでも同一に動かす技術)</li>
+  <li>使い分けの目安: <strong>C#・素のWindows向けアプリはWindowsネイティブで開発、Linuxサーバーへデプロイする物(Go/Rust/Python/Node.jsのWebサービス)はWSL2内で開発</strong>が快適</li>
+</ul>
+
+<div class="compare">
+「SQL Server on Linux」が2017年に登場したときの驚きを覚えているなら、Microsoftの戦略転換はすでに体感済みです。WSL2、VS Code、GitHub買収、.NETのクロスプラットフォーム化(Linuxで動く.NET)はすべて同じ流れ――「WindowsをLinux開発も含めた最高の開発ホストにする」戦略――の産物です。Windows運用のプロであることは、この時代においてハンデではなく、WSL2/コンテナを介してLinux知識を増築できる有利な足場です。
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="trends">
+<h2>9. 2026年の言語動向</h2>
+
+<h3 id="trends-rankings">9.1 主要ランキングの最新状況</h3>
+
+<p>言語の「人気」は測り方で順位が大きく変わるため、性格の異なる複数の指標を併読するのが正しい読み方です。2026年前半時点の主要3指標を整理します。</p>
+
+<div class="table-wrap">
+<table>
+  <tr><th>指標</th><th>測っているもの</th><th>2026年時点の上位(要旨)</th></tr>
+  <tr><td><strong>TIOBE Index</strong>(2026年前半)</td><td>検索エンジンでの言及量(=世間の注目度)</td><td>1位 <strong>Python</strong>(20%台で首位継続、ただし2025年7月のピーク約27%からはシェア低下傾向)、2位 C、3位 C++、4位 Java、5位 C#。<strong>Rustは12位で史上最高位</strong>を記録</td></tr>
+  <tr><td><strong>Stack Overflow Developer Survey 2025</strong>(回答者数万人の開発者調査)</td><td>開発者が実際に使う/学びたい言語</td><td>使用率は <strong>JavaScript(約66%)</strong>が首位、HTML/CSS・SQL・Pythonが続く。<strong>Pythonは前年比+7ポイントの急伸</strong>(AI需要)。「今後使いたい言語」ではPython・TypeScript・Rust・Goが上位</td></tr>
+  <tr><td><strong>RedMonk Rankings</strong>(2026年1月版)</td><td>GitHubのコード量×Stack Overflowの議論量</td><td>1位 <strong>JavaScript</strong>、2位 Python、3位 Java、4位タイ PHP/C#(C#が1つ上昇)、6位 <strong>TypeScript</strong>、12位 Go、20位 Rust</td></tr>
+</table>
+</div>
+
+<p>主な出典: <a target="_blank" rel="noopener" href="https://www.tiobe.com/tiobe-index/">TIOBE Index</a>、<a target="_blank" rel="noopener" href="https://survey.stackoverflow.co/2025/technology">Stack Overflow Developer Survey 2025</a>、<a target="_blank" rel="noopener" href="https://redmonk.com/sogrady/2026/04/14/language-rankings-1-26/">RedMonk Programming Language Rankings: January 2026</a></p>
+
+<h3 id="trends-analysis">9.2 動向の読み解き</h3>
+
+<h4>① AI時代の主役としてのPython ― ただし一強の踊り場</h4>
+<p>機械学習・生成AI開発の標準言語としてPythonの地位は盤石で、TIOBE首位・SO調査でも使用率急伸という数字に表れています。一方でTIOBEでは2025年後半からシェアの調整(ピーク約27%→22%前後)も観測されており、「AIブームによる過熱の一服」と「AIが書くコードの多様化」という2つの解釈が語られています。いずれにせよ、データ処理・自動化・AI連携の第一言語という実務的地位は2026年時点で揺らいでいません。</p>
+
+<h4>② TypeScriptの構造的な伸長</h4>
+<p>Web開発では「新規プロジェクトはJavaScriptではなくTypeScriptで書く」が標準化し、RedMonkでも6位に定着しました。2026年3月にはTypeScript 6.0がリリースされ、続く7.0では<strong>コンパイラ自体をGoで書き直して約10倍高速化</strong>という大転換が進行中です(2026年6月にRC到達)。「動的型付け言語に静的型を後付けする」潮流の完成形として、本ガイドでも重要な位置を占めます。</p>
+
+<h4>③ Rustの着実な浸透</h4>
+<p>TIOBEで史上最高の12位に到達。Windows・Linuxカーネルの一部、各種CLIツール(本章に登場したRuffやuvもRust製)への採用が進み、米政府機関がメモリ安全言語への移行を推奨した流れも追い風です。「学習は大変だが、性能と安全性が必要な場面での本命」という評価が定着しました。</p>
+
+<h4>④ 企業システムの現役王者 C#とJava</h4>
+<p>ランキング中位の安定は「枯れた」のではなく「インフラ化した」と読むべきです。C#は.NET 10(LTS)で性能を大幅改善しRedMonkでも4位に上昇、JavaはLTS(Java 25)+仮想スレッドで大規模システムの近代化が進行中です。求人市場では両言語は常に上位で、業務システム開発では依然として第一候補です。</p>
+
+<h4>⑤ AIコーディング支援が言語選択を変え始めた</h4>
+<p>2026年の新しい論点は、GitHub Copilot等のAIアシスタントの存在が言語の性質の価値を変えたことです。<strong>型情報が豊富な言語(TypeScript、C#、Rust)はAIの提案精度と検証可能性が高く</strong>、学習データが豊富な言語(Python、JavaScript)はAIが最も流暢に書けます。「AIと協働しやすい言語」という新基準は、静的型付け回帰の潮流をさらに後押ししています。</p>
+
+<div class="note">
+ランキングは「良い言語」の順位ではなく「使われている文脈の広さ」の指標です。実務の言語選択は、①作りたいものの分野で標準か、②チーム・会社の資産と合うか、③エコシステムが健全か――で決まります。第10章でこの観点から7言語を整理します。
+</div>
+
+<h3>9.3 主要言語の最新安定バージョン(2026年7月時点)</h3>
+
+<div class="table-wrap">
+<table>
+  <tr><th>言語</th><th>最新安定版</th><th>リリース</th><th>補足</th></tr>
+  <tr><td>C# / .NET</td><td><strong>C# 14 / .NET 10(LTS)</strong></td><td>2025年11月</td><td>LTSとして2028年11月までサポート。次期 .NET 11 は2026年11月予定</td></tr>
+  <tr><td>Python</td><td><strong>3.14</strong>(3.14.x系)</td><td>2025年10月(3.14.0)</td><td>実験的JIT・サブインタプリタ・テンプレート文字列など。3.15は2026年10月予定</td></tr>
+  <tr><td>JavaScript</td><td><strong>ECMAScript 2025(ES2025)</strong></td><td>2025年6月承認</td><td>毎年6月に年次版が承認される(ES2026が2026年6月版として続く)</td></tr>
+  <tr><td>TypeScript</td><td><strong>6.0</strong></td><td>2026年3月</td><td>JS実装による最終メジャー版。Goネイティブ実装の7.0が2026年6月RC・近日安定版予定</td></tr>
+  <tr><td>Java</td><td><strong>Java 25(LTS)</strong> / 最新は Java 26</td><td>2025年9月 / 2026年3月</td><td>実務の基準はLTS(25)。26は6か月サポートの中間リリース。Java 27は2026年9月予定</td></tr>
+  <tr><td>Go</td><td><strong>1.26</strong>(1.26.x系)</td><td>2026年2月</td><td>年2回(2月・8月)の定期リリース。次期1.27は2026年8月予定</td></tr>
+  <tr><td>Rust</td><td><strong>1.96</strong>(1.96.1)</td><td>2026年(6週間ごとの定期リリース)</td><td>エディションは Rust 2024 が最新。6週間サイクルで安定版が更新され続ける</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="how-to-read">
+<h2>10. 本ガイドの読み方</h2>
+
+<h3 id="read-positions">10.1 7言語それぞれの立ち位置</h3>
+
+<p><strong>C#</strong> ― Microsoftが開発する.NETの中核言語で、Windowsデスクトップ・業務Webシステム(ASP.NET Core)・ゲーム(Unity)まで守備範囲が広い「Microsoft圏の共通語」です。SSMSやPowerShellに馴染んだ読者にとってツールチェーン(Visual Studio、NuGet)の感覚が最も近く、SQL Serverとの接続ライブラリも純正で充実しているため、<strong>本ガイドではあなたの「母語」候補</strong>と位置づけます。静的型付け・VM方式・OOP中心という「教科書的な言語仕様のフルセット」を持つため、他言語を測る基準にもなります。</p>
+
+<p><strong>Python</strong> ― 「読みやすさは正義」を設計哲学とする動的型付け言語で、AI・データ分析・業務自動化スクリプトの世界標準です。文法の学習コストが7言語中最も低く、対話的に試しながら学べます。インデントでブロックを表す独自構文、動的型付けゆえの大規模開発での注意点、型ヒントによる補強、が学びどころです。DBAにとっては「ExcelとT-SQLの間を埋める自動化の道具」として即戦力になります。</p>
+
+<p><strong>JavaScript</strong> ― ブラウザで動く唯一のネイティブ言語であり、Node.jsによりサーバーサイドにも進出した「Webの共通語」です。使用率は世界1位。イベントループ・非同期処理・プロトタイプベースOOPなど独特の概念が多く、また弱い型付けの罠(<code>==</code>の暗黙変換等)を知らないと事故りやすいため、本ガイドでは「仕様の癖を正面から理解する」ことに重点を置きます。</p>
+
+<p><strong>TypeScript</strong> ― JavaScriptに静的型システムを追加した上位互換言語(スーパーセット)で、コンパイルするとJavaScriptになります。現代のWebフロントエンド開発の事実上の標準語。型システムの表現力は7言語中最強クラスで、「型で設計を表現する」という感覚を最も深く学べます。JavaScript編の知識が前提になるため、必ずJavaScriptの後に読んでください。</p>
+
+<p><strong>Java</strong> ― 四半世紀にわたり企業システム・Android・大規模基盤(Hadoop、Kafka等)を支えてきたVM方式言語の代表です。C#と設計思想が近い(というよりC#がJavaを参考に生まれた)ため、C#習得後なら差分学習で効率よく学べます。「JVMエコシステム」「LTS運用」「仮想スレッド」など、大規模運用の知恵が凝縮された言語であり、エンタープライズの現場感覚に最も近い言語です。</p>
+
+<p><strong>Go</strong> ― Googleが「大規模チームでの開発効率」のために設計した、意図的に機能を絞ったコンパイル言語です。文法仕様が小さく数日で一巡でき、単一バイナリ配布・高速起動・goroutineによる並行処理で、クラウドインフラ(Docker、Kubernetes本体がGo製)とCLIツールの共通語になりました。「シンプルさを貫くと何が得られるか」を体感する言語です。</p>
+
+<p><strong>Rust</strong> ― GCなしでメモリ安全と並行安全をコンパイル時に保証する、言語設計の最先端です。所有権・借用という独自概念の学習コストは7言語中最大ですが、その過程で「メモリとは何か」「データ競合はなぜ起きるか」を最も深く理解させてくれます。本ガイドでは「言語仕様の全容理解」という目的の総仕上げとして最後に置きます。</p>
+
+<h3 id="read-order">10.2 学習順序の提案</h3>
+
+<p>読者の背景(Windows運用+T-SQL)と目的(言語仕様の網羅的理解)を踏まえた推奨順序です。</p>
+
+<p class="code-caption">推奨学習ルート</p>
+<pre><code>【第0段階】 共通基礎編(本ページ)
+     │        すべての章の用語が以降の各編で前提になります
+     ▼
+【第1段階】 C#         ── 母語の獲得
+     │        静的型・VM・GC・OOP・async/awaitのフルセットを
+     │        最も馴染みあるMicrosoft環境で身につける
+     ▼
+【第2段階】 Python     ── 対極の体験
+     │        動的型付け・スクリプト言語の世界を知り、
+     │        「型がない開発」の長所と短所を体感する
+     ▼
+【第3段階】 JavaScript → TypeScript(必ずこの順で)
+     │        Web世界の共通語と、静的型による補強を学ぶ。
+     │        「動的言語に型を後付けする」現代最大の潮流を理解
+     ▼
+【第4段階】 Java       ── C#との差分で効率学習
+     │        エンタープライズの標準語。C#との比較で
+     │        言語設計の分岐点(型消去、検査例外等)が見える
+     ▼
+【第5段階】 Go         ── 引き算の設計思想
+     │        機能を削る勇気とCSP並行モデル。クラウド時代の実務言語
+     ▼
+【第6段階】 Rust       ── 総仕上げ
+              所有権を学ぶことで、これまでの全言語の
+              メモリ管理・並行処理の理解が一段深くなる</code></pre>
+
+<div class="note">
+急がば回れの原則として、<strong>第1段階(C#)だけは腰を据えて深く</strong>学んでください。1言語を深く知った人は2言語目以降を「差分」で学べますが、複数言語を浅くつまむと どの言語の熟達にも到達しません。また各言語編を読む際は、本ページの該当章(型システムなら第3章、並行処理なら第6章)を都度読み返すと、個別言語の機能が「共通概念のどの実装か」として整理され、記憶に定着します。
+</div>
+
+<div class="table-wrap">
+<table>
+  <tr><th>言語</th><th>一言でいうと</th><th>本ガイドでの役割</th><th>学習コスト目安</th></tr>
+  <tr><td>C#</td><td>Microsoft圏の共通語</td><td>母語・全概念の基準点</td><td>中</td></tr>
+  <tr><td>Python</td><td>AIと自動化の世界標準</td><td>動的型付けの代表体験</td><td>低</td></tr>
+  <tr><td>JavaScript</td><td>Webの共通語</td><td>イベントループと動的言語の癖の理解</td><td>低〜中</td></tr>
+  <tr><td>TypeScript</td><td>JSに型の鎧を着せた標準装備</td><td>型システムの表現力の最高峰</td><td>中(JS前提)</td></tr>
+  <tr><td>Java</td><td>エンタープライズの現役王者</td><td>C#との比較による設計理解</td><td>中(C#後なら低)</td></tr>
+  <tr><td>Go</td><td>クラウドインフラの共通語</td><td>シンプル設計とCSP並行処理</td><td>低〜中</td></tr>
+  <tr><td>Rust</td><td>安全性と性能の最先端</td><td>メモリ・並行の理解の総仕上げ</td><td>高</td></tr>
+</table>
+</div>
+</section>
+
+<a href="#top" class="back-to-top">▲ TOP</a>
+
+<footer>
+  <p>プログラミング言語学習ガイド ― 共通基礎編(作成: 2026年7月)</p>
+  <p>情報源: TIOBE Index、Stack Overflow Developer Survey 2025、RedMonk Programming Language Rankings(2026年1月版)、各言語公式リリースノート(.NET 10 / Python 3.14 / TypeScript 6.0 / Java 25・26 / Go 1.26 / Rust 1.96)。バージョン情報・ランキングは2026年7月時点の調査に基づきます。</p>
+</footer>
+
+</div>
+</body>
+</html>
